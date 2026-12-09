@@ -1,0 +1,268 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized store operator record stored by Firebase Auth UID for role verification.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the operator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified operator email address.",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "description": "Assigned role label.",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin entry was created."
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Full customer order dossier containing shipping PII, allocated garments, totals, and fulfillment status.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "description": "Unique Kalma order reference ID (e.g. KLM-4091).",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^KLM-[0-9]{4,8}$"
+        },
+        "trackingNumber": {
+          "type": "string",
+          "description": "Courier waybill identifier.",
+          "minLength": 12,
+          "maxLength": 24,
+          "pattern": "^DHL-EXP-[0-9]{8,12}$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current fulfillment lifecycle state.",
+          "enum": ["Confirmed", "In Production", "Dispatched", "Delivered", "Cancelled"]
+        },
+        "currency": {
+          "type": "string",
+          "description": "Checkout display currency.",
+          "enum": ["USD", "EUR", "GBP", "JPY"]
+        },
+        "date": {
+          "type": "string",
+          "description": "Formatted order date string.",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "subtotalUSD": {
+          "type": "number",
+          "description": "Pre-discount subtotal in USD."
+        },
+        "discountUSD": {
+          "type": "number",
+          "description": "Applied discount in USD."
+        },
+        "shippingUSD": {
+          "type": "number",
+          "description": "Shipping fee in USD."
+        },
+        "totalUSD": {
+          "type": "number",
+          "description": "Final charged amount in USD."
+        },
+        "customer": {
+          "type": "object",
+          "description": "Protected customer shipping & contact PII map."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded array of purchased garment line items (1..20 items)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of order creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest order update."
+        }
+      },
+      "required": [
+        "orderId",
+        "trackingNumber",
+        "status",
+        "currency",
+        "date",
+        "subtotalUSD",
+        "discountUSD",
+        "shippingUSD",
+        "totalUSD",
+        "customer",
+        "items",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "PII-free public tracking telemetry document looked up strictly by exact orderId.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "description": "Unique Kalma order reference ID.",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^KLM-[0-9]{4,8}$"
+        },
+        "trackingNumber": {
+          "type": "string",
+          "description": "Courier waybill identifier.",
+          "minLength": 12,
+          "maxLength": 24,
+          "pattern": "^DHL-EXP-[0-9]{8,12}$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current fulfillment lifecycle state synced from orders.",
+          "enum": ["Confirmed", "In Production", "Dispatched", "Delivered", "Cancelled"]
+        },
+        "currency": {
+          "type": "string",
+          "description": "Order currency.",
+          "enum": ["USD", "EUR", "GBP", "JPY"]
+        },
+        "date": {
+          "type": "string",
+          "description": "Formatted order date string.",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "destinationZone": {
+          "type": "string",
+          "description": "Non-PII city/country destination label.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "totalUSD": {
+          "type": "number",
+          "description": "Total order value in USD."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded array of garment line summaries (1..20 items)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of status update."
+        }
+      },
+      "required": [
+        "orderId",
+        "trackingNumber",
+        "status",
+        "currency",
+        "date",
+        "destinationZone",
+        "totalUSD",
+        "items",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WaybillLookup": {
+      "title": "WaybillLookup",
+      "description": "PII-free waybill-to-orderId pointer document for exact tracking number lookup without collection listing.",
+      "type": "object",
+      "properties": {
+        "trackingNumber": {
+          "type": "string",
+          "description": "Courier waybill identifier.",
+          "minLength": 12,
+          "maxLength": 24,
+          "pattern": "^DHL-EXP-[0-9]{8,12}$"
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Linked Kalma orderId.",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^KLM-[0-9]{4,8}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        }
+      },
+      "required": ["trackingNumber", "orderId", "createdAt"]
+    },
+    "ProductInventory": {
+      "title": "ProductInventory",
+      "description": "Shared real-time stock availability flag for a catalog SKU managed by the store operator.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "description": "Catalog product SKU identifier (e.g. klm-01).",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inStock": {
+          "type": "boolean",
+          "description": "Whether the product is currently available for purchase."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last stock toggle."
+        }
+      },
+      "required": ["productId", "inStock", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized operator accounts used for RBAC checks."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Full customer orders including PII. Write-once by customers at checkout (status=Confirmed), read/update/delete strictly admin-only."
+    },
+    "/orderTracking/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "PII-free tracking status documents indexed by exact orderId. Created atomically with /orders/{orderId}."
+    },
+    "/waybills/{trackingNumber}": {
+      "schema": { "$ref": "#/entities/WaybillLookup" },
+      "description": "PII-free pointer mapping DHL tracking waybill numbers to orderId. Created atomically with /orders/{orderId}."
+    },
+    "/productInventory/{productId}": {
+      "schema": { "$ref": "#/entities/ProductInventory" },
+      "description": "Shared SKU stock availability state managed by admin and readable by storefront visitors."
+    }
+  }
+}

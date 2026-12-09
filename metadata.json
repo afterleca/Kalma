@@ -1,0 +1,6 @@
+{
+  "name": "Kalma | Avant-Garde Apparel",
+  "description": "Luxury avant-garde technical apparel forged in obsidian black and dark emerald green.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,644 @@
+import React, { useState } from 'react';
+import { X, Package, ShieldCheck, TrendingUp, Check, Copy, Tag, RefreshCw, AlertCircle, ArrowUpRight, Lock, LogOut } from 'lucide-react';
+import { Order, Product, Currency } from '../types';
+import { formatCurrency, calculateDashboardStats } from '../utils/shopLogic';
+import { playTactileClick, playAddedToCartTone } from '../utils/audio';
+import { SafeImage } from './SafeImage';
+import { OWNER_ADMIN_EMAIL } from '../firebase';
+
+interface OperatorDashboardProps {
+  isOpen: boolean;
+  onClose: () => void;
+  orders: Order[];
+  onUpdateOrderStatus: (orderId: string, status: Order['status']) => void;
+  products: Product[];
+  onToggleProductStock: (productId: string) => void;
+  currency: Currency;
+  authReady: boolean;
+  adminUserEmail: string | null;
+  isVerifiedAdmin: boolean;
+  authError: string | null;
+  cloudOrdersLoading: boolean;
+  onAdminGoogleSignIn: () => void;
+  onAdminSignOut: () => void;
+}
+
+export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
+  isOpen,
+  onClose,
+  orders,
+  onUpdateOrderStatus,
+  products,
+  onToggleProductStock,
+  currency,
+  authReady,
+  adminUserEmail,
+  isVerifiedAdmin,
+  authError,
+  cloudOrdersLoading,
+  onAdminGoogleSignIn,
+  onAdminSignOut,
+}) => {
+  const [activeTab, setActiveTab] = useState<'orders' | 'inventory' | 'vouchers'>('orders');
+  const [orderFilter, setOrderFilter] = useState<string>('All');
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [copiedTracking, setCopiedTracking] = useState<string | null>(null);
+
+  // Custom Promo Codes state in dashboard
+  const [customCodes, setCustomCodes] = useState<Array<{ code: string; percent: number; uses: number }>>([
+    { code: 'KALMA10', percent: 10, uses: 142 },
+    { code: 'OBSIDIAN15', percent: 15, uses: 89 },
+    { code: 'VIP20', percent: 20, uses: 34 },
+    { code: 'DROP04', percent: 10, uses: 61 },
+  ]);
+  const [newCodeName, setNewCodeName] = useState('');
+  const [newCodePercent, setNewCodePercent] = useState('15');
+
+  if (!isOpen) return null;
+
+  const stats = calculateDashboardStats(orders, products);
+
+  const filteredOrders = orders.filter((o) => {
+    if (orderFilter === 'All') return true;
+    return o.status === orderFilter;
+  });
+
+  const handleCopyTracking = (tracking: string) => {
+    playTactileClick();
+    navigator.clipboard.writeText(tracking);
+    setCopiedTracking(tracking);
+    setTimeout(() => setCopiedTracking(null), 2000);
+  };
+
+  const handleCreateCode = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCodeName.trim()) return;
+    playAddedToCartTone();
+    const percent = Math.min(100, Math.max(1, parseInt(newCodePercent, 10) || 10));
+    setCustomCodes((prev) => [
+      { code: newCodeName.trim().toUpperCase(), percent, uses: 0 },
+      ...prev,
+    ]);
+    setNewCodeName('');
+  };
+
+  const statusColors: Record<Order['status'], string> = {
+    Confirmed: 'border-white text-white bg-black',
+    'In Production': 'border-[#c9a227] text-[#c9a227] bg-[#1a1608]',
+    Dispatched: 'border-[#40916c] text-[#74c69d] bg-[#0c1a13]',
+    Delivered: 'border-white/50 text-white/70 bg-[#111111]',
+    Cancelled: 'border-[#ff4444] text-[#ff6666] bg-[#1f0a0a]',
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-[#030303] text-[#f2f2f2] font-mono overflow-y-auto animate-fade-in flex flex-col">
+      {/* Top Operator Command Bar */}
+      <header className="sticky top-0 z-20 bg-black border-b border-[#222222] px-4 sm:px-8 py-3.5 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-2.5 h-2.5 bg-white animate-pulse" />
+          <span className="font-display text-sm sm:text-base font-normal tracking-[0.2em] text-white uppercase">
+            KALMA // OPERATOR TERMINAL
+          </span>
+          <span className="hidden sm:inline-block text-[10px] text-[#666666] border-l border-[#222222] pl-3 uppercase">
+            PASSCODE: 0804 [ VERIFIED ]
+          </span>
+          {isVerifiedAdmin && (
+            <span className="hidden md:inline-flex items-center gap-1.5 text-[10px] text-[#74c69d] border border-[#40916c]/40 bg-[#0c1a13] px-2.5 py-0.5 uppercase">
+              <span className="w-1.5 h-1.5 bg-[#40916c] animate-pulse" />
+              <span>CLOUD LIVE · {adminUserEmail}</span>
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          {adminUserEmail && (
+            <button
+              onClick={() => {
+                playTactileClick();
+                onAdminSignOut();
+              }}
+              className="px-3 py-1.5 bg-black border border-[#2a2a2a] hover:border-white text-[#999999] hover:text-white text-[11px] uppercase font-bold tracking-wider cursor-pointer flex items-center gap-1.5"
+              title="Sign out of operator Google session"
+            >
+              <LogOut className="w-3 h-3" />
+              <span className="hidden sm:inline">SIGN OUT</span>
+            </button>
+          )}
+
+          <button
+            onClick={() => {
+              playTactileClick();
+              onClose();
+            }}
+            className="btn-bullet px-3 sm:px-4 py-1.5 bg-white text-black hover:bg-[#d8d8d8] text-xs uppercase font-bold tracking-wider cursor-pointer"
+          >
+            <span className="bullet-icon">▪</span>
+            <span>[ EXIT TERMINAL ]</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Main Terminal Body */}
+      <main className="max-w-7xl mx-auto w-full px-4 sm:px-8 py-8 flex-1 space-y-8">
+
+        {/* Cloud Verification Gate Banner */}
+        {authReady && !isVerifiedAdmin && (
+          <div className="p-5 sm:p-6 bg-[#080808] border border-[#40916c]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#74c69d] uppercase tracking-wider">
+                <Lock className="w-3.5 h-3.5" />
+                <span>
+                  {adminUserEmail
+                    ? 'UNAUTHORIZED GOOGLE SESSION FOR LIVE CLOUD SYNC'
+                    : 'VERIFY GOOGLE ACCOUNT TO SYNC EXTERNAL ORDERS'}
+                </span>
+              </div>
+              <p className="text-xs text-[#aaaaaa] max-w-2xl leading-relaxed">
+                {adminUserEmail
+                  ? `Signed in as ${adminUserEmail}. Switch to verified store owner account (${OWNER_ADMIN_EMAIL}) to view real-time customer orders placed across Chrome and external browsers.`
+                  : `Orders placed on the published site from any customer browser are saved to the shared cloud database. Sign in with your verified owner account (${OWNER_ADMIN_EMAIL}) to stream and manage all live orders here.`}
+              </p>
+              {authError && (
+                <p className="text-[11px] text-[#ff7777] uppercase">{authError}</p>
+              )}
+            </div>
+
+            <button
+              onClick={() => {
+                playTactileClick();
+                onAdminGoogleSignIn();
+              }}
+              className="btn-bullet px-5 py-3 bg-white text-black hover:bg-[#d8d8d8] text-xs font-bold uppercase tracking-wider shrink-0 cursor-pointer"
+            >
+              <span className="bullet-icon">▪</span>
+              <span>
+                {adminUserEmail ? '[ SWITCH OWNER ACCOUNT ]' : '[ CONNECT GOOGLE OWNER SESSION ]'}
+              </span>
+            </button>
+          </div>
+        )}
+
+        {cloudOrdersLoading && isVerifiedAdmin && (
+          <div className="px-4 py-2 bg-[#0c1a13] border border-[#40916c]/40 text-[11px] text-[#74c69d] uppercase flex items-center gap-2">
+            <RefreshCw className="w-3 h-3 animate-spin" />
+            <span>SYNCHRONIZING LIVE CUSTOMER ORDERS FROM FIRESTORE...</span>
+          </div>
+        )}
+        
+        {/* KPI Metrics Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="p-5 bg-[#080808] border border-[#1f1f1f]">
+            <span className="text-[10px] text-[#777777] uppercase block mb-1">
+              GROSS DISPATCH VALUE
+            </span>
+            <span className="font-mono text-2xl font-bold text-white">
+              {formatCurrency(stats.totalRevenueUSD, currency)}
+            </span>
+            <span className="text-[10px] text-[#555555] block mt-1 uppercase">
+              AVG: {formatCurrency(stats.averageOrderValueUSD, currency)} / ORDER
+            </span>
+          </div>
+
+          <div className="p-5 bg-[#080808] border border-[#1f1f1f]">
+            <span className="text-[10px] text-[#777777] uppercase block mb-1">
+              ACTIVE ALLOCATIONS
+            </span>
+            <span className="font-mono text-2xl font-bold text-white">
+              {stats.activeOrdersCount}
+            </span>
+            <span className="text-[10px] text-[#555555] block mt-1 uppercase">
+              TOTAL RECORDED: {stats.orderCount}
+            </span>
+          </div>
+
+          <div className="p-5 bg-[#080808] border border-[#1f1f1f]">
+            <span className="text-[10px] text-[#777777] uppercase block mb-1">
+              INVENTORY RATIO
+            </span>
+            <span className="font-mono text-2xl font-bold text-white">
+              {stats.inStockProducts} / {stats.totalProducts}
+            </span>
+            <span className="text-[10px] text-[#555555] block mt-1 uppercase">
+              CATALOG ITEMS ACTIVE
+            </span>
+          </div>
+
+          <div className="p-5 bg-[#080808] border border-[#1f1f1f]">
+            <span className="text-[10px] text-[#777777] uppercase block mb-1">
+              SYSTEM INTEGRITY
+            </span>
+            <span className="font-mono text-2xl font-bold text-white">
+              100%
+            </span>
+            <span className="text-[10px] text-[#40916c] block mt-1 uppercase">
+              256-BIT ENCRYPTION SECURED
+            </span>
+          </div>
+        </div>
+
+        {/* Tab Navigation */}
+        <div className="flex border-b border-[#1f1f1f] text-xs">
+          <button
+            onClick={() => {
+              playTactileClick();
+              setActiveTab('orders');
+            }}
+            className={`btn-bullet pb-3 mr-8 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-colors ${
+              activeTab === 'orders'
+                ? 'border-white text-white'
+                : 'border-transparent text-[#666666] hover:text-white'
+            }`}
+          >
+            <span className="bullet-icon">▪</span>
+            <span>ORDERS FULFILLMENT [ {orders.length} ]</span>
+          </button>
+
+          <button
+            onClick={() => {
+              playTactileClick();
+              setActiveTab('inventory');
+            }}
+            className={`btn-bullet pb-3 mr-8 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-colors ${
+              activeTab === 'inventory'
+                ? 'border-white text-white'
+                : 'border-transparent text-[#666666] hover:text-white'
+            }`}
+          >
+            <span className="bullet-icon">▪</span>
+            <span>INVENTORY MATRIX [ {products.length} ]</span>
+          </button>
+
+          <button
+            onClick={() => {
+              playTactileClick();
+              setActiveTab('vouchers');
+            }}
+            className={`btn-bullet pb-3 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-colors ${
+              activeTab === 'vouchers'
+                ? 'border-white text-white'
+                : 'border-transparent text-[#666666] hover:text-white'
+            }`}
+          >
+            <span className="bullet-icon">▪</span>
+            <span>VOUCHER PROMO ENGINE</span>
+          </button>
+        </div>
+
+        {/* TAB 1: ORDERS FULFILLMENT */}
+        {activeTab === 'orders' && (
+          <div className="space-y-4">
+            
+            {/* Filter pills */}
+            <div className="flex items-center justify-between gap-4 flex-wrap">
+              <div className="flex items-center gap-1.5 overflow-x-auto text-xs">
+                {['All', 'Confirmed', 'In Production', 'Dispatched', 'Delivered', 'Cancelled'].map((status) => (
+                  <button
+                    key={status}
+                    onClick={() => {
+                      playTactileClick();
+                      setOrderFilter(status);
+                    }}
+                    className={`btn-bullet px-3 py-1.5 border text-[11px] uppercase transition-colors cursor-pointer ${
+                      orderFilter === status
+                        ? 'bg-white text-black font-bold border-white'
+                        : 'bg-black text-[#777777] border-[#222222] hover:text-white hover:border-[#444444]'
+                    }`}
+                  >
+                    <span>[ {status} ]</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="text-xs text-[#666666] uppercase">
+                SHOWING {filteredOrders.length} DOSSIERS
+              </div>
+            </div>
+
+            {/* Orders Table */}
+            <div className="overflow-x-auto border border-[#1f1f1f] bg-[#080808]">
+              <table className="w-full text-left text-xs font-mono">
+                <thead className="bg-black text-[#888888] border-b border-[#1f1f1f] uppercase text-[10px]">
+                  <tr>
+                    <th className="py-3 px-4">ORDER REF</th>
+                    <th className="py-3 px-4">DATE</th>
+                    <th className="py-3 px-4">CLIENT</th>
+                    <th className="py-3 px-4">ITEMS ALLOCATED</th>
+                    <th className="py-3 px-4">TOTAL</th>
+                    <th className="py-3 px-4">CURRENT STATUS</th>
+                    <th className="py-3 px-4">DISPATCH ACTION</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#141414] text-[#cccccc]">
+                  {filteredOrders.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-12 text-center text-[#555555] uppercase">
+                        NO ORDERS IN "{orderFilter}" FILTER
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredOrders.map((order) => (
+                      <tr key={order.orderId} className="hover:bg-[#0f0f0f] transition-colors">
+                        
+                        <td className="py-3 px-4 font-bold text-white">
+                          <button
+                            onClick={() => {
+                              playTactileClick();
+                              setSelectedOrder(order);
+                            }}
+                            className="hover:underline flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <span>{order.orderId}</span>
+                            {order.isCloudOrder && (
+                              <span className="text-[9px] px-1.5 py-0.5 border border-[#40916c]/60 text-[#74c69d] bg-[#0c1a13] uppercase">
+                                LIVE
+                              </span>
+                            )}
+                            <ArrowUpRight className="w-3 h-3 text-[#777777]" />
+                          </button>
+                        </td>
+
+                        <td className="py-3 px-4 text-[#777777]">{order.date}</td>
+
+                        <td className="py-3 px-4">
+                          <div className="font-bold text-white">{order.customer.fullName}</div>
+                          <div className="text-[10px] text-[#666666]">{order.customer.city}, {order.customer.country}</div>
+                        </td>
+
+                        <td className="py-3 px-4">
+                          {order.items.length === 0 ? (
+                            <span className="text-[#666666]">Sample Order</span>
+                          ) : (
+                            <div className="space-y-0.5">
+                              {order.items.map((it, idx) => (
+                                <div key={idx} className="text-[11px]">
+                                  {it.quantity}x {it.product.name} ({it.selectedColor} · {it.selectedSize})
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </td>
+
+                        <td className="py-3 px-4 font-bold text-white tabular-nums">
+                          {formatCurrency(order.totalUSD, currency)}
+                        </td>
+
+                        <td className="py-3 px-4">
+                          <span className={`inline-block px-2.5 py-1 text-[10px] uppercase font-bold border ${statusColors[order.status]}`}>
+                            {order.status}
+                          </span>
+                        </td>
+
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-2">
+                            <select
+                              value={order.status}
+                              onChange={(e) => {
+                                playTactileClick();
+                                onUpdateOrderStatus(order.orderId, e.target.value as Order['status']);
+                              }}
+                              className="bg-black border border-[#2a2a2a] text-xs text-white p-1 uppercase focus:outline-none focus:border-white cursor-pointer"
+                            >
+                              <option value="Confirmed">Confirmed</option>
+                              <option value="In Production">In Production</option>
+                              <option value="Dispatched">Dispatched</option>
+                              <option value="Delivered">Delivered</option>
+                              <option value="Cancelled">Cancelled</option>
+                            </select>
+
+                            <button
+                              onClick={() => handleCopyTracking(order.trackingNumber)}
+                              className="p-1 border border-[#222222] hover:border-white text-[#777777] hover:text-white transition-colors cursor-pointer"
+                              title={`Copy Waybill: ${order.trackingNumber}`}
+                            >
+                              {copiedTracking === order.trackingNumber ? (
+                                <Check className="w-3.5 h-3.5 text-white" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          </div>
+                        </td>
+
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        )}
+
+        {/* TAB 2: INVENTORY MATRIX */}
+        {activeTab === 'inventory' && (
+          <div className="space-y-4">
+            <div className="flex justify-between items-center text-xs text-[#777777] uppercase">
+              <span>ACTIVE ARCHIVAL SKUS: {products.length}</span>
+              <span>TOGGLE TO OVERRIDE PUBLIC STATUS</span>
+            </div>
+
+            <div className="overflow-x-auto border border-[#1f1f1f] bg-[#080808]">
+              <table className="w-full text-left text-xs font-mono">
+                <thead className="bg-black text-[#888888] border-b border-[#1f1f1f] uppercase text-[10px]">
+                  <tr>
+                    <th className="py-3 px-4">SPEC PIECE</th>
+                    <th className="py-3 px-4">CATEGORY</th>
+                    <th className="py-3 px-4">TEXTILE / GSM</th>
+                    <th className="py-3 px-4">UNIT PRICE</th>
+                    <th className="py-3 px-4">ALLOCATION STATE</th>
+                    <th className="py-3 px-4">INVENTORY ACTION</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#141414] text-[#cccccc]">
+                  {products.map((prod) => (
+                    <tr key={prod.id} className="hover:bg-[#0f0f0f] transition-colors">
+                      <td className="py-3 px-4 flex items-center gap-3">
+                        <div className="w-10 h-12 border border-[#222222] bg-black overflow-hidden shrink-0">
+                          <SafeImage
+                            src={prod.image}
+                            alt={prod.name}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div>
+                          <div className="font-bold text-white uppercase">{prod.name}</div>
+                          <div className="text-[10px] text-[#666666]">ID: {prod.id}</div>
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-4 uppercase text-[#888888]">{prod.category}</td>
+
+                      <td className="py-3 px-4">
+                        <div className="text-white font-bold">{prod.gsm} GSM</div>
+                        <div className="text-[10px] text-[#666666] line-clamp-1">{prod.fabric}</div>
+                      </td>
+
+                      <td className="py-3 px-4 font-bold text-white tabular-nums">
+                        {formatCurrency(prod.priceUSD, currency)}
+                      </td>
+
+                      <td className="py-3 px-4">
+                        {prod.inStock ? (
+                          <span className="inline-block px-2 py-0.5 text-[10px] border border-white text-white font-bold uppercase">
+                            AVAILABLE
+                          </span>
+                        ) : (
+                          <span className="inline-block px-2 py-0.5 text-[10px] border border-[#ff4444] text-[#ff6666] font-bold uppercase">
+                            DEPLETED (SOLD OUT)
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="py-3 px-4">
+                        <button
+                          onClick={() => {
+                            playTactileClick();
+                            onToggleProductStock(prod.id);
+                          }}
+                          className={`btn-bullet px-3 py-1.5 border text-xs uppercase font-bold transition-colors cursor-pointer ${
+                            prod.inStock
+                              ? 'bg-black text-[#ff6666] border-[#ff4444]/60 hover:bg-[#ff4444] hover:text-white'
+                              : 'bg-white text-black border-white hover:bg-[#d8d8d8]'
+                          }`}
+                        >
+                          <span className="bullet-icon">▪</span>
+                          <span>{prod.inStock ? '[ SET DEPLETED ]' : '[ RESTOCK UNIT ]'}</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: VOUCHERS */}
+        {activeTab === 'vouchers' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            {/* Create Code Box */}
+            <div className="lg:col-span-5 p-6 bg-[#080808] border border-[#222222] space-y-4">
+              <h3 className="font-display text-base font-normal uppercase text-white tracking-wider flex items-center gap-2">
+                <Tag className="w-4 h-4 text-white" />
+                <span>Issue Archival Promo Voucher</span>
+              </h3>
+              
+              <form onSubmit={handleCreateCode} className="space-y-3">
+                <div>
+                  <label className="block text-[10px] text-[#777777] uppercase mb-1">Promo Code Key</label>
+                  <input
+                    type="text"
+                    value={newCodeName}
+                    onChange={(e) => setNewCodeName(e.target.value)}
+                    placeholder="E.G. ATELIER25"
+                    className="w-full bg-black border border-[#222222] p-2.5 text-xs text-white uppercase focus:outline-none focus:border-white font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] text-[#777777] uppercase mb-1">Discount Rate (%)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="100"
+                    value={newCodePercent}
+                    onChange={(e) => setNewCodePercent(e.target.value)}
+                    className="w-full bg-black border border-[#222222] p-2.5 text-xs text-white uppercase focus:outline-none focus:border-white font-mono"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn-bullet w-full py-3 bg-white text-black hover:bg-[#d8d8d8] text-xs font-bold uppercase tracking-wider justify-center cursor-pointer"
+                >
+                  <span className="bullet-icon">▪</span>
+                  <span>[ INITIALIZE CODE ]</span>
+                </button>
+              </form>
+            </div>
+
+            {/* Existing Codes Table */}
+            <div className="lg:col-span-7 border border-[#1f1f1f] bg-[#080808]">
+              <div className="p-4 border-b border-[#1f1f1f] text-xs font-bold text-white uppercase">
+                Active Vault Vouchers
+              </div>
+              <table className="w-full text-left text-xs font-mono">
+                <thead className="bg-black text-[#777777] border-b border-[#1f1f1f] uppercase text-[10px]">
+                  <tr>
+                    <th className="py-2.5 px-4">CODE</th>
+                    <th className="py-2.5 px-4">DISCOUNT</th>
+                    <th className="py-2.5 px-4">STATUS</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#141414] text-[#cccccc]">
+                  {customCodes.map((code) => (
+                    <tr key={code.code} className="hover:bg-[#0f0f0f]">
+                      <td className="py-3 px-4 font-bold text-white tracking-widest">{code.code}</td>
+                      <td className="py-3 px-4 font-bold text-white">{code.percent}% OFF</td>
+                      <td className="py-3 px-4 text-[#40916c] uppercase font-bold">[ ACTIVE ]</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        )}
+
+      </main>
+
+      {/* Selected Order Detail Drawer */}
+      {selectedOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm animate-fade-in font-mono">
+          <div className="relative w-full max-w-lg bg-[#080808] border border-white p-6 space-y-5 text-xs shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#222222] pb-3">
+              <span className="font-bold text-white uppercase">ORDER DOSSIER: {selectedOrder.orderId}</span>
+              <button
+                onClick={() => setSelectedOrder(null)}
+                className="p-1 text-[#888888] hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-[#777777] uppercase text-[10px]">Recipient & Address</div>
+              <div className="text-white font-bold">{selectedOrder.customer.fullName}</div>
+              <div className="text-[#aaaaaa]">{selectedOrder.customer.email}</div>
+              <div className="text-[#aaaaaa]">
+                {selectedOrder.customer.address}, {selectedOrder.customer.city}, {selectedOrder.customer.postalCode}, {selectedOrder.customer.country}
+              </div>
+            </div>
+
+            <div className="space-y-2 border-t border-[#1c1c1c] pt-3">
+              <div className="text-[#777777] uppercase text-[10px]">Fulfillment Waybill</div>
+              <div className="p-2.5 bg-black border border-[#222222] flex items-center justify-between">
+                <span className="font-bold text-white">{selectedOrder.trackingNumber}</span>
+                <button
+                  onClick={() => handleCopyTracking(selectedOrder.trackingNumber)}
+                  className="text-white text-[10px] uppercase font-bold hover:underline"
+                >
+                  COPY
+                </button>
+              </div>
+            </div>
+
+            <div className="border-t border-[#1c1c1c] pt-3 flex justify-between items-center font-bold text-white text-sm">
+              <span>AUTHORIZED SUM:</span>
+              <span>{formatCurrency(selectedOrder.totalUSD, currency)}</span>
+            </div>
+
+            <button
+              onClick={() => setSelectedOrder(null)}
+              className="w-full py-2.5 bg-white text-black font-bold uppercase hover:bg-[#d8d8d8] transition-colors"
+            >
+              CLOSE DOSSIER
+            </button>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+};

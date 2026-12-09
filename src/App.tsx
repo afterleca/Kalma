@@ -1,0 +1,698 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useState, useEffect } from 'react';
+import { Navbar } from './components/Navbar';
+import { AnnouncementBanner } from './components/AnnouncementBanner';
+import { HeroSection } from './components/HeroSection';
+import { ProductCard } from './components/ProductCard';
+import { ProductFilter } from './components/ProductFilter';
+import { ProductModal } from './components/ProductModal';
+import { SizeGuideModal } from './components/SizeGuideModal';
+import { CartDrawer } from './components/CartDrawer';
+import { CheckoutModal } from './components/CheckoutModal';
+import { WishlistDrawer } from './components/WishlistDrawer';
+import { SearchModal } from './components/SearchModal';
+import { CampaignLookbook } from './components/CampaignLookbook';
+import { AtelierSection } from './components/AtelierSection';
+import { NewsletterSection } from './components/NewsletterSection';
+import { Footer } from './components/Footer';
+import { Toast, ToastMessage } from './components/Toast';
+import { PasscodeModal } from './components/PasscodeModal';
+import { OperatorDashboard } from './components/OperatorDashboard';
+import { OrderTrackerModal } from './components/OrderTrackerModal';
+import { SilhouetteWheelSection } from './components/SilhouetteWheelSection';
+import { normalizeImageUrl } from './components/SafeImage';
+
+import { PRODUCTS } from './data/products';
+import { Product, CartItem, Currency, Order } from './types';
+import { filterProducts, updateOrderStatus } from './utils/shopLogic';
+import { triggerWhiteBeamOnElement } from './utils/beamEffect';
+import { auth, googleProvider, OWNER_ADMIN_EMAIL } from './firebase';
+import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import {
+  createCloudOrder,
+  setCloudProductStock,
+  subscribeToAdminOrders,
+  subscribeToProductInventory,
+  updateCloudOrderStatus,
+} from './services/firestoreStore';
+
+function normalizeProductImages(p: Product): Product {
+  return {
+    ...p,
+    image: normalizeImageUrl(p.image),
+    gallery: Array.isArray(p.gallery) ? p.gallery.map(normalizeImageUrl) : [normalizeImageUrl(p.image)],
+  };
+}
+
+const CATEGORIES = ['All', 'Outerwear', 'Heavyweight Fleece', 'Bottoms', 'Tops', 'Accessories'];
+
+const INITIAL_ORDERS: Order[] = [
+  {
+    orderId: 'KLM-4091',
+    customer: {
+      fullName: 'Kenji Takahashi',
+      email: 'kenji@omotesando.jp',
+      address: '5-7-22 Minamiaoyama, Minato-ku',
+      city: 'Tokyo',
+      postalCode: '107-0062',
+      country: 'Japan',
+    },
+    items: [
+      {
+        id: 'klm-01-Forest Jade-L',
+        product: PRODUCTS[0],
+        selectedColor: 'Forest Jade',
+        selectedSize: 'L',
+        quantity: 1,
+      },
+      {
+        id: 'klm-04-Moss Pine-32',
+        product: PRODUCTS[3],
+        selectedColor: 'Moss Pine',
+        selectedSize: '32',
+        quantity: 1,
+      },
+    ],
+    subtotalUSD: 740,
+    discountUSD: 74,
+    shippingUSD: 0,
+    totalUSD: 666,
+    currency: 'USD',
+    date: 'Oct 26, 2026',
+    status: 'In Production',
+    trackingNumber: 'DHL-EXP-88910423',
+  },
+  {
+    orderId: 'KLM-3820',
+    customer: {
+      fullName: 'Helena Lindqvist',
+      email: 'helena.lindqvist@design.se',
+      address: 'Birger Jarlsgatan 18',
+      city: 'Stockholm',
+      postalCode: '114 34',
+      country: 'Sweden',
+    },
+    items: [
+      {
+        id: 'klm-02-Carbon Black-XL',
+        product: PRODUCTS[1],
+        selectedColor: 'Carbon Black',
+        selectedSize: 'XL',
+        quantity: 2,
+      },
+    ],
+    subtotalUSD: 390,
+    discountUSD: 0,
+    shippingUSD: 0,
+    totalUSD: 390,
+    currency: 'USD',
+    date: 'Oct 25, 2026',
+    status: 'Dispatched',
+    trackingNumber: 'DHL-EXP-77204918',
+  },
+  {
+    orderId: 'KLM-2194',
+    customer: {
+      fullName: 'Marcus Sterling',
+      email: 'm.sterling@atelier.ch',
+      address: 'Bahnhofstrasse 45',
+      city: 'Zürich',
+      postalCode: '8001',
+      country: 'Switzerland',
+    },
+    items: [
+      {
+        id: 'klm-03-Matte Obsidian-M',
+        product: PRODUCTS[2],
+        selectedColor: 'Matte Obsidian',
+        selectedSize: 'M',
+        quantity: 1,
+      },
+    ],
+    subtotalUSD: 420,
+    discountUSD: 42,
+    shippingUSD: 0,
+    totalUSD: 378,
+    currency: 'USD',
+    date: 'Oct 24, 2026',
+    status: 'Delivered',
+    trackingNumber: 'DHL-EXP-66391024',
+  },
+];
+
+export default function App() {
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    try {
+      const saved = localStorage.getItem('kalma_cart');
+      if (!saved) return [];
+      const parsed: CartItem[] = JSON.parse(saved);
+      return parsed.map(item => ({ ...item, product: normalizeProductImages(item.product) }));
+    } catch {
+      return [];
+    }
+  });
+
+  const [wishlist, setWishlist] = useState<Product[]>(() => {
+    try {
+      const saved = localStorage.getItem('kalma_wishlist');
+      if (!saved) return [];
+      const parsed: Product[] = JSON.parse(saved);
+      return parsed.map(normalizeProductImages);
+    } catch {
+      return [];
+    }
+  });
+
+  const [localOrders, setLocalOrders] = useState<Order[]>(() => {
+    try {
+      const saved = localStorage.getItem('kalma_orders');
+      if (!saved) return INITIAL_ORDERS;
+      const parsed: Order[] = JSON.parse(saved);
+      return parsed.map(o => ({
+        ...o,
+        items: o.items.map(i => ({ ...i, product: normalizeProductImages(i.product) })),
+      }));
+    } catch {
+      return INITIAL_ORDERS;
+    }
+  });
+
+  const [cloudOrders, setCloudOrders] = useState<Order[]>([]);
+  const [cloudOrdersLoading, setCloudOrdersLoading] = useState(false);
+
+  const [baseProducts, setBaseProducts] = useState<Product[]>(() => {
+    try {
+      const saved = localStorage.getItem('kalma_products');
+      if (!saved) return PRODUCTS;
+      const parsed: Product[] = JSON.parse(saved);
+      return parsed.map(normalizeProductImages);
+    } catch {
+      return PRODUCTS;
+    }
+  });
+  const [cloudStockOverrides, setCloudStockOverrides] = useState<Record<string, boolean>>({});
+
+  const products = React.useMemo(
+    () =>
+      baseProducts.map((p) =>
+        Object.prototype.hasOwnProperty.call(cloudStockOverrides, p.id)
+          ? { ...p, inStock: cloudStockOverrides[p.id] }
+          : p
+      ),
+    [baseProducts, cloudStockOverrides]
+  );
+
+  const orders = React.useMemo(() => {
+    const cloudIds = new Set(cloudOrders.map((o) => o.orderId));
+    return [...cloudOrders, ...localOrders.filter((o) => !cloudIds.has(o.orderId))];
+  }, [cloudOrders, localOrders]);
+
+  // Firebase Auth state for Operator Dashboard
+  const [authReady, setAuthReady] = useState(false);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const isVerifiedAdmin = Boolean(
+    firebaseUser?.email === OWNER_ADMIN_EMAIL && firebaseUser?.emailVerified
+  );
+
+  const [currency, setCurrency] = useState<Currency>('USD');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'newest'>('featured');
+
+  // Modals & Terminal
+  const [activeProduct, setActiveProduct] = useState<Product | null>(null);
+  const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+  const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isWishlistOpen, setIsWishlistOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [isPasscodeOpen, setIsPasscodeOpen] = useState(false);
+  const [isOperatorDashboardOpen, setIsOperatorDashboardOpen] = useState(false);
+  const [isOrderTrackerOpen, setIsOrderTrackerOpen] = useState(false);
+  const [trackingQueryRef, setTrackingQueryRef] = useState('');
+
+  // Toast feedback
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  const handleOpenTracker = (orderId?: string) => {
+    if (orderId) {
+      setTrackingQueryRef(orderId);
+    }
+    setIsOrderTrackerOpen(true);
+  };
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setFirebaseUser(user);
+      setAuthReady(true);
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = subscribeToProductInventory((stockMap) => {
+      setCloudStockOverrides(stockMap);
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    if (!authReady || !isVerifiedAdmin) {
+      setCloudOrders([]);
+      setCloudOrdersLoading(false);
+      return;
+    }
+
+    setCloudOrdersLoading(true);
+    const unsubscribe = subscribeToAdminOrders(
+      baseProducts,
+      (fetchedOrders) => {
+        setCloudOrders(fetchedOrders);
+        setCloudOrdersLoading(false);
+      },
+      (err) => {
+        setCloudOrdersLoading(false);
+        setAuthError(err.message);
+      }
+    );
+
+    return unsubscribe;
+  }, [authReady, isVerifiedAdmin]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kalma_cart', JSON.stringify(cart));
+    } catch {}
+  }, [cart]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kalma_wishlist', JSON.stringify(wishlist));
+    } catch {}
+  }, [wishlist]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kalma_orders', JSON.stringify(localOrders));
+    } catch {}
+  }, [localOrders]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kalma_products', JSON.stringify(baseProducts));
+    } catch {}
+  }, [baseProducts]);
+
+  useEffect(() => {
+    const handleGlobalClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest('button');
+      if (btn && !btn.hasAttribute('disabled')) {
+        triggerWhiteBeamOnElement(btn);
+      }
+    };
+    document.addEventListener('click', handleGlobalClick, true);
+    return () => document.removeEventListener('click', handleGlobalClick, true);
+  }, []);
+
+  const showToast = (type: 'cart' | 'wishlist' | 'info', title: string, subtitle?: string) => {
+    setToast({
+      id: Date.now().toString(),
+      type,
+      title,
+      subtitle,
+    });
+  };
+
+  const handleAddToCart = (product: Product, color: string, size: string, quantity: number) => {
+    const itemKey = `${product.id}-${color}-${size}`;
+    setCart(prev => {
+      const existing = prev.find(item => item.id === itemKey);
+      if (existing) {
+        return prev.map(item =>
+          item.id === itemKey ? { ...item, quantity: item.quantity + quantity } : item
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: itemKey,
+          product,
+          selectedColor: color,
+          selectedSize: size,
+          quantity,
+        },
+      ];
+    });
+
+    setIsProductModalOpen(false);
+    showToast('cart', 'Added to Cart', `${product.name} (${color} · ${size})`);
+  };
+
+  const handleQuickAdd = (product: Product) => {
+    const color = product.colors[0]?.name || 'Standard';
+    const size = product.sizes[0] || 'M';
+    handleAddToCart(product, color, size, 1);
+  };
+
+  const handleToggleWishlist = (product: Product) => {
+    setWishlist(prev => {
+      const exists = prev.some(p => p.id === product.id);
+      if (exists) {
+        showToast('wishlist', 'Removed from Archive', product.name);
+        return prev.filter(p => p.id !== product.id);
+      } else {
+        showToast('wishlist', 'Saved to Archive', product.name);
+        return [...prev, product];
+      }
+    });
+  };
+
+  const handleMoveToBag = (product: Product) => {
+    handleQuickAdd(product);
+    setWishlist(prev => prev.filter(p => p.id !== product.id));
+  };
+
+  const handleUpdateQuantity = (id: string, delta: number) => {
+    setCart(prev =>
+      prev
+        .map(item => {
+          if (item.id === id) {
+            const newQty = item.quantity + delta;
+            return newQty > 0 ? { ...item, quantity: newQty } : null;
+          }
+          return item;
+        })
+        .filter(Boolean) as CartItem[]
+    );
+  };
+
+  const handleRemoveCartItem = (id: string) => {
+    setCart(prev => prev.filter(item => item.id !== id));
+  };
+
+  const handleOrderSuccess = async (order: Order) => {
+    await createCloudOrder(order, products);
+    setCart([]);
+    setLocalOrders(prev => [order, ...prev]);
+    showToast('info', 'Order Confirmed', `Order ${order.orderId} synced to archive`);
+  };
+
+  const handleUpdateOrderStatus = async (orderId: string, status: Order['status']) => {
+    const isCloud = cloudOrders.some((o) => o.orderId === orderId);
+    if (isCloud && isVerifiedAdmin) {
+      try {
+        await updateCloudOrderStatus(orderId, status);
+        showToast('info', 'Cloud Status Updated', `${orderId} -> ${status}`);
+      } catch {
+        showToast('info', 'Update Failed', `Verify Google operator session for ${orderId}`);
+      }
+      return;
+    }
+
+    setLocalOrders(prev => updateOrderStatus(prev, orderId, status));
+    showToast('info', 'Status Updated', `${orderId} -> ${status}`);
+  };
+
+  const handleToggleProductStock = async (productId: string) => {
+    const target = products.find((p) => p.id === productId);
+    if (!target) return;
+    const nextInStock = !target.inStock;
+
+    setBaseProducts(prev =>
+      prev.map(p => (p.id === productId ? { ...p, inStock: nextInStock } : p))
+    );
+
+    if (isVerifiedAdmin) {
+      try {
+        await setCloudProductStock(productId, nextInStock);
+        showToast('info', 'Cloud Inventory Updated', `${productId} -> ${nextInStock ? 'Available' : 'Depleted'}`);
+      } catch {
+        showToast('info', 'Inventory Sync Failed', `Could not update ${productId} in cloud`);
+      }
+    } else {
+      showToast('info', 'Stock Toggled Locally', `Sign in as owner to sync ${productId} globally`);
+    }
+  };
+
+  const handleAdminGoogleSignIn = async () => {
+    setAuthError(null);
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : 'Google sign-in popup could not complete.'
+      );
+    }
+  };
+
+  const handleAdminSignOut = async () => {
+    setAuthError(null);
+    await signOut(auth);
+  };
+
+  const handleNavigateSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleOpenProduct = (product: Product) => {
+    setActiveProduct(product);
+    setIsProductModalOpen(true);
+  };
+
+  const filteredProducts = filterProducts(products, {
+    category: selectedCategory,
+    searchQuery,
+    sortBy,
+  });
+
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  return (
+    <div className="min-h-screen bg-[#030303] text-[#ededed] flex flex-col font-sans selection:bg-white selection:text-black">
+      
+      {/* Top Banner */}
+      <AnnouncementBanner />
+
+      {/* Top Navigation */}
+      <Navbar
+        cartCount={cartCount}
+        wishlistCount={wishlist.length}
+        onOpenCart={() => setIsCartOpen(true)}
+        onOpenWishlist={() => setIsWishlistOpen(true)}
+        onOpenSearch={() => setIsSearchOpen(true)}
+        onOpenTracker={() => handleOpenTracker()}
+        currency={currency}
+        onSelectCurrency={setCurrency}
+        onNavigateSection={handleNavigateSection}
+      />
+
+      {/* Hero Section */}
+      <main className="flex-1">
+        <HeroSection
+          onShopDrop={() => handleNavigateSection('catalog')}
+          onViewLookbook={() => handleNavigateSection('lookbook')}
+          onOpenTracker={() => handleOpenTracker()}
+        />
+
+        {/* Product Catalog Section */}
+        <section id="catalog" className="py-20 lg:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-[#1c1c1c]">
+          
+          {/* Section Header */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.25em] text-[#777777] mb-2">
+                <span>[ 01. TECHNICAL ARCHIVE ]</span>
+              </div>
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-light sm:font-normal text-white tracking-wider uppercase">
+                Drop 04: The Uniform
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-[#888888] max-w-md font-mono uppercase leading-relaxed">
+              Every silhouette is engineered with zero-compromise textile geometry. Limited batch run of 300 pieces globally.
+            </p>
+          </div>
+
+          {/* Filter Bar */}
+          <ProductFilter
+            categories={CATEGORIES}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            sortBy={sortBy}
+            onSortChange={setSortBy}
+            resultCount={filteredProducts.length}
+          />
+
+          {/* Product Grid */}
+          {filteredProducts.length === 0 ? (
+            <div className="py-20 text-center text-xs font-mono text-[#777777] border border-dashed border-[#262626] uppercase">
+              NO GARMENTS MATCH YOUR SELECTION. RESET ARCHIVE FILTERS.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+              {filteredProducts.map(product => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  currency={currency}
+                  isWishlisted={wishlist.some(p => p.id === product.id)}
+                  onToggleWishlist={handleToggleWishlist}
+                  onQuickView={handleOpenProduct}
+                  onQuickAdd={handleQuickAdd}
+                />
+              ))}
+            </div>
+          )}
+
+        </section>
+
+        {/* Interactive Rotational Wardrobe Wheel */}
+        <SilhouetteWheelSection
+          products={products}
+          currency={currency}
+          onSelectProduct={handleOpenProduct}
+          onQuickAdd={handleQuickAdd}
+        />
+
+        {/* Campaign Lookbook */}
+        <CampaignLookbook
+          products={products}
+          currency={currency}
+          onSelectProduct={handleOpenProduct}
+          onQuickAdd={handleQuickAdd}
+        />
+
+        {/* Atelier Section */}
+        <AtelierSection />
+
+        {/* Syndicate VIP Newsletter */}
+        <NewsletterSection />
+      </main>
+
+      {/* Footer with Operator Passcode Gate */}
+      <Footer
+        onNavigateSection={handleNavigateSection}
+        onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
+        onOpenPasscode={() => setIsPasscodeOpen(true)}
+        onOpenTracker={() => handleOpenTracker()}
+      />
+
+      {/* Product Detail Modal */}
+      <ProductModal
+        product={activeProduct}
+        currency={currency}
+        isOpen={isProductModalOpen}
+        onClose={() => setIsProductModalOpen(false)}
+        onAddToCart={handleAddToCart}
+        isWishlisted={activeProduct ? wishlist.some(p => p.id === activeProduct.id) : false}
+        onToggleWishlist={handleToggleWishlist}
+        onOpenSizeGuide={() => setIsSizeGuideOpen(true)}
+      />
+
+      {/* Size Guide Modal */}
+      <SizeGuideModal
+        isOpen={isSizeGuideOpen}
+        onClose={() => setIsSizeGuideOpen(false)}
+        productName={activeProduct?.name}
+      />
+
+      {/* Cart Drawer */}
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        items={cart}
+        onUpdateQuantity={handleUpdateQuantity}
+        onRemoveItem={handleRemoveCartItem}
+        currency={currency}
+        onProceedCheckout={() => {
+          setIsCartOpen(false);
+          setIsCheckoutOpen(true);
+        }}
+        onExploreProducts={() => handleNavigateSection('catalog')}
+      />
+
+      {/* Interactive Checkout Modal */}
+      <CheckoutModal
+        isOpen={isCheckoutOpen}
+        onClose={() => setIsCheckoutOpen(false)}
+        items={cart}
+        currency={currency}
+        onOrderSuccess={handleOrderSuccess}
+        onTrackOrder={(orderId) => handleOpenTracker(orderId)}
+      />
+
+      {/* Wishlist Drawer */}
+      <WishlistDrawer
+        isOpen={isWishlistOpen}
+        onClose={() => setIsWishlistOpen(false)}
+        wishlist={wishlist}
+        onRemoveWishlist={handleToggleWishlist}
+        onMoveToBag={handleMoveToBag}
+        onOpenProduct={handleOpenProduct}
+        currency={currency}
+        onExploreProducts={() => handleNavigateSection('catalog')}
+      />
+
+      {/* Search Modal */}
+      <SearchModal
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        products={products}
+        currency={currency}
+        onSelectProduct={handleOpenProduct}
+      />
+
+      {/* Customer-Facing Dispatch Telemetry Order Tracker */}
+      <OrderTrackerModal
+        isOpen={isOrderTrackerOpen}
+        onClose={() => setIsOrderTrackerOpen(false)}
+        orders={orders}
+        products={products}
+        initialOrderRef={trackingQueryRef}
+        currency={currency}
+        onOpenProductDetail={handleOpenProduct}
+      />
+
+      {/* Operator Passcode Security Gate Modal (Passcode: 0804) */}
+      <PasscodeModal
+        isOpen={isPasscodeOpen}
+        onClose={() => setIsPasscodeOpen(false)}
+        onSuccess={() => setIsOperatorDashboardOpen(true)}
+      />
+
+      {/* Operator Dashboard Console */}
+      <OperatorDashboard
+        isOpen={isOperatorDashboardOpen}
+        onClose={() => setIsOperatorDashboardOpen(false)}
+        orders={orders}
+        onUpdateOrderStatus={handleUpdateOrderStatus}
+        products={products}
+        onToggleProductStock={handleToggleProductStock}
+        currency={currency}
+        authReady={authReady}
+        adminUserEmail={firebaseUser?.email ?? null}
+        isVerifiedAdmin={isVerifiedAdmin}
+        authError={authError}
+        cloudOrdersLoading={cloudOrdersLoading}
+        onAdminGoogleSignIn={handleAdminGoogleSignIn}
+        onAdminSignOut={handleAdminSignOut}
+      />
+
+      {/* Toast Notification */}
+      <Toast toast={toast} onDismiss={() => setToast(null)} />
+
+    </div>
+  );
+}
