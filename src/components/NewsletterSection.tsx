@@ -23,7 +23,7 @@ export const NewsletterSection: React.FC = () => {
 
   return (
     <section id="manifesto" className="py-14 lg:py-16 bg-transparent border-b border-[#1a1a1a]">
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-8">
         <div className="frosted-emerald-dock p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Column: Clear Copy */}
           <div className="lg:col-span-6 space-y-3">

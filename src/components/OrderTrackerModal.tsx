@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { X, Search, Package, Truck, CheckCircle2, Clock, AlertTriangle, Copy, Check, Radio, RefreshCw } from 'lucide-react';
+import { X, Search, Package, Truck, CheckCircle2, Clock, AlertTriangle, Copy, Check, RefreshCw } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 import { Order, Currency, Product } from '../types';
 import { findOrderByReference, getOrderProgressStage, formatCurrency } from '../utils/shopLogic';
 import { lookupCloudOrderTracking, subscribeToOrderTrackingDoc } from '../services/firestoreStore';
@@ -73,7 +74,6 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
     }
   }, [isOpen, initialOrderRef]);
 
-  // Keep activeOrder synced with local orders state and live Firestore orderTracking doc
   useEffect(() => {
     if (!isOpen || !activeOrder) return;
     const liveLocal = orders.find((o) => o.orderId === activeOrder.orderId);
@@ -95,8 +95,6 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
       if (unsubscribe) unsubscribe();
     };
   }, [isOpen, activeOrder?.orderId, orders]);
-
-  if (!isOpen) return null;
 
   const handleSearch = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -120,302 +118,267 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
   const progress = activeOrder ? getOrderProgressStage(activeOrder.status) : null;
 
   const MILESTONES = [
-    { title: 'CONFIRMED', sub: 'Allocation Verified', icon: Package },
-    { title: 'IN PRODUCTION', sub: 'Wakayama Atelier', icon: Clock },
-    { title: 'DISPATCHED', sub: 'Air Express Freight', icon: Truck },
-    { title: 'DELIVERED', sub: 'Drop Confirmed', icon: CheckCircle2 },
+    { title: 'Confirmed', icon: Package },
+    { title: 'Production', icon: Clock },
+    { title: 'Dispatched', icon: Truck },
+    { title: 'Delivered', icon: CheckCircle2 },
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-black/92 backdrop-blur-md overflow-y-auto py-6 sm:py-10 animate-fade-in font-mono">
-      <div
-        className="relative w-full max-w-2xl max-h-[88vh] overflow-y-auto bg-[#070707] border border-[#262626] shadow-2xl p-6 sm:p-8 text-[#ededed]"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="tracker-title"
-      >
-        {/* Top Header */}
-        <div className="flex items-center justify-between border-b border-[#1c1c1c] pb-4 mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-black border border-[#2a2a2a] flex items-center justify-center text-white">
-              <Radio className="w-4 h-4 text-white animate-pulse" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span id="tracker-title" className="text-sm font-bold text-white tracking-widest uppercase">
-                  DISPATCH TELEMETRY
-                </span>
-                <span className="text-[10px] bg-[#141414] border border-[#222222] px-2 py-0.5 text-white flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 bg-emerald-400 animate-hud-blink inline-block" />
-                  LIVE SYNC
-                </span>
-              </div>
-              <p className="text-[11px] text-[#777777] uppercase mt-0.5">
-                Real-Time Atelier Allocation & Courier Tracking
-              </p>
-            </div>
-          </div>
-
-          <button
-            onClick={() => {
-              playTactileClick();
-              onClose();
-            }}
-            className="p-1.5 text-[#888888] hover:text-white border border-transparent hover:border-[#333333] transition-colors cursor-pointer"
-            aria-label="Close tracker"
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/85 backdrop-blur-sm overflow-y-auto w-full max-w-full"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto overflow-x-hidden frosted-emerald-dock rounded-xl shadow-2xl p-4 sm:p-7 text-[#ededed] my-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tracker-title"
           >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+            {/* Clean Header */}
+            <div className="flex items-start justify-between gap-4 pb-4 sm:pb-5 border-b border-white/10">
+              <div>
+                <h2 id="tracker-title" className="font-display text-lg sm:text-2xl font-semibold text-white tracking-tight">
+                  Order Tracking
+                </h2>
+                <p className="text-xs sm:text-sm text-[#8d9c94] font-sans mt-0.5 sm:mt-1">
+                  Enter an order number or courier waybill to view status.
+                </p>
+              </div>
 
-        {/* Input Bar */}
-        <form onSubmit={handleSearch} className="mb-4">
-          <div className="flex flex-col sm:flex-row gap-2">
-            <div className="relative flex-1">
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="ENTER ORDER REF (E.G. KLM-4091) OR WAYBILL..."
-                className="w-full bg-black border border-[#2a2a2a] px-3.5 py-2.5 text-xs text-white uppercase placeholder-[#555555] focus:outline-none focus:border-white transition-colors tracking-wider"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#666666] hover:text-white"
-                >
-                  ✕
-                </button>
-              )}
+              <button
+                onClick={() => {
+                  playTactileClick();
+                  onClose();
+                }}
+                className="btn-frosted rounded-lg !p-2 text-[#9bb0a5] hover:text-white cursor-pointer shrink-0"
+                aria-label="Close tracker"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <button
-              type="submit"
-              disabled={isSearchingCloud}
-              className="btn-tech-primary sm:w-auto w-full px-5 py-2.5 text-xs uppercase cursor-pointer disabled:opacity-60"
-            >
-              {isSearchingCloud ? (
-                <RefreshCw className="w-3.5 h-3.5 inline-block mr-1.5 animate-spin" />
-              ) : (
-                <Search className="w-3.5 h-3.5 inline-block mr-1.5" />
-              )}
-              <span>{isSearchingCloud ? '[ SCANNING... ]' : '[ SCAN TELEMETRY ]'}</span>
-            </button>
-          </div>
-        </form>
 
-        {/* Quick Sample Chips */}
-        <div className="flex flex-wrap items-center gap-2 mb-6 text-[10px] text-[#777777]">
-          <span>QUICK ACCESS:</span>
-          {orders.slice(0, 3).map((o) => (
-            <button
-              key={o.orderId}
-              type="button"
-              onClick={() => handleSelectSample(o.orderId)}
-              className={`px-2 py-1 border transition-colors cursor-pointer uppercase ${
-                activeOrder?.orderId === o.orderId
-                  ? 'bg-white text-black border-white font-bold'
-                  : 'bg-black text-[#999999] border-[#222222] hover:border-[#555555] hover:text-white'
-              }`}
-            >
-              {o.orderId} · {o.status}
-            </button>
-          ))}
-        </div>
-
-        {/* Dossier Content */}
-        {activeOrder && progress ? (
-          <div className="space-y-6">
-            
-            {/* Condition Banner */}
-            <div className="p-4 bg-black border border-[#222222] relative overflow-hidden">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#181818] pb-3 mb-3">
-                <div>
-                  <span className="text-[10px] text-[#777777] uppercase tracking-wider block">
-                    ACTIVE CONDITION STATUS
-                  </span>
-                  <div className="flex items-center gap-2 mt-0.5">
-                    <span className="text-base font-bold text-white tracking-wider">
-                      {progress.label}
-                    </span>
-                    <span
-                      className={`text-[10px] px-2 py-0.5 uppercase border font-bold ${
-                        activeOrder.status === 'Delivered'
-                          ? 'border-emerald-600 text-emerald-400 bg-emerald-950/20'
-                          : activeOrder.status === 'Dispatched'
-                          ? 'border-emerald-500 text-emerald-400 bg-emerald-950/20'
-                          : activeOrder.status === 'In Production'
-                          ? 'border-amber-500 text-amber-300 bg-amber-950/20'
-                          : activeOrder.status === 'Confirmed'
-                          ? 'border-white text-white bg-[#141414]'
-                          : 'border-red-600 text-red-400 bg-red-950/20'
-                      }`}
+            {/* Search Input & Quiet Quick Links */}
+            <div className="pt-4 sm:pt-5 space-y-3">
+              <form onSubmit={handleSearch} className="flex gap-2 min-w-0">
+                <div className="relative flex-1 min-w-0">
+                  <input
+                    type="text"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Order ID (e.g. KLM-4091)..."
+                    className="w-full h-10 bg-black/60 border border-white/15 rounded-lg px-3 pr-7 text-xs sm:text-sm font-mono text-white placeholder-[#5c6b63] focus:outline-none focus:border-white transition-colors"
+                  />
+                  {query && (
+                    <button
+                      type="button"
+                      onClick={() => setQuery('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#6f7f77] hover:text-white cursor-pointer"
+                      aria-label="Clear search"
                     >
-                      {activeOrder.status}
-                    </span>
-                  </div>
+                      ✕
+                    </button>
+                  )}
                 </div>
+                <button
+                  type="submit"
+                  disabled={isSearchingCloud}
+                  className="btn-frosted-light h-10 px-3.5 sm:px-5 rounded-lg text-xs font-mono uppercase tracking-wider font-bold cursor-pointer disabled:opacity-60 whitespace-nowrap shrink-0"
+                >
+                  {isSearchingCloud ? (
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Search className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isSearchingCloud ? 'Checking' : 'Track'}</span>
+                </button>
+              </form>
 
-                <div className="text-left sm:text-right text-[11px]">
-                  <span className="text-[#666666] block uppercase">ORDER DOSSIER</span>
-                  <span className="font-bold text-white tracking-widest">{activeOrder.orderId}</span>
-                </div>
-              </div>
-
-              <p className="text-xs text-[#aaaaaa] leading-relaxed mb-4">
-                {progress.detail}
-              </p>
-
-              {/* 4-Step Animated Telemetry Progress Line */}
-              {!progress.isCancelled && (
-                <div className="pt-2 pb-2">
-                  <div className="relative mb-6">
-                    {/* Background line */}
-                    <div className="h-0.5 bg-[#1f1f1f] w-full" />
-                    {/* Active completed line */}
-                    <div
-                      className="absolute top-0 left-0 h-0.5 bg-white transition-all duration-700 ease-out"
-                      style={{ width: `${progress.percent}%` }}
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-4 gap-2">
-                    {MILESTONES.map((m, idx) => {
-                      const isComplete = progress.stage > idx;
-                      const isCurrent = progress.stage === idx;
-                      const Icon = m.icon;
-
-                      return (
-                        <div key={m.title} className="text-center space-y-1.5">
-                          <div className="relative inline-flex items-center justify-center">
-                            <div
-                              className={`w-7 h-7 flex items-center justify-center border text-xs transition-all ${
-                                isCurrent
-                                  ? 'bg-white text-black border-white shadow-[0_0_12px_rgba(255,255,255,0.6)] font-bold'
-                                  : isComplete
-                                  ? 'bg-[#181818] text-white border-white'
-                                  : 'bg-black text-[#444444] border-[#222222]'
-                              }`}
-                            >
-                              <Icon className="w-3.5 h-3.5" />
-                            </div>
-                            {isCurrent && (
-                              <div className="absolute inset-0 border border-white animate-radar-ping pointer-events-none" />
-                            )}
-                          </div>
-
-                          <div className="text-[10px] font-bold text-white uppercase tracking-wider">
-                            {m.title}
-                          </div>
-                          <div className="text-[9px] text-[#666666] uppercase hidden sm:block">
-                            {m.sub}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+              {orders.length > 0 && (
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono text-[#76857d]">
+                  <span>Recent:</span>
+                  {orders.slice(0, 3).map((o, idx) => {
+                    const isSelected = activeOrder?.orderId === o.orderId;
+                    return (
+                      <React.Fragment key={o.orderId}>
+                        {idx > 0 && <span className="text-white/20" aria-hidden="true">·</span>}
+                        <button
+                          type="button"
+                          onClick={() => handleSelectSample(o.orderId)}
+                          className={`cursor-pointer transition-colors ${
+                            isSelected ? 'text-white underline underline-offset-4 font-bold' : 'hover:text-white'
+                          }`}
+                        >
+                          {o.orderId}
+                        </button>
+                      </React.Fragment>
+                    );
+                  })}
                 </div>
               )}
             </div>
 
-            {/* Logistics & Coordinates Breakdown */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              
-              {/* Box 1: Courier Waybill */}
-              <div className="p-3.5 bg-black border border-[#222222] space-y-2">
-                <div className="flex items-center justify-between text-[10px] text-[#777777] uppercase">
-                  <span>FREIGHT WAYBILL</span>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyWaybill(activeOrder.trackingNumber)}
-                    className="flex items-center gap-1 text-white hover:underline cursor-pointer uppercase font-bold"
-                  >
-                    {copiedTracking ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                    <span>{copiedTracking ? 'COPIED' : 'COPY'}</span>
-                  </button>
-                </div>
-                <div className="text-sm font-bold text-white tracking-widest">
-                  {activeOrder.trackingNumber}
-                </div>
-                <div className="text-[10px] text-[#666666] uppercase">
-                  CARRIER: DHL EXPRESS WORLDWIDE · AIR CARGO
-                </div>
-              </div>
+            {/* Clean Order Summary */}
+            {activeOrder && progress ? (
+              <div className="mt-5 sm:mt-6 pt-5 sm:pt-6 border-t border-white/10 space-y-5 sm:space-y-6">
+                {/* Status & Progress */}
+                <div className="space-y-3.5 sm:space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 sm:gap-4">
+                    <div>
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-[#7ea88f] block mb-0.5">
+                        {activeOrder.orderId} · {activeOrder.date}
+                      </span>
+                      <h3 className="font-display text-base sm:text-xl font-semibold text-white">
+                        {activeOrder.status}
+                      </h3>
+                    </div>
+                    <span className="font-mono text-sm sm:text-base font-bold text-white tabular-nums">
+                      {formatCurrency(activeOrder.totalUSD, currency)}
+                    </span>
+                  </div>
 
-              {/* Box 2: Drop Coordinates */}
-              <div className="p-3.5 bg-black border border-[#222222] space-y-2">
-                <div className="text-[10px] text-[#777777] uppercase">
-                  DESTINATION DROP COORDINATES
-                </div>
-                <div className="text-white font-bold uppercase truncate">
-                  {activeOrder.customer.fullName}
-                </div>
-                <div className="text-[10px] text-[#888888] uppercase truncate">
-                  {activeOrder.customer.address}, {activeOrder.customer.city}, {activeOrder.customer.country}
-                </div>
-              </div>
+                  <p className="text-xs sm:text-sm text-[#9bb0a5] font-sans leading-relaxed">
+                    {progress.detail}
+                  </p>
 
-            </div>
-
-            {/* Allocated Pieces in this Order */}
-            <div className="p-4 bg-black border border-[#222222] space-y-3">
-              <div className="flex items-center justify-between text-[11px] border-b border-[#181818] pb-2 text-[#777777] uppercase">
-                <span>ALLOCATED SILHOUETTES ({activeOrder.items.length})</span>
-                <span className="text-white font-bold">TOTAL: {formatCurrency(activeOrder.totalUSD, currency)}</span>
-              </div>
-
-              <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                {activeOrder.items.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between gap-3 p-2 bg-[#0a0a0a] border border-[#1a1a1a]"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-12 border border-[#222222] shrink-0 overflow-hidden bg-black">
-                        <SafeImage
-                          src={item.product.image}
-                          alt={item.product.name}
-                          className="w-full h-full object-cover"
+                  {!progress.isCancelled && (
+                    <div className="pt-2">
+                      <div className="relative h-1 bg-white/10 rounded-full overflow-hidden mb-3 sm:mb-4">
+                        <div
+                          className="absolute inset-y-0 left-0 bg-emerald-400 rounded-full transition-all duration-500 ease-out"
+                          style={{ width: `${progress.percent}%` }}
                         />
                       </div>
-                      <div className="min-w-0 text-left">
-                        <div className="text-xs font-bold text-white uppercase truncate">
-                          {item.product.name}
-                        </div>
-                        <div className="text-[10px] text-[#777777] uppercase">
-                          {item.selectedColor} · SIZE {item.selectedSize} · QTY {item.quantity}
-                        </div>
+
+                      <div className="grid grid-cols-4 gap-1 sm:gap-2">
+                        {MILESTONES.map((m, idx) => {
+                          const isDone = progress.stage >= idx;
+                          const isCurrent = progress.stage === idx;
+                          const Icon = m.icon;
+
+                          return (
+                            <div key={m.title} className="flex flex-col items-center text-center gap-1 min-w-0">
+                              <div
+                                className={`w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center border transition-colors ${
+                                  isCurrent
+                                    ? 'bg-white text-black border-white'
+                                    : isDone
+                                    ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/40'
+                                    : 'bg-black/40 text-[#55615b] border-white/10'
+                                }`}
+                              >
+                                <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                              </div>
+                              <span
+                                className={`text-[9px] sm:text-[11px] font-mono truncate w-full ${
+                                  isDone ? 'text-white' : 'text-[#637069]'
+                                }`}
+                              >
+                                {m.title}
+                              </span>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
+                  )}
+                </div>
 
-                    <div className="text-xs font-bold text-white text-right shrink-0">
-                      {formatCurrency(item.product.priceUSD * item.quantity, currency)}
+                {/* Hairline-Separated Shipping & Waybill Details */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 pt-4 sm:pt-5 border-t border-white/10 text-xs">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center justify-between text-[#76857d] font-mono uppercase text-[10px] sm:text-[11px]">
+                      <span>DHL Waybill</span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyWaybill(activeOrder.trackingNumber)}
+                        className="flex items-center gap-1 text-[#b8ccc2] hover:text-white cursor-pointer"
+                      >
+                        {copiedTracking ? <Check className="w-3 h-3 text-emerald-300" /> : <Copy className="w-3 h-3" />}
+                        <span>{copiedTracking ? 'Copied' : 'Copy'}</span>
+                      </button>
+                    </div>
+                    <div className="font-mono text-xs sm:text-sm font-semibold text-white tracking-wide break-all">
+                      {activeOrder.trackingNumber}
                     </div>
                   </div>
-                ))}
+
+                  <div className="space-y-1 min-w-0">
+                    <div className="text-[#76857d] font-mono uppercase text-[10px] sm:text-[11px]">
+                      Destination
+                    </div>
+                    <div className="font-sans text-xs sm:text-sm font-medium text-white truncate">
+                      {activeOrder.customer.fullName}
+                    </div>
+                    <div className="font-sans text-xs text-[#8d9c94] truncate">
+                      {activeOrder.customer.city}, {activeOrder.customer.country}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Clean Items Summary */}
+                <div className="pt-4 sm:pt-5 border-t border-white/10 space-y-2.5 sm:space-y-3">
+                  <div className="text-[10px] sm:text-[11px] font-mono uppercase text-[#76857d]">
+                    Items ({activeOrder.items.length})
+                  </div>
+
+                  <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
+                    {activeOrder.items.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-2.5 py-1.5 min-w-0"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-md border border-white/10 shrink-0 overflow-hidden bg-black">
+                            <SafeImage
+                              src={item.product.image}
+                              alt={item.product.name}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-xs sm:text-sm font-medium text-white font-sans truncate">
+                              {item.product.name}
+                            </div>
+                            <div className="text-[10px] sm:text-[11px] text-[#7f8f87] font-mono truncate">
+                              {item.selectedColor} · {item.selectedSize} · Qty {item.quantity}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="text-xs sm:text-sm font-mono font-semibold text-white shrink-0 tabular-nums">
+                          {formatCurrency(item.product.priceUSD * item.quantity, currency)}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
-            </div>
-
-            {/* Real-time Operator Sync Note */}
-            <div className="text-[10px] text-[#666666] border-t border-[#181818] pt-3 flex items-center justify-between uppercase">
-              <span>SYNCED WITH OPERATOR ATELIER TERMINAL [ 0804 ]</span>
-              <span className="text-white">STATUS: NOMINAL</span>
-            </div>
-
-          </div>
-        ) : hasSearched ? (
-          <div className="py-12 text-center border border-dashed border-[#222222] p-6 space-y-3">
-            <AlertTriangle className="w-8 h-8 text-[#888888] mx-auto" />
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider">
-              No Dispatch Dossier Found
-            </h4>
-            <p className="text-xs text-[#777777] max-w-sm mx-auto leading-relaxed uppercase">
-              Could not locate reference "{query}". Please check for typographical errors or test with one of the active sample allocations above.
-            </p>
-          </div>
-        ) : null}
-
-      </div>
-    </div>
+            ) : hasSearched ? (
+              <div className="mt-6 py-10 text-center border-t border-white/10 space-y-2">
+                <AlertTriangle className="w-6 h-6 text-[#7ea88f] mx-auto" />
+                <h4 className="font-display text-base font-semibold text-white">
+                  Order Not Found
+                </h4>
+                <p className="text-xs sm:text-sm text-[#8d9c94] max-w-xs mx-auto font-sans">
+                  No match for &ldquo;{query}&rdquo;. Double-check your order code or try one of your recent orders above.
+                </p>
+              </div>
+            ) : null}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

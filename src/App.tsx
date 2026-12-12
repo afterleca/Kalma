@@ -486,7 +486,7 @@ export default function App() {
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <div className="relative min-h-screen bg-[#030303] text-[#ededed] flex flex-col font-sans selection:bg-white selection:text-black">
+    <div className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-[#030303] text-[#ededed] flex flex-col font-sans selection:bg-white selection:text-black">
       {/* Live Animated Architectural Grid & Loom Canvas */}
       <KineticBackground />
 
@@ -517,7 +517,7 @@ export default function App() {
         />
 
         {/* Product Catalog Section */}
-        <section id="catalog" className="py-14 lg:py-16 max-w-[1200px] mx-auto px-5 sm:px-8 border-b border-[#1a1a1a]">
+        <section id="catalog" className="py-14 lg:py-16 max-w-[1200px] mx-auto px-4 sm:px-8 border-b border-[#1a1a1a]">
           
           {/* Section Header */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 lg:mb-10">

@@ -127,9 +127,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/90 backdrop-blur-sm overflow-y-auto w-full max-w-full">
       <div 
-        className="relative w-full max-w-2xl bg-[#080808] border border-[#262626] shadow-2xl p-6 sm:p-8 overflow-hidden text-[#f2f2f2]"
+        className="relative w-full max-w-2xl bg-[#080808] border border-[#262626] shadow-2xl p-4 sm:p-8 overflow-hidden text-[#f2f2f2] my-auto max-h-[90vh] overflow-y-auto"
         role="dialog"
         aria-modal="true"
         aria-labelledby="checkout-title"
@@ -209,7 +209,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               {formErrors.address && <p className="text-[10px] text-[#ff5555] mt-1">{formErrors.address}</p>}
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-[11px] uppercase text-[#777777] mb-1">City</label>
                 <input

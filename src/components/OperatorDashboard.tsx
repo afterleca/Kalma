@@ -590,34 +590,34 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
 
       {/* Selected Order Detail Drawer */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm animate-fade-in font-mono">
-          <div className="relative w-full max-w-lg bg-[#080808] border border-white p-6 space-y-5 text-xs shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#222222] pb-3">
-              <span className="font-bold text-white uppercase">ORDER DOSSIER: {selectedOrder.orderId}</span>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/90 backdrop-blur-sm animate-fade-in font-mono w-full max-w-full overflow-y-auto">
+          <div className="relative w-full max-w-lg bg-[#080808] border border-white p-4 sm:p-6 space-y-4 sm:space-y-5 text-xs shadow-2xl overflow-x-hidden max-h-[90vh] overflow-y-auto my-auto">
+            <div className="flex items-center justify-between border-b border-[#222222] pb-3 gap-2">
+              <span className="font-bold text-white uppercase truncate">ORDER DOSSIER: {selectedOrder.orderId}</span>
               <button
                 onClick={() => setSelectedOrder(null)}
-                className="p-1 text-[#888888] hover:text-white"
+                className="p-1 text-[#888888] hover:text-white cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-1.5 min-w-0">
               <div className="text-[#777777] uppercase text-[10px]">Recipient & Address</div>
-              <div className="text-white font-bold">{selectedOrder.customer.fullName}</div>
-              <div className="text-[#aaaaaa]">{selectedOrder.customer.email}</div>
-              <div className="text-[#aaaaaa]">
+              <div className="text-white font-bold truncate">{selectedOrder.customer.fullName}</div>
+              <div className="text-[#aaaaaa] truncate">{selectedOrder.customer.email}</div>
+              <div className="text-[#aaaaaa] break-words">
                 {selectedOrder.customer.address}, {selectedOrder.customer.city}, {selectedOrder.customer.postalCode}, {selectedOrder.customer.country}
               </div>
             </div>
 
-            <div className="space-y-2 border-t border-[#1c1c1c] pt-3">
+            <div className="space-y-2 border-t border-[#1c1c1c] pt-3 min-w-0">
               <div className="text-[#777777] uppercase text-[10px]">Fulfillment Waybill</div>
-              <div className="p-2.5 bg-black border border-[#222222] flex items-center justify-between">
-                <span className="font-bold text-white">{selectedOrder.trackingNumber}</span>
+              <div className="p-2.5 bg-black border border-[#222222] flex items-center justify-between gap-2 min-w-0">
+                <span className="font-bold text-white break-all text-xs">{selectedOrder.trackingNumber}</span>
                 <button
                   onClick={() => handleCopyTracking(selectedOrder.trackingNumber)}
-                  className="text-white text-[10px] uppercase font-bold hover:underline"
+                  className="text-white text-[10px] uppercase font-bold hover:underline cursor-pointer shrink-0"
                 >
                   COPY
                 </button>
@@ -626,12 +626,12 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
 
             <div className="border-t border-[#1c1c1c] pt-3 flex justify-between items-center font-bold text-white text-sm">
               <span>AUTHORIZED SUM:</span>
-              <span>{formatCurrency(selectedOrder.totalUSD, currency)}</span>
+              <span className="tabular-nums">{formatCurrency(selectedOrder.totalUSD, currency)}</span>
             </div>
 
             <button
               onClick={() => setSelectedOrder(null)}
-              className="w-full py-2.5 bg-white text-black font-bold uppercase hover:bg-[#d8d8d8] transition-colors"
+              className="w-full py-2.5 bg-white text-black font-bold uppercase hover:bg-[#d8d8d8] transition-colors cursor-pointer"
             >
               CLOSE DOSSIER
             </button>

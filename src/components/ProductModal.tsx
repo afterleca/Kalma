@@ -96,7 +96,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 sm:p-7 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-start">
+            <div className="p-4 sm:p-7 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-8 items-start">
               {/* Gallery Left with Single White Optical Calibration Beam */}
               <div className="md:col-span-6 space-y-3.5">
                 <div

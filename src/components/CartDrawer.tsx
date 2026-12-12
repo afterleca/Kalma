@@ -81,7 +81,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               exit={{ x: '100%' }}
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-screen max-w-lg frosted-emerald-dock border-l border-emerald-400/20 shadow-2xl flex flex-col justify-between"
+              className="w-full max-w-lg frosted-emerald-dock border-l border-emerald-400/20 shadow-2xl flex flex-col justify-between"
               role="dialog"
               aria-modal="true"
               aria-labelledby="cart-drawer-title"

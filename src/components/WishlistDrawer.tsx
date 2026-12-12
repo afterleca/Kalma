@@ -32,7 +32,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
     <div className="fixed inset-0 z-50 overflow-hidden bg-black/80 backdrop-blur-md animate-fade-in font-mono">
       <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
         <div 
-          className="w-screen max-w-md frosted-emerald-dock border-l border-emerald-400/20 shadow-2xl flex flex-col justify-between"
+          className="w-full max-w-md frosted-emerald-dock border-l border-emerald-400/20 shadow-2xl flex flex-col justify-between"
           role="dialog"
           aria-modal="true"
           aria-labelledby="wishlist-title"

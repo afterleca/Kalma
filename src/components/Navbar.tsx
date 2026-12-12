@@ -51,7 +51,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-40 w-full bg-[#030303]/90 backdrop-blur-xl border-b border-[#1a1a1a]">
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-2 sm:gap-8">
         {/* Zone 1: Brand Wordmark */}
         <button
           onClick={() => handleNavClick('hero')}
@@ -86,7 +86,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         {/* Zone 3: Aligned Frosted Controls */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Currency Switcher */}
           <div className="relative">
             <button
@@ -94,7 +94,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 playTactileClick();
                 setCurrencyDropdownOpen(!currencyDropdownOpen);
               }}
-              className="btn-frosted h-9 px-3 text-[11px] font-mono uppercase cursor-pointer whitespace-nowrap"
+              className="btn-frosted h-9 px-2 sm:px-3 text-[11px] font-mono uppercase cursor-pointer whitespace-nowrap"
               title="Select Currency"
               aria-label={`Currency ${currency}`}
             >
@@ -177,11 +177,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               playTactileClick();
               onOpenCart();
             }}
-            className="btn-frosted h-9 px-3.5 font-mono text-xs font-bold tracking-wider cursor-pointer group whitespace-nowrap shrink-0"
+            className="btn-frosted h-9 px-2.5 sm:px-3.5 font-mono text-xs font-bold tracking-wider cursor-pointer group whitespace-nowrap shrink-0"
             aria-label={`Shopping cart with ${cartCount} items`}
           >
             <ShoppingCart className="w-3.5 h-3.5 text-emerald-300 group-hover:text-white transition-colors" />
-            <span className="tracking-wider text-white">CART</span>
+            <span className="hidden sm:inline tracking-wider text-white">CART</span>
             <span className="bg-white text-black px-1.5 py-0.5 text-[10px] font-mono tabular-nums leading-none">
               {cartCount}
             </span>

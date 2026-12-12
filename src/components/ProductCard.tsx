@@ -59,15 +59,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         />
 
         {isTargeting && (
-          <div className="absolute inset-0 z-20 pointer-events-none border-2 border-white/80 animate-pulse flex items-center justify-center bg-white/10">
-            <div className="px-3 py-1 bg-black/90 border border-white font-mono text-[11px] uppercase tracking-[0.2em] text-white">
-              Opening Spec
+          <div className="absolute inset-0 z-20 pointer-events-none border border-white/90 flex items-center justify-center bg-black/35">
+            <div className="px-3 py-1 bg-black/95 border border-white/80 font-mono text-[11px] uppercase tracking-[0.2em] text-white">
+              Opening
             </div>
           </div>
         )}
 
         {/* Quiet Single Top Category Tag */}
-        <div className="absolute top-3 left-3 bg-black/80 backdrop-blur-md border border-white/15 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#d4ddd8] z-10">
+        <div className="absolute top-3 left-3 bg-black/85 border border-white/15 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#d4ddd8] z-10">
           {product.category}
         </div>
 

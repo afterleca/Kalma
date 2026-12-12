@@ -19,7 +19,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onShopDrop, onViewLook
       id="hero"
       className="relative bg-transparent overflow-hidden py-10 sm:py-12 lg:py-14 border-b border-[#1a1a1a]"
     >
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 w-full">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-8 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Column: Balanced Editorial Hierarchy */}
           <div className="lg:col-span-6 flex flex-col justify-center space-y-6 animate-fade-in">
@@ -96,7 +96,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onShopDrop, onViewLook
 
           {/* Right Column: Calibrated Pattern-Plate Hero Showcase */}
           <div className="lg:col-span-6 animate-fade-in" style={{ animationDelay: '80ms' }}>
-            <div className="relative mx-auto max-w-md lg:max-w-[500px] border border-[#242424] bg-[#060707]/90 backdrop-blur-sm p-2 group hover:border-emerald-400/45 transition-colors">
+            <div className="relative mx-auto max-w-md lg:max-w-[500px] border border-[#242424] bg-[#060707]/95 p-2 group hover:border-emerald-400/45 transition-colors">
               {/* Top Calibrated Garment Pattern Ruler */}
               <div className="flex items-center justify-between px-2 pb-1.5 text-[9px] font-mono text-[#6a756f] tracking-widest select-none">
                 <span>SCALE 1:10</span>
@@ -117,7 +117,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onShopDrop, onViewLook
                 <SafeImage
                   src={HERO_IMAGE}
                   alt="Kalma Collection 04 Campaign Model wearing the Vortex Modular Storm Parka"
-                  className={`w-full h-full object-cover object-center transition-all duration-700 ease-out group-hover:scale-[1.03] ${
+                  className={`w-full h-full object-cover object-center will-change-transform transition-all duration-700 ease-out group-hover:scale-[1.03] ${
                     monochromeView
                       ? 'filter grayscale-[65%] contrast-[1.08]'
                       : 'filter grayscale-0 contrast-[1.04]'
@@ -125,12 +125,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onShopDrop, onViewLook
                 />
 
                 {/* Top quiet label */}
-                <div className="absolute top-3.5 left-3.5 bg-black/80 backdrop-blur-md border border-white/15 px-3 py-1 font-mono text-[11px] text-[#e5e5e5] tracking-wider uppercase">
+                <div className="absolute top-3.5 left-3.5 bg-black/85 border border-white/15 px-3 py-1 font-mono text-[11px] text-[#e5e5e5] tracking-wider uppercase">
                   Drop 04 · Featured Piece
                 </div>
 
                 {/* Crisp solid scrim caption bar */}
-                <div className="absolute bottom-0 inset-x-0 bg-black/85 backdrop-blur-md border-t border-white/10 py-3.5 px-4 flex items-end justify-between gap-4">
+                <div className="absolute bottom-0 inset-x-0 bg-black/90 border-t border-white/10 py-3.5 px-4 flex items-end justify-between gap-4">
                   <div className="min-w-0">
                     <span className="block font-display font-semibold text-white text-sm sm:text-base truncate">
                       Vortex Modular Storm Parka

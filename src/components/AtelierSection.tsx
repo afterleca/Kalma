@@ -90,7 +90,7 @@ export const AtelierSection: React.FC = () => {
 
   return (
     <section id="atelier" className="py-14 lg:py-16 bg-[#050505]/75 border-b border-[#1a1a1a]">
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-8">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div>

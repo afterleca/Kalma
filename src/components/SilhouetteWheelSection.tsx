@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { RotateCw, RotateCcw, ArrowUpRight, Plus, Disc3 } from 'lucide-react';
 import { Product, Currency } from '../types';
 import { formatCurrency } from '../utils/shopLogic';
@@ -20,10 +20,19 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
   onQuickAdd,
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [wheelRotation, setWheelRotation] = useState(0);
   const wheelRef = useRef<HTMLDivElement>(null);
   const dragStartAngleRef = useRef<number | null>(null);
   const dragStartRotRef = useRef<number>(0);
+
+  // MotionValue + Spring eliminates React re-renders during drag for locked 60/120fps rotation
+  const rawRotation = useMotionValue(0);
+  const smoothRotation = useSpring(rawRotation, {
+    stiffness: 260,
+    damping: 28,
+    mass: 0.55,
+  });
+  const counterRotation = useTransform(smoothRotation, (r) => -r);
+  const protractorRotation = useTransform(smoothRotation, (r) => r * 0.5);
 
   if (!products.length) return null;
 
@@ -42,14 +51,14 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
     if (diff < -total / 2) diff += total;
 
     setActiveIndex(normalizedTarget);
-    setWheelRotation((prev) => prev - diff * stepAngle);
+    rawRotation.set(rawRotation.get() - diff * stepAngle);
   };
 
   const handleStep = (delta: number) => {
     const nextIdx = (activeIndex + delta + total) % total;
     playTactileClick(delta > 0 ? 520 : 380);
     setActiveIndex(nextIdx);
-    setWheelRotation((prev) => prev - delta * stepAngle);
+    rawRotation.set(rawRotation.get() - delta * stepAngle);
   };
 
   const getPointerAngle = (clientX: number, clientY: number) => {
@@ -63,7 +72,7 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
     dragStartAngleRef.current = getPointerAngle(e.clientX, e.clientY);
-    dragStartRotRef.current = wheelRotation;
+    dragStartRotRef.current = rawRotation.get();
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
@@ -75,7 +84,7 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
     if (deltaAngle < -180) deltaAngle += 360;
 
     const nextRot = dragStartRotRef.current + deltaAngle;
-    setWheelRotation(nextRot);
+    rawRotation.set(nextRot);
 
     const snappedSteps = Math.round(-nextRot / stepAngle);
     const nextIdx = ((snappedSteps % total) + total) % total;
@@ -88,8 +97,8 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
   const handlePointerUp = () => {
     if (dragStartAngleRef.current === null) return;
     dragStartAngleRef.current = null;
-    const snappedSteps = Math.round(-wheelRotation / stepAngle);
-    setWheelRotation(-snappedSteps * stepAngle);
+    const snappedSteps = Math.round(-rawRotation.get() / stepAngle);
+    rawRotation.set(-snappedSteps * stepAngle);
   };
 
   return (
@@ -97,7 +106,7 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
       id="wheel"
       className="py-14 lg:py-16 bg-[#040605]/70 border-b border-[#1a1a1a] relative overflow-hidden"
     >
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 relative z-10">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-8 relative z-10">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div>
@@ -131,9 +140,9 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* Left: Architectural Frosted Selector List */}
+          {/* Left: Architectural Smoked Obsidian Selector List */}
           <div className="lg:col-span-5 order-2 lg:order-1">
-            <div className="frosted-emerald-dock rounded-xl p-3.5 sm:p-4 space-y-1.5 relative overflow-hidden">
+            <div className="bg-[#0a0c0b]/95 border border-white/12 rounded-xl p-3.5 sm:p-4 space-y-1.5 relative overflow-hidden shadow-2xl">
               <div className="px-2.5 py-2 flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.16em] text-emerald-300/80 border-b border-white/10 mb-1.5">
                 <span>Archive Index</span>
                 <span className="tabular-nums text-white font-bold">
@@ -147,7 +156,7 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
                   <button
                     key={prod.id}
                     onClick={() => selectIndex(idx)}
-                    className={`w-full text-left px-3 py-2.5 rounded-lg transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer ${
+                    className={`w-full text-left px-3 py-2.5 rounded-lg transition-colors duration-150 flex items-center justify-between gap-3 cursor-pointer ${
                       isActive
                         ? 'bg-white text-[#050806] shadow-md font-semibold'
                         : 'text-[#b8ccc2] hover:text-white hover:bg-white/10'
@@ -180,21 +189,21 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
             </div>
           </div>
 
-          {/* Right: Proportioned Interactive 360° Orbital Dial */}
-          <div className="lg:col-span-7 order-1 lg:order-2 flex flex-col items-center">
+          {/* Right: GPU-Driven Smooth 360° Orbital Dial */}
+          <div className="lg:col-span-7 order-1 lg:order-2 flex flex-col items-center w-full max-w-full overflow-hidden py-2">
             <div
               ref={wheelRef}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
-              className="relative w-[320px] h-[320px] sm:w-[430px] sm:h-[430px] lg:w-[460px] lg:h-[460px] flex items-center justify-center select-none touch-none cursor-grab active:cursor-grabbing"
+              className="relative w-[280px] h-[280px] sm:w-[420px] sm:h-[420px] lg:w-[460px] lg:h-[460px] flex items-center justify-center select-none touch-none cursor-grab active:cursor-grabbing"
             >
               <div className="absolute inset-0 rounded-full border border-white/10 pointer-events-none" />
-              <svg
+              <motion.svg
                 viewBox="0 0 200 200"
-                className="absolute inset-3 w-[calc(100%-1.5rem)] h-[calc(100%-1.5rem)] pointer-events-none opacity-35 transition-transform duration-700 ease-out"
-                style={{ transform: `rotate(${wheelRotation * 0.5}deg)` }}
+                className="absolute inset-3 w-[calc(100%-1.5rem)] h-[calc(100%-1.5rem)] pointer-events-none opacity-35 will-change-transform"
+                style={{ rotate: protractorRotation }}
                 aria-hidden="true"
               >
                 <circle
@@ -211,18 +220,17 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
                     <line x1="100" y1="2" x2="100" y2="8" stroke="rgba(116, 198, 157, 0.85)" strokeWidth="1" />
                   </g>
                 ))}
-              </svg>
+              </motion.svg>
               <div className="absolute inset-8 sm:inset-10 rounded-full border border-dashed border-emerald-400/25 pointer-events-none" />
 
               <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center pointer-events-none">
-                <div className="w-2.5 h-2.5 bg-white rotate-45 shadow-[0_0_12px_rgba(255,255,255,0.85)]" />
+                <div className="w-2.5 h-2.5 bg-white rotate-45 shadow-[0_0_10px_rgba(255,255,255,0.7)]" />
                 <div className="w-[1px] h-4 bg-gradient-to-b from-white to-transparent" />
               </div>
 
               <motion.div
-                animate={{ rotate: wheelRotation }}
-                transition={{ type: 'spring', stiffness: 210, damping: 24 }}
-                className="absolute inset-0 pointer-events-none"
+                style={{ rotate: smoothRotation }}
+                className="absolute inset-0 pointer-events-none will-change-transform"
               >
                 {products.map((prod, idx) => {
                   const angleDeg = idx * stepAngle - 90;
@@ -233,7 +241,7 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
                   const isActive = idx === activeIndex;
 
                   return (
-                    <button
+                    <motion.button
                       key={prod.id}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -242,12 +250,20 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
                       style={{
                         left: `${x}%`,
                         top: `${y}%`,
-                        transform: `translate(-50%, -50%) rotate(${-wheelRotation}deg)`,
+                        x: '-50%',
+                        y: '-50%',
+                        rotate: counterRotation,
                       }}
-                      className={`pointer-events-auto absolute w-14 h-16 sm:w-16 sm:h-20 overflow-hidden border transition-all duration-300 cursor-pointer ${
+                      animate={{
+                        scale: isActive ? 1.14 : 1,
+                        opacity: isActive ? 1 : 0.62,
+                      }}
+                      whileHover={{ opacity: 1, scale: isActive ? 1.16 : 1.05 }}
+                      transition={{ duration: 0.18 }}
+                      className={`pointer-events-auto absolute w-14 h-16 sm:w-16 sm:h-20 overflow-hidden border will-change-transform cursor-pointer ${
                         isActive
-                          ? 'border-white scale-115 shadow-[0_0_24px_rgba(64,145,108,0.6)] z-20'
-                          : 'border-white/25 opacity-60 hover:opacity-100 hover:border-emerald-300'
+                          ? 'border-white shadow-[0_0_20px_rgba(64,145,108,0.45)] z-20'
+                          : 'border-white/25 hover:border-emerald-300'
                       }`}
                       aria-label={`Select ${prod.name} on wheel`}
                     >
@@ -259,28 +275,28 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
                       <span className="absolute bottom-0 inset-x-0 bg-black/80 text-[9px] font-mono text-white text-center py-0.5 tabular-nums">
                         0{idx + 1}
                       </span>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </motion.div>
 
-              {/* Center Spotlight Card */}
+              {/* Center Spotlight Card (no backdrop-blur over moving thumbnails for 120fps performance) */}
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeProduct.id}
                   initial={{ opacity: 0, scale: 0.94 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative z-20 w-48 sm:w-60 frosted-emerald-dock rounded-xl p-3.5 sm:p-4 text-center flex flex-col items-center space-y-2.5"
+                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative z-20 w-44 sm:w-60 bg-[#0b0d0c]/95 border border-white/15 rounded-xl p-3 sm:p-4 text-center flex flex-col items-center space-y-2 sm:space-y-2.5 shadow-2xl"
                 >
-                  <div className="relative w-24 h-24 sm:w-32 sm:h-32 overflow-hidden border border-white/20 bg-black">
+                  <div className="relative w-20 h-20 sm:w-32 sm:h-32 overflow-hidden border border-white/20 bg-black">
                     <SafeImage
                       src={activeProduct.image}
                       alt={activeProduct.name}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-x-0 h-1 bg-white/90 shadow-[0_0_12px_#fff] animate-modal-scan pointer-events-none" />
+                    <div className="absolute inset-x-0 h-0.5 bg-white/85 shadow-[0_0_10px_#fff] animate-modal-scan pointer-events-none" />
                   </div>
 
                   <div className="space-y-0.5 w-full">

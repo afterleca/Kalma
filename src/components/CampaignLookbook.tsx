@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Plus, ArrowUpRight, Crosshair } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 import { LOOKBOOK_IMAGE, LOOKBOOK_HOTSPOTS } from '../data/products';
 import { Product, Currency } from '../types';
 import { formatCurrency } from '../utils/shopLogic';
@@ -26,7 +27,7 @@ export const CampaignLookbook: React.FC<CampaignLookbookProps> = ({
 
   return (
     <section id="lookbook" className="py-14 lg:py-16 bg-transparent border-b border-[#1a1a1a]">
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-8">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div>
@@ -96,7 +97,7 @@ export const CampaignLookbook: React.FC<CampaignLookbookProps> = ({
                 );
               })}
 
-              <div className="absolute top-3 left-3 bg-black/85 backdrop-blur-md border border-white/15 px-3 py-1 font-mono text-[10px] text-[#e5e5e5] tracking-wider uppercase">
+              <div className="absolute top-3 left-3 bg-black/85 border border-white/15 px-3 py-1 font-mono text-[10px] text-[#e5e5e5] tracking-wider uppercase">
                 Interactive Coordinate Map
               </div>
             </div>
@@ -104,8 +105,16 @@ export const CampaignLookbook: React.FC<CampaignLookbookProps> = ({
 
           {/* Right Column: Equal-Height Inspection Card */}
           <div className="lg:col-span-5 flex flex-col">
-            {activeProduct ? (
-              <div className="flex-1 bg-[#070707] border border-[#222222] p-5 sm:p-6 flex flex-col justify-between gap-4 animate-fade-in">
+            <AnimatePresence mode="wait">
+              {activeProduct ? (
+                <motion.div
+                  key={activeProduct.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex-1 bg-[#070808]/95 border border-[#222222] p-5 sm:p-6 flex flex-col justify-between gap-4"
+                >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between text-xs font-mono text-[#7a7a7a]">
                     <span className="uppercase tracking-wider">Selected Target</span>
@@ -170,12 +179,13 @@ export const CampaignLookbook: React.FC<CampaignLookbookProps> = ({
                     </button>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ) : (
               <div className="flex-1 flex items-center justify-center p-8 text-center text-xs text-[#777777] font-mono border border-dashed border-[#222222]">
                 Select a coordinate marker on the lookbook to inspect garment details.
               </div>
             )}
+            </AnimatePresence>
           </div>
         </div>
       </div>
