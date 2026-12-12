@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, Plus, ArrowUpRight, Crosshair, Radio } from 'lucide-react';
+import { Plus, ArrowUpRight, Crosshair } from 'lucide-react';
 import { LOOKBOOK_IMAGE, LOOKBOOK_HOTSPOTS } from '../data/products';
 import { Product, Currency } from '../types';
 import { formatCurrency } from '../utils/shopLogic';
@@ -25,45 +25,36 @@ export const CampaignLookbook: React.FC<CampaignLookbookProps> = ({
   const activeProduct = activeHotspot ? products.find(p => p.id === activeHotspot.productId) : null;
 
   return (
-    <section id="lookbook" className="py-20 lg:py-28 bg-[#030303] border-b border-[#1c1c1c]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+    <section id="lookbook" className="py-14 lg:py-16 bg-transparent border-b border-[#1a1a1a]">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.25em] text-[#888888] mb-2">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-[#7ea88f] mb-1.5">
               <Crosshair className="w-3.5 h-3.5 text-white animate-spin-reticle" />
-              <span>INTERACTIVE CAMPAIGN DOSSIER</span>
+              <span>03 · Campaign Dossier</span>
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-light sm:font-normal text-white tracking-wider uppercase">
-              Campaign 04: Silence & Void
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold text-white tracking-tight text-balance">
+              Campaign 04: Silence &amp; Void
             </h2>
           </div>
-          <p className="text-xs sm:text-sm text-[#888888] font-mono uppercase max-w-md leading-relaxed">
-            Select technical coordinate targets on models to isolate garments, verify textile densities, and inspect biometric cut specs.
+          <p className="text-sm text-[#999999] max-w-md font-sans leading-relaxed">
+            Select coordinate markers on the campaign frame to inspect garment specifications, textile density, and pricing.
           </p>
         </div>
 
-        {/* Editorial Canvas with Boxy Framing */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          
-          {/* Main Visual Frame */}
-          <div className="lg:col-span-8 relative border border-[#222222] bg-black p-2">
-            
-            {/* Corner crosshairs */}
-            <span className="absolute -top-1.5 -left-1.5 text-white font-mono text-xs select-none">+</span>
-            <span className="absolute -top-1.5 -right-1.5 text-white font-mono text-xs select-none">+</span>
-            <span className="absolute -bottom-1.5 -left-1.5 text-white font-mono text-xs select-none">+</span>
-            <span className="absolute -bottom-1.5 -right-1.5 text-white font-mono text-xs select-none">+</span>
-
-            <div className="relative overflow-hidden aspect-[4/5] bg-black">
+        {/* Balanced 12-Column Split: Matching Height & Proportion */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+          {/* Main Visual Frame: Clean 4:3 Editorial Ratio */}
+          <div className="lg:col-span-7 relative border border-[#222222] bg-black p-2 flex">
+            <div className="relative overflow-hidden w-full aspect-[4/3] lg:aspect-auto lg:min-h-[460px] bg-black">
               <SafeImage
                 src={LOOKBOOK_IMAGE}
                 alt="Kalma Campaign 04 Models in brutalist space"
-                className="w-full h-full object-cover object-center filter grayscale-[30%] contrast-[1.08]"
+                className="w-full h-full object-cover object-center filter grayscale-[25%] contrast-[1.06]"
               />
 
-              {/* Technical Target Pins with Sonar Radar Wave */}
+              {/* Coordinate Target Pins */}
               {LOOKBOOK_HOTSPOTS.map(spot => {
                 const isSelected = activeHotspotId === spot.id;
                 return (
@@ -75,120 +66,118 @@ export const CampaignLookbook: React.FC<CampaignLookbookProps> = ({
                     }}
                     style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
                     className={`absolute -translate-x-1/2 -translate-y-1/2 p-2 transition-transform cursor-pointer group ${
-                      isSelected ? 'scale-125 z-30' : 'hover:scale-110 z-20'
+                      isSelected ? 'scale-120 z-30' : 'hover:scale-110 z-20'
                     }`}
                     aria-label={`Inspect ${spot.label}`}
                   >
-                    {/* Sonar Radar Rings */}
                     <div className="relative flex items-center justify-center">
-                      <div className={`w-5 h-5 border transition-all flex items-center justify-center ${
-                        isSelected
-                          ? 'border-white bg-white text-black font-bold shadow-[0_0_12px_rgba(255,255,255,0.7)]'
-                          : 'border-white/80 bg-black/90 text-white hover:border-white'
-                      }`}>
-                        <span className="text-[10px] font-mono leading-none">{isSelected ? '■' : '+'}</span>
+                      <div
+                        className={`w-5 h-5 border transition-all flex items-center justify-center ${
+                          isSelected
+                            ? 'border-white bg-white text-black font-bold shadow-[0_0_12px_rgba(255,255,255,0.75)]'
+                            : 'border-white/80 bg-black/90 text-white hover:border-white'
+                        }`}
+                      >
+                        <span className="text-[10px] font-mono leading-none">
+                          {isSelected ? '■' : '+'}
+                        </span>
                       </div>
-
-                      {/* Ping animation ring */}
-                      <span className={`absolute inset-0 border border-white ${
-                        isSelected ? 'animate-radar-ping' : 'opacity-0 group-hover:opacity-100 group-hover:animate-radar-ping'
-                      }`} />
+                      <span
+                        className={`absolute inset-0 border border-white ${
+                          isSelected ? 'animate-radar-ping' : 'opacity-0 group-hover:opacity-100 group-hover:animate-radar-ping'
+                        }`}
+                      />
                     </div>
 
-                    {/* Coordinate Hover Tag */}
-                    <div className="absolute left-6 top-1/2 -translate-y-1/2 bg-black border border-[#333333] px-2 py-0.5 text-[9px] font-mono text-white uppercase whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                    <div className="absolute left-7 top-1/2 -translate-y-1/2 bg-black/95 border border-[#333333] px-2.5 py-1 text-[10px] font-mono text-white uppercase whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
                       {spot.label}
                     </div>
                   </button>
                 );
               })}
 
-              <div className="absolute top-3 left-3 bg-black/90 border border-[#262626] px-2.5 py-1 font-mono text-[10px] text-white tracking-widest uppercase flex items-center gap-2">
-                <span className="w-1.5 h-1.5 bg-white inline-block animate-hud-blink" />
-                <span>TARGET COORDINATE MATRIX</span>
+              <div className="absolute top-3 left-3 bg-black/85 backdrop-blur-md border border-white/15 px-3 py-1 font-mono text-[10px] text-[#e5e5e5] tracking-wider uppercase">
+                Interactive Coordinate Map
               </div>
             </div>
           </div>
 
-          {/* Right Column: Sharp Inspection Card */}
-          <div className="lg:col-span-4 flex flex-col justify-center">
+          {/* Right Column: Equal-Height Inspection Card */}
+          <div className="lg:col-span-5 flex flex-col">
             {activeProduct ? (
-              <div className="bg-[#070707] border border-[#222222] p-6 space-y-5 animate-fade-in font-mono relative">
-                
-                {/* Corner registration mark */}
-                <span className="absolute top-2 right-2 text-[8px] text-[#444444]">SYS.04 // ISO</span>
+              <div className="flex-1 bg-[#070707] border border-[#222222] p-5 sm:p-6 flex flex-col justify-between gap-4 animate-fade-in">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between text-xs font-mono text-[#7a7a7a]">
+                    <span className="uppercase tracking-wider">Selected Target</span>
+                    <span className="text-white font-semibold uppercase">{activeProduct.category}</span>
+                  </div>
 
-                <div className="flex items-center justify-between text-[11px] text-[#666666] uppercase">
-                  <span>ISOLATED TARGET</span>
-                  <span className="text-white font-bold">{activeProduct.category}</span>
-                </div>
+                  <div className="relative aspect-[4/3] w-full border border-[#1f1f1f] bg-black overflow-hidden laser-scanner">
+                    <SafeImage
+                      src={activeProduct.image}
+                      alt={activeProduct.name}
+                      className="w-full h-full object-cover filter grayscale-[12%]"
+                    />
+                    <div className="absolute bottom-2.5 right-2.5 px-2.5 py-1 bg-black/90 border border-[#2a2a2a] text-xs font-mono font-bold text-white tabular-nums">
+                      {formatCurrency(activeProduct.priceUSD, currency)}
+                    </div>
+                  </div>
 
-                <div className="relative aspect-[4/3] w-full border border-[#1f1f1f] bg-black laser-scanner">
-                  <SafeImage
-                    src={activeProduct.image}
-                    alt={activeProduct.name}
-                    className="w-full h-full object-cover filter grayscale-[15%]"
-                  />
-                  <div className="absolute bottom-2 right-2 px-2 py-0.5 bg-black border border-[#2a2a2a] text-xs font-bold text-white tabular-nums">
-                    {formatCurrency(activeProduct.priceUSD, currency)}
+                  <div>
+                    <h3 className="font-display text-lg sm:text-xl font-semibold text-white tracking-tight">
+                      {activeProduct.name}
+                    </h3>
+                    <p className="text-sm text-[#999999] mt-1.5 line-clamp-2 leading-relaxed font-sans">
+                      {activeProduct.description}
+                    </p>
                   </div>
                 </div>
 
-                <div>
-                  <h3 className="font-display text-lg font-medium text-white uppercase">
-                    {activeProduct.name}
-                  </h3>
-                  <p className="text-xs text-[#888888] mt-1 line-clamp-2 leading-relaxed font-normal">
-                    {activeProduct.description}
-                  </p>
-                </div>
-
-                <div className="p-3 bg-black border border-[#1c1c1c] text-xs space-y-1">
-                  <div className="flex justify-between text-[#777777]">
-                    <span>TEXTILE WEIGHT:</span>
-                    <span className="text-white font-bold tabular-nums">{activeProduct.gsm} GSM</span>
+                <div className="space-y-3 pt-2">
+                  <div className="p-3 bg-black border border-[#1c1c1c] text-xs font-mono space-y-1.5">
+                    <div className="flex justify-between text-[#7a7a7a]">
+                      <span>Weight</span>
+                      <span className="text-white font-semibold tabular-nums">{activeProduct.gsm} GSM</span>
+                    </div>
+                    <div className="flex justify-between text-[#7a7a7a]">
+                      <span>Provenance</span>
+                      <span className="text-white font-semibold">{activeProduct.origin}</span>
+                    </div>
                   </div>
-                  <div className="flex justify-between text-[#777777]">
-                    <span>PROVENANCE:</span>
-                    <span className="text-white font-bold">{activeProduct.origin}</span>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        playTactileClick();
+                        onSelectProduct(activeProduct);
+                      }}
+                      className="flex-1 btn-frosted-light h-10 px-4 font-mono text-xs uppercase font-bold tracking-wider cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Examine Piece</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        playTactileClick();
+                        onQuickAdd(activeProduct);
+                      }}
+                      className="btn-frosted h-10 w-10 text-white cursor-pointer shrink-0"
+                      title="Quick Add to Cart"
+                      aria-label={`Add ${activeProduct.name} to cart`}
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
-
-                <div className="flex items-center gap-2 pt-1">
-                  <button
-                    onClick={() => {
-                      playTactileClick();
-                      onSelectProduct(activeProduct);
-                    }}
-                    className="flex-1 btn-frosted-light py-3 px-4 font-mono text-xs uppercase font-bold tracking-wider cursor-pointer"
-                  >
-                    <span>EXAMINE SPECS</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      playTactileClick();
-                      onQuickAdd(activeProduct);
-                    }}
-                    className="btn-frosted !p-3 text-white cursor-pointer"
-                    title="Quick Add to Cart"
-                    aria-label={`Add ${activeProduct.name} to cart`}
-                  >
-                    <Plus className="w-4 h-4" />
-                  </button>
-                </div>
-
               </div>
             ) : (
-              <div className="p-8 text-center text-xs text-[#666666] font-mono border border-dashed border-[#222222]">
-                SELECT TARGET ON MODEL TO INSPECT
+              <div className="flex-1 flex items-center justify-center p-8 text-center text-xs text-[#777777] font-mono border border-dashed border-[#222222]">
+                Select a coordinate marker on the lookbook to inspect garment details.
               </div>
             )}
           </div>
-
         </div>
-
       </div>
     </section>
   );

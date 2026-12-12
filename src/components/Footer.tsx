@@ -16,41 +16,39 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenTracker,
 }) => {
   return (
-    <footer className="bg-black border-t border-[#1c1c1c] text-[#777777] py-16 sm:py-20 text-xs font-mono">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-12 border-b border-[#181818]">
-          
+    <footer className="relative z-10 bg-black/90 backdrop-blur-md border-t border-[#1a1a1a] text-[#888888] py-12 lg:py-14 text-xs">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#181818]">
           {/* Brand Col */}
-          <div className="md:col-span-5 space-y-4">
-            <div className="font-display text-2xl font-normal tracking-[0.3em] text-white">
+          <div className="md:col-span-5 space-y-3.5">
+            <div className="font-display text-xl font-semibold tracking-[0.22em] text-white">
               KALMA
             </div>
-            <p className="text-xs text-[#666666] leading-relaxed max-w-sm uppercase">
-              Architectural garments constructed from 500 GSM loopwheel terry and 3-layer weatherproof textiles. Built for silence, movement, and generational permanence.
+            <p className="text-sm text-[#8a8a8a] leading-relaxed max-w-sm font-sans">
+              Architectural garments constructed from 500 GSM loopwheel terry and 3-layer weatherproof textiles. Built for silence, movement, and permanence.
             </p>
-            <div className="flex items-center gap-3 text-[11px] text-[#aaaaaa]">
-              <span>TOKYO</span>
-              <span className="text-[#333333]">/</span>
-              <span>ZÜRICH</span>
-              <span className="text-[#333333]">/</span>
-              <span>NEW YORK</span>
+            <div className="flex items-center gap-2.5 text-xs font-mono text-[#a3a3a3]">
+              <span>Tokyo</span>
+              <span className="text-[#3a3a3a]" aria-hidden="true">·</span>
+              <span>Zürich</span>
+              <span className="text-[#3a3a3a]" aria-hidden="true">·</span>
+              <span>New York</span>
             </div>
           </div>
 
-          {/* Quick links */}
-          <div className="md:col-span-2 space-y-3">
-            <span className="block uppercase tracking-wider text-white font-normal text-[11px]">
+          {/* Archive Links */}
+          <div className="md:col-span-2 space-y-3 font-mono">
+            <span className="block uppercase tracking-wider text-white font-semibold text-xs">
               Archive
             </span>
-            <ul className="space-y-2 uppercase text-[11px]">
+            <ul className="space-y-2 text-xs">
               <li>
                 <button
                   onClick={() => {
                     playTactileClick();
                     onNavigateSection('catalog');
                   }}
-                  className="hover:text-white transition-colors cursor-pointer"
+                  className="hover:text-white transition-colors cursor-pointer text-left"
                 >
                   Drop 04 Catalog
                 </button>
@@ -59,11 +57,22 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   onClick={() => {
                     playTactileClick();
+                    onNavigateSection('wheel');
+                  }}
+                  className="hover:text-white transition-colors cursor-pointer text-left"
+                >
+                  Silhouette Wheel
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => {
+                    playTactileClick();
                     onNavigateSection('lookbook');
                   }}
-                  className="hover:text-white transition-colors cursor-pointer"
+                  className="hover:text-white transition-colors cursor-pointer text-left"
                 >
-                  Lookbook Dossier
+                  Lookbook
                 </button>
               </li>
               <li>
@@ -72,7 +81,7 @@ export const Footer: React.FC<FooterProps> = ({
                     playTactileClick();
                     onNavigateSection('atelier');
                   }}
-                  className="hover:text-white transition-colors cursor-pointer"
+                  className="hover:text-white transition-colors cursor-pointer text-left"
                 >
                   Material Atelier
                 </button>
@@ -80,12 +89,12 @@ export const Footer: React.FC<FooterProps> = ({
             </ul>
           </div>
 
-          {/* Support */}
-          <div className="md:col-span-2 space-y-3">
-            <span className="block uppercase tracking-wider text-white font-normal text-[11px]">
-              Concierge
+          {/* Client Concierge */}
+          <div className="md:col-span-2 space-y-3 font-mono">
+            <span className="block uppercase tracking-wider text-white font-semibold text-xs">
+              Client Care
             </span>
-            <ul className="space-y-2 uppercase text-[11px]">
+            <ul className="space-y-2 text-xs">
               {onOpenTracker && (
                 <li>
                   <button
@@ -93,10 +102,9 @@ export const Footer: React.FC<FooterProps> = ({
                       playTactileClick();
                       onOpenTracker();
                     }}
-                    className="text-white hover:underline transition-colors cursor-pointer flex items-center gap-1 font-bold"
+                    className="text-emerald-300 hover:text-white transition-colors cursor-pointer font-semibold text-left"
                   >
-                    <span className="w-1.5 h-1.5 bg-emerald-400 inline-block animate-hud-blink" />
-                    <span>Track Dispatch</span>
+                    Track Order
                   </button>
                 </li>
               )}
@@ -106,66 +114,54 @@ export const Footer: React.FC<FooterProps> = ({
                     playTactileClick();
                     onOpenSizeGuide();
                   }}
-                  className="hover:text-white transition-colors cursor-pointer"
+                  className="hover:text-white transition-colors cursor-pointer text-left"
                 >
-                  Dimensional Chart
+                  Size Guide
                 </button>
               </li>
               <li>
-                <span className="hover:text-white cursor-pointer transition-colors">
-                  DHL Global Freight
-                </span>
+                <span className="text-[#777777]">DHL Global Express</span>
               </li>
               <li>
-                <span className="hover:text-white cursor-pointer transition-colors">
-                  Lifetime Seam Repair
-                </span>
+                <span className="text-[#777777]">Lifetime Seam Care</span>
               </li>
             </ul>
           </div>
 
-          {/* Guarantee */}
+          {/* Provenance */}
           <div className="md:col-span-3 space-y-3">
-            <span className="block uppercase tracking-wider text-white font-normal text-[11px]">
-              Cryptographic Provenance
+            <span className="block uppercase tracking-wider text-white font-semibold text-xs font-mono">
+              Provenance
             </span>
-            <p className="text-[#666666] leading-relaxed text-[11px] uppercase">
-              Each piece incorporates an encrypted NFC weave inside the inner hem certifying batch authenticity and lifetime care dossiers.
+            <p className="text-[#8a8a8a] leading-relaxed text-xs sm:text-[13px] font-sans">
+              Each piece includes a woven NFC tag inside the inner hem verifying batch origin and lifetime repair coverage.
             </p>
-            <div className="pt-2 flex items-center gap-2 text-white text-[11px]">
-              <ShieldCheck className="w-4 h-4 text-white" />
-              <span>Certified Carbon-Neutral Transit</span>
+            <div className="pt-1 flex items-center gap-2 text-white text-xs font-mono">
+              <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
+              <span>Carbon-Neutral Dispatch</span>
             </div>
           </div>
-
         </div>
 
-        {/* Bottom copyright row with secret operator portal trigger */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] text-[#555555] uppercase">
-          <div>
-            © 2026 KALMA APPAREL CORP. ALL PROTOCOLS RESERVED.
-          </div>
+        {/* Bottom Copyright & Operator Portal Trigger */}
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] font-mono text-[#666666]">
+          <div>© 2026 Kalma Apparel Corp. All rights reserved.</div>
           <div className="flex flex-wrap items-center gap-5">
-            <span className="hover:text-white cursor-pointer">[ PRIVACY DOSSIER ]</span>
-            <span className="hover:text-white cursor-pointer">[ TERMS OF DISPATCH ]</span>
-            <span className="hover:text-white cursor-pointer">[ ACCESSIBILITY ]</span>
-
-            {/* Discreet Operator Passcode Gate */}
+            <span>Privacy Policy</span>
+            <span>Shipping Terms</span>
             <button
               onClick={() => {
                 playTactileClick();
                 onOpenPasscode();
               }}
-              className="btn-bullet text-[#444444] hover:text-white transition-colors cursor-pointer text-[10px] uppercase font-mono"
-              title="Restricted Operator Clearance (Passcode Required)"
+              className="text-[#666666] hover:text-white transition-colors cursor-pointer text-[11px] font-mono uppercase"
+              title="Operator Portal (Passcode Required)"
               aria-label="Open operator dashboard security gate"
             >
-              <span className="bullet-icon">▪</span>
-              <span>[ 0804 // OPERATOR ]</span>
+              Operator [ 0804 ]
             </button>
           </div>
         </div>
-
       </div>
     </footer>
   );

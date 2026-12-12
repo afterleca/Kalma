@@ -24,6 +24,7 @@ import { PasscodeModal } from './components/PasscodeModal';
 import { OperatorDashboard } from './components/OperatorDashboard';
 import { OrderTrackerModal } from './components/OrderTrackerModal';
 import { SilhouetteWheelSection } from './components/SilhouetteWheelSection';
+import { KineticBackground } from './components/KineticBackground';
 import { normalizeImageUrl } from './components/SafeImage';
 
 import { PRODUCTS } from './data/products';
@@ -315,7 +316,7 @@ export default function App() {
       const target = e.target as HTMLElement | null;
       const btn = target?.closest('button');
       if (btn && !btn.hasAttribute('disabled')) {
-        triggerWhiteBeamOnElement(btn);
+        triggerWhiteBeamOnElement(btn, e);
       }
     };
     document.addEventListener('click', handleGlobalClick, true);
@@ -485,10 +486,14 @@ export default function App() {
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <div className="min-h-screen bg-[#030303] text-[#ededed] flex flex-col font-sans selection:bg-white selection:text-black">
-      
+    <div className="relative min-h-screen bg-[#030303] text-[#ededed] flex flex-col font-sans selection:bg-white selection:text-black">
+      {/* Live Animated Architectural Grid & Loom Canvas */}
+      <KineticBackground />
+
       {/* Top Banner */}
-      <AnnouncementBanner />
+      <div className="relative z-10">
+        <AnnouncementBanner />
+      </div>
 
       {/* Top Navigation */}
       <Navbar
@@ -504,7 +509,7 @@ export default function App() {
       />
 
       {/* Hero Section */}
-      <main className="flex-1">
+      <main className="relative z-10 flex-1">
         <HeroSection
           onShopDrop={() => handleNavigateSection('catalog')}
           onViewLookbook={() => handleNavigateSection('lookbook')}
@@ -512,19 +517,19 @@ export default function App() {
         />
 
         {/* Product Catalog Section */}
-        <section id="catalog" className="py-20 lg:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-[#1c1c1c]">
+        <section id="catalog" className="py-14 lg:py-16 max-w-[1200px] mx-auto px-5 sm:px-8 border-b border-[#1a1a1a]">
           
           {/* Section Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 lg:mb-10">
             <div>
-              <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.25em] text-[#777777] mb-2">
-                <span>[ 01. TECHNICAL ARCHIVE ]</span>
+              <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#7ea88f] mb-2">
+                01 · Technical Archive
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-light sm:font-normal text-white tracking-wider uppercase">
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold text-white tracking-tight text-balance">
                 Drop 04: The Uniform
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-[#888888] max-w-md font-mono uppercase leading-relaxed">
+            <p className="text-sm text-[#999999] max-w-md font-sans leading-relaxed">
               Every silhouette is engineered with zero-compromise textile geometry. Limited batch run of 300 pieces globally.
             </p>
           </div>
@@ -543,11 +548,11 @@ export default function App() {
 
           {/* Product Grid */}
           {filteredProducts.length === 0 ? (
-            <div className="py-20 text-center text-xs font-mono text-[#777777] border border-dashed border-[#262626] uppercase">
-              NO GARMENTS MATCH YOUR SELECTION. RESET ARCHIVE FILTERS.
+            <div className="py-16 text-center text-sm font-sans text-[#888888] border border-dashed border-[#262626] rounded-xl">
+              No garments match your selection. Reset archive filters to view all pieces.
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredProducts.map(product => (
                 <ProductCard
                   key={product.id}

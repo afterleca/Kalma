@@ -70,34 +70,16 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
             transition={{ type: 'spring', stiffness: 290, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl frosted-emerald-dock shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col"
+            className="relative w-full max-w-4xl frosted-emerald-dock rounded-xl shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col"
             role="dialog"
             aria-modal="true"
             aria-labelledby="product-title"
           >
-            {/* Animated Corner Calibration Ticks */}
-            <motion.span
-              initial={{ x: -10, y: -10, opacity: 0 }}
-              animate={{ x: 0, y: 0, opacity: 1 }}
-              transition={{ delay: 0.12 }}
-              className="absolute top-1.5 left-1.5 text-emerald-300 font-mono text-xs pointer-events-none z-30"
-            >
-              ┌
-            </motion.span>
-            <motion.span
-              initial={{ x: 10, y: -10, opacity: 0 }}
-              animate={{ x: 0, y: 0, opacity: 1 }}
-              transition={{ delay: 0.12 }}
-              className="absolute top-1.5 right-1.5 text-emerald-300 font-mono text-xs pointer-events-none z-30"
-            >
-              ┐
-            </motion.span>
-
             {/* Top bar */}
             <div className="sticky top-0 z-20 flex items-center justify-between px-6 py-3.5 bg-black/70 border-b border-white/10">
               <div className="flex items-center gap-2 text-[11px] font-mono text-[#9bb0a5] uppercase tracking-wider">
-                <span className="text-white font-bold">SPEC.ID: {product.id}</span>
-                <span className="text-white/25">/</span>
+                <span className="text-white font-semibold">{product.id}</span>
+                <span className="text-white/25">·</span>
                 <span>{product.category}</span>
               </div>
 
@@ -106,7 +88,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   playTactileClick();
                   onClose();
                 }}
-                className="btn-frosted !p-1.5 text-[#9bb0a5] hover:text-white cursor-pointer"
+                className="btn-frosted rounded-lg !p-1.5 text-[#9bb0a5] hover:text-white cursor-pointer"
                 aria-label="Close product view"
               >
                 <X className="w-4 h-4" />
@@ -114,11 +96,11 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             </div>
 
             {/* Modal Body */}
-            <div className="p-6 sm:p-8 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            <div className="p-6 sm:p-7 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-start">
               {/* Gallery Left with Single White Optical Calibration Beam */}
-              <div className="md:col-span-6 space-y-4">
+              <div className="md:col-span-6 space-y-3.5">
                 <div
-                  className="relative aspect-[3/4] w-full border border-white/20 bg-black overflow-hidden"
+                  className="relative aspect-square w-full rounded-lg border border-white/15 bg-black overflow-hidden"
                   style={{
                     boxShadow: `0 16px 40px -12px ${activeColorHex}`,
                   }}
@@ -198,16 +180,16 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                     <span className="text-white font-bold tabular-nums">{product.gsm} GSM Spec</span>
                   </div>
 
-                  <h2 id="product-title" className="font-display text-2xl sm:text-3xl font-medium text-white tracking-tight uppercase">
+                  <h2 id="product-title" className="font-display text-2xl sm:text-3xl font-semibold text-white tracking-tight">
                     {product.name}
                   </h2>
 
-                  <p className="font-mono text-xl sm:text-2xl font-bold text-white mt-2 tabular-nums">
+                  <p className="font-mono text-xl sm:text-2xl font-bold text-white mt-1.5 tabular-nums">
                     {formatCurrency(product.priceUSD, currency)}
                   </p>
                 </div>
 
-                <p className="text-xs sm:text-sm text-[#b2c2b9] leading-relaxed font-normal">
+                <p className="text-sm text-[#b2c2b9] leading-relaxed font-sans">
                   {product.description}
                 </p>
 
@@ -362,18 +344,18 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                     </button>
                   </div>
 
-                  <div className="py-3 text-xs text-[#9bb0a5] leading-relaxed font-mono">
+                  <div className="py-3 text-sm text-[#9bb0a5] leading-relaxed font-sans">
                     {activeTab === 'details' && (
-                      <div className="space-y-1">
-                        <p><strong className="text-white">Profile:</strong> {product.silhouette}</p>
-                        <p><strong className="text-white">Provenance:</strong> Constructed in {product.origin}</p>
-                        <p><strong className="text-white">Hardware:</strong> CNC Milled Anodized Alloy</p>
+                      <div className="space-y-1.5">
+                        <p><strong className="text-white font-medium">Profile:</strong> {product.silhouette}</p>
+                        <p><strong className="text-white font-medium">Provenance:</strong> Constructed in {product.origin}</p>
+                        <p><strong className="text-white font-medium">Hardware:</strong> CNC Milled Anodized Alloy</p>
                       </div>
                     )}
                     {activeTab === 'fabric' && (
-                      <div className="space-y-1">
-                        <p><strong className="text-white">Material:</strong> {product.fabric}</p>
-                        <p><strong className="text-white">Weight Density:</strong> {product.gsm} GSM</p>
+                      <div className="space-y-1.5">
+                        <p><strong className="text-white font-medium">Material:</strong> {product.fabric}</p>
+                        <p><strong className="text-white font-medium">Weight Density:</strong> {product.gsm} GSM</p>
                       </div>
                     )}
                     {activeTab === 'care' && (

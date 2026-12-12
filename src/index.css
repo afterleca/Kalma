@@ -2,24 +2,36 @@
 
 @layer base {
   :root {
-    --font-display: 'Syne', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-display: 'Syne', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-serif: 'Cormorant Garamond', Georgia, Cambria, "Times New Roman", Times, serif;
     --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+  }
+
   body {
     font-family: var(--font-body);
     background-color: #030303;
-    color: #f2f2f2;
+    color: #ededed;
     overflow-x: hidden;
-    font-weight: 350;
+    font-weight: 400;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: 0.04em;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .font-sans {
+    font-family: var(--font-body);
   }
 
   .font-serif {
@@ -333,8 +345,27 @@
   );
 }
 
+/* Subtle matte fabric micro-weave grain */
+.kalma-weave-grain {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.25) 0px,
+      rgba(255, 255, 255, 0.25) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.16) 0px,
+      rgba(255, 255, 255, 0.16) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
 /* =========================================================
-   FROSTED OBSIDIAN-EMERALD GLASS & WHITE BEAM CLICK SCAN
+   ARCHITECTURAL SMOKED OBSIDIAN GLASS & TACTILE SPECULAR SHEEN
    ========================================================= */
 
 .btn-frosted {
@@ -343,33 +374,38 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background: linear-gradient(
-    135deg,
-    rgba(16, 46, 34, 0.62) 0%,
-    rgba(8, 12, 10, 0.78) 100%
+  background-color: rgba(14, 16, 15, 0.72);
+  background-image: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.045) 0%,
+    rgba(255, 255, 255, 0) 55%
   );
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid rgba(110, 180, 145, 0.28);
-  color: #f0f5f2;
+  backdrop-filter: blur(14px) saturate(110%);
+  -webkit-backdrop-filter: blur(14px) saturate(110%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  color: #ebefec;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 8px 24px rgba(0, 0, 0, 0.45);
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 4px 16px rgba(0, 0, 0, 0.38);
+  transition:
+    background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.14s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
 
 .btn-frosted:hover {
-  background: linear-gradient(
-    135deg,
-    rgba(24, 68, 50, 0.78) 0%,
-    rgba(12, 20, 16, 0.88) 100%
-  );
-  border-color: rgba(255, 255, 255, 0.55);
+  background-color: rgba(24, 28, 26, 0.86);
+  border-color: rgba(116, 198, 157, 0.45);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    0 10px 28px rgba(16, 65, 44, 0.35);
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 6px 20px rgba(0, 0, 0, 0.5);
   transform: translateY(-1px);
+}
+
+.btn-frosted:active {
+  transform: scale(0.98);
 }
 
 .btn-frosted-light {
@@ -378,42 +414,55 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background: rgba(240, 245, 242, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  color: #050706;
+  background-color: #eceeed;
+  background-image: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.65) 0%,
+    rgba(255, 255, 255, 0) 60%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  color: #060707;
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 6px 24px rgba(0, 0, 0, 0.45);
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    0 4px 16px rgba(0, 0, 0, 0.4);
+  transition:
+    background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.14s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
 
 .btn-frosted-light:hover {
-  background: #ffffff;
+  background-color: #ffffff;
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 8px 30px rgba(64, 145, 108, 0.28);
+    0 6px 22px rgba(0, 0, 0, 0.55);
   transform: translateY(-1px);
 }
 
-.frosted-emerald-dock {
-  background: linear-gradient(
-    180deg,
-    rgba(13, 43, 31, 0.72) 0%,
-    rgba(6, 14, 11, 0.88) 65%,
-    rgba(3, 5, 4, 0.95) 100%
-  );
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-  border: 1px solid rgba(110, 180, 145, 0.22);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 20px 50px rgba(0, 0, 0, 0.65);
+.btn-frosted-light:active {
+  transform: scale(0.98);
 }
 
-/* Single-pass White Beam Click Scan Overlay */
+.frosted-emerald-dock {
+  background-color: rgba(10, 12, 11, 0.86);
+  background-image:
+    linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.035) 0%,
+      rgba(255, 255, 255, 0) 28%
+    );
+  backdrop-filter: blur(20px) saturate(115%);
+  -webkit-backdrop-filter: blur(20px) saturate(115%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 50px rgba(0, 0, 0, 0.72);
+}
+
+/* Tactile Press Ripple + Calibrated Fixed-Width Specular Glint */
 .kalma-beam-overlay {
   position: absolute;
   inset: 0;
@@ -422,37 +471,92 @@
   z-index: 30;
 }
 
-.kalma-beam-sweep {
+.kalma-press-ripple {
   position: absolute;
-  top: -20%;
-  bottom: -20%;
-  left: 0;
-  width: 55%;
-  background: linear-gradient(
-    105deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.14) 28%,
-    rgba(255, 255, 255, 0.92) 50%,
-    rgba(255, 255, 255, 0.14) 72%,
-    transparent 100%
-  );
-  box-shadow: 0 0 18px rgba(255, 255, 255, 0.75);
-  animation: whiteBeamOnce 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  left: var(--ripple-x, 50%);
+  top: var(--ripple-y, 50%);
+  width: var(--ripple-size, 80px);
+  height: var(--ripple-size, 80px);
+  border-radius: 9999px;
+  transform: translate(-50%, -50%) scale(0.15);
+  pointer-events: none;
+  animation: tactileRipple 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes whiteBeamOnce {
+.kalma-beam-dark .kalma-press-ripple {
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(116, 198, 157, 0.12) 45%,
+    transparent 72%
+  );
+}
+
+.kalma-beam-light .kalma-press-ripple {
+  background: radial-gradient(
+    circle,
+    rgba(10, 26, 19, 0.16) 0%,
+    rgba(64, 145, 108, 0.08) 45%,
+    transparent 72%
+  );
+}
+
+.kalma-beam-sweep {
+  position: absolute;
+  top: -15%;
+  bottom: -15%;
+  left: -48px;
+  width: 44px;
+  will-change: transform, opacity;
+  animation: specularGlint 410ms cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.kalma-beam-dark .kalma-beam-sweep {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.07) 30%,
+    rgba(255, 255, 255, 0.32) 50%,
+    rgba(255, 255, 255, 0.07) 70%,
+    transparent 100%
+  );
+}
+
+.kalma-beam-light .kalma-beam-sweep {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(16, 46, 34, 0.05) 30%,
+    rgba(16, 46, 34, 0.16) 50%,
+    rgba(16, 46, 34, 0.05) 70%,
+    transparent 100%
+  );
+}
+
+@keyframes tactileRipple {
   0% {
-    transform: translateX(-160%) skewX(-18deg);
-    opacity: 0;
-  }
-  18% {
-    opacity: 1;
-  }
-  82% {
-    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.12);
+    opacity: 0.9;
   }
   100% {
-    transform: translateX(320%) skewX(-18deg);
+    transform: translate(-50%, -50%) scale(1.05);
+    opacity: 0;
+  }
+}
+
+@keyframes specularGlint {
+  0% {
+    transform: translate3d(0, 0, 0) skewX(-16deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--beam-dist, 220px), 0, 0) skewX(-16deg);
     opacity: 0;
   }
 }
@@ -490,4 +594,5 @@
     rgba(255, 255, 255, 0.06) 100%
   );
 }
+
 
