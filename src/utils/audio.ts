@@ -44,6 +44,47 @@ export function playTactileClick(frequency = 280, duration = 0.04) {
   }
 }
 
+export function playIntroApertureSound() {
+  try {
+    const ctx = getAudioContext();
+    const now = ctx.currentTime;
+
+    // Sub-bass resonance (55Hz -> 38Hz)
+    const subOsc = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    subOsc.type = 'sine';
+    subOsc.frequency.setValueAtTime(65, now);
+    subOsc.frequency.exponentialRampToValueAtTime(38, now + 0.6);
+
+    subGain.gain.setValueAtTime(0.001, now);
+    subGain.gain.linearRampToValueAtTime(0.08, now + 0.05);
+    subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+
+    subOsc.connect(subGain);
+    subGain.connect(ctx.destination);
+    subOsc.start(now);
+    subOsc.stop(now + 0.7);
+
+    // Resonant harmonic chime (440Hz -> 660Hz)
+    const highOsc = ctx.createOscillator();
+    const highGain = ctx.createGain();
+    highOsc.type = 'triangle';
+    highOsc.frequency.setValueAtTime(440, now);
+    highOsc.frequency.exponentialRampToValueAtTime(587.33, now + 0.4);
+
+    highGain.gain.setValueAtTime(0.001, now);
+    highGain.gain.linearRampToValueAtTime(0.025, now + 0.06);
+    highGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+
+    highOsc.connect(highGain);
+    highGain.connect(ctx.destination);
+    highOsc.start(now);
+    highOsc.stop(now + 0.55);
+  } catch {
+    // Safe fallback
+  }
+}
+
 export function playAddedToCartTone() {
   try {
     const ctx = getAudioContext();

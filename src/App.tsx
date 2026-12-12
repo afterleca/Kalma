@@ -25,6 +25,7 @@ import { OperatorDashboard } from './components/OperatorDashboard';
 import { OrderTrackerModal } from './components/OrderTrackerModal';
 import { SilhouetteWheelSection } from './components/SilhouetteWheelSection';
 import { KineticBackground } from './components/KineticBackground';
+import { AtelierIntroSequence } from './components/AtelierIntroSequence';
 import { normalizeImageUrl } from './components/SafeImage';
 
 import { PRODUCTS } from './data/products';
@@ -238,6 +239,26 @@ export default function App() {
   const [isOperatorDashboardOpen, setIsOperatorDashboardOpen] = useState(false);
   const [isOrderTrackerOpen, setIsOrderTrackerOpen] = useState(false);
   const [trackingQueryRef, setTrackingQueryRef] = useState('');
+
+  // Cinematic Aperture Intro Sequence
+  const [isIntroActive, setIsIntroActive] = useState<boolean>(() => {
+    try {
+      return !sessionStorage.getItem('kalma_intro_completed');
+    } catch {
+      return false;
+    }
+  });
+
+  const handleCompleteIntro = () => {
+    setIsIntroActive(false);
+    try {
+      sessionStorage.setItem('kalma_intro_completed', 'true');
+    } catch {}
+  };
+
+  const handleReplayIntro = () => {
+    setIsIntroActive(true);
+  };
 
   // Toast feedback
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -487,6 +508,9 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-[#030303] text-[#ededed] flex flex-col font-sans selection:bg-white selection:text-black">
+      {/* Cinematic Atelier Aperture Sequence */}
+      <AtelierIntroSequence isOpen={isIntroActive} onComplete={handleCompleteIntro} />
+
       {/* Live Animated Architectural Grid & Loom Canvas */}
       <KineticBackground />
 
@@ -514,6 +538,7 @@ export default function App() {
           onShopDrop={() => handleNavigateSection('catalog')}
           onViewLookbook={() => handleNavigateSection('lookbook')}
           onOpenTracker={() => handleOpenTracker()}
+          onReplayIntro={handleReplayIntro}
         />
 
         {/* Product Catalog Section */}
