@@ -137,14 +137,14 @@ const ProductModalInner: React.FC<{
           )}
 
           {/* Technical Trust Strip */}
-          <div className="pt-2 grid grid-cols-2 gap-3 text-xs font-mono text-[#9bb0a5]">
+          <div className="pt-2 grid grid-cols-2 gap-3 text-xs font-mono text-[#a6bbb0]">
             <div className="flex items-center gap-2 p-3 glossy-obsidian-well rounded-xl">
-              <Truck className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-              <span className="text-[11px] uppercase">DHL Air Express</span>
+              <Truck className="w-4 h-4 text-emerald-300 shrink-0" />
+              <span className="text-xs uppercase">DHL Air Express</span>
             </div>
             <div className="flex items-center gap-2 p-3 glossy-obsidian-well rounded-xl">
-              <Shield className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-              <span className="text-[11px] uppercase">Lifetime Warranty</span>
+              <Shield className="w-4 h-4 text-emerald-300 shrink-0" />
+              <span className="text-xs uppercase">Lifetime Warranty</span>
             </div>
           </div>
         </div>
@@ -152,28 +152,28 @@ const ProductModalInner: React.FC<{
         {/* Purchase Module Right */}
         <div className="md:col-span-6 space-y-6">
           <div>
-            <div className="flex items-center justify-between text-[11px] text-[#8da397] font-mono uppercase tracking-wider mb-1">
+            <div className="flex items-center justify-between text-xs text-[#95ab9f] font-mono uppercase tracking-wider mb-1.5">
               <span>{product.origin}</span>
               <span className="text-white font-bold tabular-nums">{product.gsm} GSM Spec</span>
             </div>
 
-                  <h2 id="product-title" className="font-display text-2xl sm:text-3xl font-semibold text-white tracking-tight">
+                  <h2 id="product-title" className="font-display text-2xl sm:text-[32px] font-semibold text-white tracking-tight leading-tight">
                     {product.name}
                   </h2>
 
-                  <p className="font-mono text-xl sm:text-2xl font-bold text-white mt-1.5 tabular-nums">
+                  <p className="font-mono text-xl sm:text-2xl font-bold text-white mt-2 tabular-nums">
                     {formatCurrency(product.priceUSD, currency)}
                   </p>
                 </div>
 
-                <p className="text-sm text-[#b2c2b9] leading-relaxed font-sans">
+                <p className="text-[15px] sm:text-base text-[#c2d1c9] leading-[1.7] font-sans">
                   {product.description}
                 </p>
 
                 {/* Color Selector */}
                 <div>
-                  <div className="flex items-center justify-between text-xs font-mono mb-2">
-                    <span className="text-[#8da397] uppercase">Colorway:</span>
+                  <div className="flex items-center justify-between text-[13px] font-mono mb-2.5">
+                    <span className="text-[#95ab9f] uppercase">Colorway:</span>
                     <span className="text-white font-bold uppercase">{selectedColor}</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -184,7 +184,7 @@ const ProductModalInner: React.FC<{
                           playTactileClick();
                           setSelectedColor(color.name);
                         }}
-                        className={`flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-mono uppercase transition-colors cursor-pointer ${
+                        className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-mono uppercase transition-colors cursor-pointer ${
                           selectedColor === color.name
                             ? 'btn-frosted-light font-bold'
                             : 'btn-frosted text-[#b8ccc2]'
@@ -202,8 +202,8 @@ const ProductModalInner: React.FC<{
 
                 {/* Size Selector */}
                 <div>
-                  <div className="flex items-center justify-between text-xs font-mono mb-2">
-                    <span className="text-[#8da397] uppercase">Select Dimension:</span>
+                  <div className="flex items-center justify-between text-[13px] font-mono mb-2.5">
+                    <span className="text-[#95ab9f] uppercase">Select Dimension:</span>
                     <button
                       onClick={() => {
                         playTactileClick();

@@ -12,6 +12,7 @@ import {
   Smartphone,
   CreditCard,
   MapPin,
+  Mail,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CartItem, Currency, Order, PaymentMethod } from '../types';
@@ -34,6 +35,8 @@ interface CheckoutModalProps {
   currency: Currency;
   onOrderSuccess: (order: Order) => Promise<void> | void;
   onTrackOrder?: (orderId: string) => void;
+  hasGmailConnected?: boolean;
+  onRequestSendInvoiceEmail?: (order: Order) => void;
 }
 
 const EMPTY_FORM = {
@@ -63,6 +66,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   currency,
   onOrderSuccess,
   onTrackOrder,
+  hasGmailConnected = false,
+  onRequestSendInvoiceEmail,
 }) => {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [copiedTracking, setCopiedTracking] = useState(false);
@@ -166,7 +171,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      errors.email = 'Please enter a valid email address';
+      errors.email = 'Please enter a valid Gmail or email address';
     }
     if (address.length < 5) {
       errors.address = 'Please enter your house, road & street details';
@@ -516,15 +521,18 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
                   <div>
                     <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">
-                      Email Address
+                      Client Gmail / Email <span className="text-emerald-300/90 font-normal">(Invoice &amp; Status Updates)</span>
                     </label>
                     <input
                       type="email"
                       value={formData.email}
                       onChange={(e) => updateField('email', e.target.value)}
-                      placeholder="e.g. name@domain.com"
+                      placeholder="e.g. yourname@gmail.com"
                       className={inputClass}
                     />
+                    <p className="text-[11px] text-[#7f9188] mt-1">
+                      Your official Kalma order invoice and live dispatch status updates are sent here.
+                    </p>
                     {formErrors.email && (
                       <p className="text-xs text-red-400 mt-1">{formErrors.email}</p>
                     )}
@@ -1014,7 +1022,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             ? `${confirmedOrder.customer.zilla} Zilla`
                             : confirmedOrder.customer.country}
                         </span>
-                        . Updates sent to{' '}
+                        . Invoice &amp; status updates addressed to{' '}
                         <span className="text-white font-medium">{confirmedOrder.customer.email}</span>.
                       </p>
                     </div>
@@ -1077,6 +1085,21 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       </div>
                     </div>
                   </div>
+
+                  {/* Optional Owner Gmail Invoice Action (requires explicit confirmation modal) */}
+                  {hasGmailConnected && onRequestSendInvoiceEmail && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playTactileClick();
+                        onRequestSendInvoiceEmail(confirmedOrder);
+                      }}
+                      className="w-full py-2.5 px-4 rounded-xl bg-emerald-950/45 border border-emerald-400/40 text-emerald-200 hover:bg-emerald-900/50 text-xs font-mono uppercase tracking-wider font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                    >
+                      <Mail className="w-3.5 h-3.5 text-emerald-300" />
+                      <span>Preview &amp; Email Invoice to {confirmedOrder.customer.email}</span>
+                    </button>
+                  )}
 
                   {/* Clean Action Pair */}
                   <div className="flex flex-col sm:flex-row gap-3 pt-1">

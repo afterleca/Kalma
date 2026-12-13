@@ -25,14 +25,20 @@ import { OrderTrackerModal } from './components/OrderTrackerModal';
 import { SilhouetteWheelSection } from './components/SilhouetteWheelSection';
 import { KineticBackground } from './components/KineticBackground';
 import { AtelierIntroSequence } from './components/AtelierIntroSequence';
+import { GmailConfirmModal } from './components/GmailConfirmModal';
 import { normalizeImageUrl } from './components/SafeImage';
 
 import { PRODUCTS } from './data/products';
 import { Product, CartItem, Currency, Order } from './types';
 import { filterProducts, updateOrderStatus } from './utils/shopLogic';
 import { triggerWhiteBeamOnElement } from './utils/beamEffect';
-import { auth, googleProvider, OWNER_ADMIN_EMAIL } from './firebase';
-import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import {
+  googleSignIn,
+  initAuth,
+  logoutGoogle,
+  OWNER_ADMIN_EMAIL,
+} from './firebase';
+import { User } from 'firebase/auth';
 import {
   createCloudOrder,
   setCloudProductStock,
@@ -41,6 +47,14 @@ import {
   updateCloudOrderStatus,
 } from './services/firestoreStore';
 import { notifyDiscordOrder, notifyOrderStatusUpdate } from './services/discordNotify';
+import {
+  buildInvoiceEmailDraft,
+  EmailDraft,
+  getMailedInvoicesMap,
+  getMailedStatusesMap,
+  markInvoiceMailed,
+  markStatusMailed,
+} from './services/gmailNotify';
 
 function normalizeProductImages(p: Product): Product {
   return {
@@ -191,7 +205,11 @@ export default function App() {
       const saved = localStorage.getItem('kalma_products');
       if (!saved) return PRODUCTS;
       const parsed: Product[] = JSON.parse(saved);
-      return parsed.map(normalizeProductImages);
+      const savedMap = new Map(parsed.map((p) => [p.id, normalizeProductImages(p)]));
+      return PRODUCTS.map((canonical) => {
+        const existing = savedMap.get(canonical.id);
+        return existing ? { ...canonical, inStock: existing.inStock } : canonical;
+      });
     } catch {
       return PRODUCTS;
     }
@@ -213,10 +231,19 @@ export default function App() {
     return [...cloudOrders, ...localOrders.filter((o) => !cloudIds.has(o.orderId))];
   }, [cloudOrders, localOrders]);
 
-  // Firebase Auth state for Operator Dashboard
+  // Firebase Auth & In-Memory Gmail OAuth state for Operator Dashboard
   const [authReady, setAuthReady] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [gmailTokenReady, setGmailTokenReady] = useState(false);
+  const [isGmailSigningIn, setIsGmailSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [pendingGmailDraft, setPendingGmailDraft] = useState<EmailDraft | null>(null);
+  const [mailedInvoices, setMailedInvoices] = useState<Record<string, string>>(() =>
+    getMailedInvoicesMap()
+  );
+  const [mailedStatuses, setMailedStatuses] = useState<Record<string, string>>(() =>
+    getMailedStatusesMap()
+  );
 
   const isVerifiedAdmin = Boolean(
     firebaseUser?.email === OWNER_ADMIN_EMAIL && firebaseUser?.emailVerified
@@ -271,7 +298,8 @@ export default function App() {
     isCheckoutOpen ||
     isPasscodeOpen ||
     isOperatorDashboardOpen ||
-    isOrderTrackerOpen;
+    isOrderTrackerOpen ||
+    Boolean(pendingGmailDraft);
 
   useEffect(() => {
     if (!isAnyOverlayOpen) return;
@@ -308,10 +336,18 @@ export default function App() {
   };
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setFirebaseUser(user);
-      setAuthReady(true);
-    });
+    const unsubscribe = initAuth(
+      (user) => {
+        setFirebaseUser(user);
+        setGmailTokenReady(true);
+        setAuthReady(true);
+      },
+      (user) => {
+        setFirebaseUser(user);
+        setGmailTokenReady(false);
+        setAuthReady(true);
+      }
+    );
     return unsubscribe;
   }, []);
 
@@ -379,6 +415,49 @@ export default function App() {
     };
     document.addEventListener('click', handleGlobalClick, true);
     return () => document.removeEventListener('click', handleGlobalClick, true);
+  }, []);
+
+  // Lock page zoom globally across touch pinch, trackpad Ctrl+wheel, Safari gestures, and Ctrl +/-/0 shortcuts
+  useEffect(() => {
+    const preventWheelZoom = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+      }
+    };
+
+    const preventKeyboardZoom = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && ['+', '=', '-', '_', '0'].includes(e.key)) {
+        e.preventDefault();
+      }
+    };
+
+    const preventPinchTouch = (e: TouchEvent) => {
+      if (e.touches.length > 1) {
+        e.preventDefault();
+      }
+    };
+
+    const preventGestureZoom = (e: Event) => {
+      e.preventDefault();
+    };
+
+    window.addEventListener('wheel', preventWheelZoom, { passive: false });
+    window.addEventListener('keydown', preventKeyboardZoom, { passive: false });
+    document.addEventListener('touchstart', preventPinchTouch, { passive: false });
+    document.addEventListener('touchmove', preventPinchTouch, { passive: false });
+    document.addEventListener('gesturestart', preventGestureZoom, { passive: false });
+    document.addEventListener('gesturechange', preventGestureZoom, { passive: false });
+    document.addEventListener('gestureend', preventGestureZoom, { passive: false });
+
+    return () => {
+      window.removeEventListener('wheel', preventWheelZoom);
+      window.removeEventListener('keydown', preventKeyboardZoom);
+      document.removeEventListener('touchstart', preventPinchTouch);
+      document.removeEventListener('touchmove', preventPinchTouch);
+      document.removeEventListener('gesturestart', preventGestureZoom);
+      document.removeEventListener('gesturechange', preventGestureZoom);
+      document.removeEventListener('gestureend', preventGestureZoom);
+    };
   }, []);
 
   const showToast = (type: 'cart' | 'wishlist' | 'info', title: string, subtitle?: string) => {
@@ -513,10 +592,22 @@ export default function App() {
     }
   };
 
-  const handleAdminGoogleSignIn = async () => {
+  const handleAdminGoogleSignIn = async (): Promise<boolean> => {
     setAuthError(null);
+    setIsGmailSigningIn(true);
     try {
-      await signInWithPopup(auth, googleProvider);
+      const result = await googleSignIn();
+      setFirebaseUser(result.user);
+      const hasToken = Boolean(result.accessToken);
+      setGmailTokenReady(hasToken);
+      if (!hasToken) {
+        setAuthError(
+          'Signed in to Google, but Gmail send permission was not granted. Please click Sign in with Google again and allow Gmail access.'
+        );
+      } else {
+        showToast('info', 'Gmail Connected', `Ready to send via ${result.user.email || 'Google'}`);
+      }
+      return hasToken;
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (msg.includes('auth/unauthorized-domain')) {
@@ -527,12 +618,26 @@ export default function App() {
       } else {
         setAuthError(msg || 'Google sign-in popup could not complete.');
       }
+      return false;
+    } finally {
+      setIsGmailSigningIn(false);
     }
   };
 
   const handleAdminSignOut = async () => {
     setAuthError(null);
-    await signOut(auth);
+    await logoutGoogle();
+    setGmailTokenReady(false);
+  };
+
+  const handleGmailSentSuccess = (draft: EmailDraft) => {
+    if (draft.kind === 'invoice') {
+      setMailedInvoices(markInvoiceMailed(draft.orderId));
+      showToast('info', 'Invoice Mailed', `Sent to ${draft.to}`);
+    } else if (draft.targetStatus) {
+      setMailedStatuses(markStatusMailed(draft.orderId, draft.targetStatus));
+      showToast('info', 'Status Update Mailed', `${draft.orderId} -> ${draft.to}`);
+    }
   };
 
   const handleNavigateSection = (id: string) => {
@@ -554,6 +659,11 @@ export default function App() {
   });
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  const featuredDropProduct = React.useMemo(
+    () => products.find((p) => p.id === 'klm-09') || products[0],
+    [products]
+  );
 
   return (
     <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-[#030303] text-[#ededed] flex flex-col font-sans selection:bg-white selection:text-black">
@@ -587,6 +697,8 @@ export default function App() {
       <main className="relative z-10 flex-1">
         <HeroSection
           currency={currency}
+          featuredProduct={featuredDropProduct}
+          onOpenFeaturedProduct={() => handleOpenProduct(featuredDropProduct)}
           onShopDrop={() => handleNavigateSection('catalog')}
           onViewLookbook={() => handleNavigateSection('lookbook')}
           onOpenTracker={() => handleOpenTracker()}
@@ -599,14 +711,14 @@ export default function App() {
           {/* Section Header */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 lg:mb-10">
             <div>
-              <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#7ea88f] mb-2">
+              <div className="text-xs sm:text-sm font-mono uppercase tracking-[0.18em] text-[#7ea88f] mb-2">
                 01 · Technical Archive
               </div>
               <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold text-white tracking-tight text-balance">
                 Drop 04: The Uniform
               </h2>
             </div>
-            <p className="text-sm text-[#999999] max-w-md font-sans leading-relaxed">
+            <p className="text-[15px] sm:text-base text-[#aaaaaa] max-w-md font-sans leading-relaxed">
               Every silhouette is engineered with zero-compromise textile geometry. Limited batch run of 300 pieces globally.
             </p>
           </div>
@@ -720,6 +832,10 @@ export default function App() {
         currency={currency}
         onOrderSuccess={handleOrderSuccess}
         onTrackOrder={(orderId) => handleOpenTracker(orderId)}
+        hasGmailConnected={gmailTokenReady}
+        onRequestSendInvoiceEmail={(order) =>
+          setPendingGmailDraft(buildInvoiceEmailDraft(order))
+        }
       />
 
       {/* Wishlist Drawer */}
@@ -775,8 +891,24 @@ export default function App() {
         isVerifiedAdmin={isVerifiedAdmin}
         authError={authError}
         cloudOrdersLoading={cloudOrdersLoading}
+        gmailTokenReady={gmailTokenReady}
+        isGmailSigningIn={isGmailSigningIn}
+        mailedInvoices={mailedInvoices}
+        mailedStatuses={mailedStatuses}
         onAdminGoogleSignIn={handleAdminGoogleSignIn}
         onAdminSignOut={handleAdminSignOut}
+        onRequestGmailDraft={(draft) => setPendingGmailDraft(draft)}
+      />
+
+      {/* Explicit Preview & Confirmation Dialog Before Sending Gmail */}
+      <GmailConfirmModal
+        draft={pendingGmailDraft}
+        senderEmail={firebaseUser?.email ?? null}
+        hasGmailToken={gmailTokenReady}
+        isSigningIn={isGmailSigningIn}
+        onGoogleSignIn={handleAdminGoogleSignIn}
+        onClose={() => setPendingGmailDraft(null)}
+        onSentSuccess={handleGmailSentSuccess}
       />
 
       {/* Toast Notification */}

@@ -32,7 +32,7 @@ export const Footer: React.FC<FooterProps> = ({
                 KALMA
               </span>
             </div>
-            <p className="text-sm text-[#8a8a8a] leading-relaxed max-w-sm font-sans">
+            <p className="text-[15px] text-[#a0a0a0] leading-relaxed max-w-sm font-sans">
               Architectural garments constructed from 500 GSM loopwheel terry and 3-layer weatherproof textiles. Built for silence, movement, and permanence.
             </p>
             <div className="flex items-center gap-2.5 text-xs font-mono text-[#a3a3a3]">
@@ -46,10 +46,10 @@ export const Footer: React.FC<FooterProps> = ({
 
           {/* Archive Links */}
           <div className="md:col-span-2 space-y-3 font-mono">
-            <span className="block uppercase tracking-wider text-white font-semibold text-xs">
+            <span className="block uppercase tracking-wider text-white font-semibold text-xs sm:text-[13px]">
               Archive
             </span>
-            <ul className="space-y-2 text-xs">
+            <ul className="space-y-2.5 text-[13px]">
               <li>
                 <button
                   onClick={() => {
@@ -99,10 +99,10 @@ export const Footer: React.FC<FooterProps> = ({
 
           {/* Client Concierge */}
           <div className="md:col-span-2 space-y-3 font-mono">
-            <span className="block uppercase tracking-wider text-white font-semibold text-xs">
+            <span className="block uppercase tracking-wider text-white font-semibold text-xs sm:text-[13px]">
               Client Care
             </span>
-            <ul className="space-y-2 text-xs">
+            <ul className="space-y-2.5 text-[13px]">
               {onOpenTracker && (
                 <li>
                   <button
@@ -138,13 +138,13 @@ export const Footer: React.FC<FooterProps> = ({
 
           {/* Provenance */}
           <div className="md:col-span-3 space-y-3">
-            <span className="block uppercase tracking-wider text-white font-semibold text-xs font-mono">
+            <span className="block uppercase tracking-wider text-white font-semibold text-xs sm:text-[13px] font-mono">
               Provenance
             </span>
-            <p className="text-[#8a8a8a] leading-relaxed text-xs sm:text-[13px] font-sans">
+            <p className="text-[#a0a0a0] leading-relaxed text-[13px] sm:text-sm font-sans">
               Each piece includes a woven NFC tag inside the inner hem verifying batch origin and lifetime repair coverage.
             </p>
-            <div className="pt-1 flex items-center gap-2 text-white text-xs font-mono">
+            <div className="pt-1 flex items-center gap-2 text-white text-[13px] font-mono">
               <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
               <span>Carbon-Neutral Dispatch</span>
             </div>
@@ -152,7 +152,7 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         {/* Bottom Copyright & Operator Portal Trigger */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] font-mono text-[#666666]">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#7a7a7a]">
           <div>© 2026 Kalma Apparel Corp. All rights reserved.</div>
           <div className="flex flex-wrap items-center gap-5">
             <span>Privacy Policy</span>
@@ -162,7 +162,7 @@ export const Footer: React.FC<FooterProps> = ({
                 playTactileClick();
                 onOpenPasscode();
               }}
-              className="text-[#666666] hover:text-white transition-colors cursor-pointer text-[11px] font-mono uppercase"
+              className="text-[#7a7a7a] hover:text-white transition-colors cursor-pointer text-xs font-mono uppercase"
               title="Operator Portal (Passcode Required)"
               aria-label="Open operator dashboard security gate"
             >

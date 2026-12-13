@@ -5,9 +5,34 @@ export const LOOKBOOK_IMAGE = '/assets/images/lookbook_campaign_model_1793127811
 export const HOODIE_IMAGE = '/assets/images/product_hoodie_emerald_1793127810211.jpg';
 export const PARKA_IMAGE = '/assets/images/product_parka_obsidian_1793127810620.jpg';
 export const CARGO_IMAGE = '/assets/images/product_cargo_pants_1793127811241.jpg';
+export const LATINA_BADDIE_TOP_IMAGE = '/assets/images/latina_baddie_top_1797171913310.jpg';
 
 
 export const PRODUCTS: Product[] = [
+  {
+    id: 'klm-09',
+    name: 'Latina Baddie Top',
+    category: 'Tops',
+    tagline: 'Sculpted technical rib-knit cropped silhouette with emerald contour piping',
+    priceUSD: 140,
+    image: LATINA_BADDIE_TOP_IMAGE,
+    gallery: [LATINA_BADDIE_TOP_IMAGE, LOOKBOOK_IMAGE],
+    colors: [
+      { name: 'Obsidian Night', hex: '#0c0d0d' },
+      { name: 'Emerald Seam', hex: '#173a2c' },
+      { name: 'Espresso Slate', hex: '#1e1715' },
+    ],
+    sizes: ['XXS', 'XS', 'S', 'M', 'L'],
+    description:
+      'High-tension sculpted rib-knit cropped long-sleeve top engineered with ergonomic contour paneling, contrast deep emerald flatlock seam lines, mock turtleneck collar, and a compressive second-skin drape.',
+    fabric: 'High-Compression Italian Tactel Rib & Elastane',
+    gsm: 310,
+    origin: 'Milan, Italy',
+    care: ['Cold gentle hand wash inside out', 'Dry flat in shade', 'Do not iron seams'],
+    silhouette: 'Form-contoured cropped fit with architectural contour piping',
+    inStock: true,
+    isNewDrop: true,
+  },
   {
     id: 'klm-01',
     name: 'Vortex Modular Storm Parka',

@@ -101,7 +101,7 @@ export const AtelierSection: React.FC = () => {
               Engineered for Extremes. Constructed for Permanence.
             </h2>
           </div>
-          <p className="text-sm text-[#999999] max-w-md font-sans leading-relaxed">
+          <p className="text-[15px] sm:text-base text-[#aaaaaa] max-w-md font-sans leading-relaxed">
             Every garment is built as an architectural piece using technical fabrics milled across Japan, Switzerland, and Italy.
           </p>
         </div>
@@ -126,20 +126,20 @@ export const AtelierSection: React.FC = () => {
                     <Diagram />
                   </div>
 
-                  <h3 className="font-display text-base font-semibold text-white group-hover:text-[#e5e5e5] transition-colors leading-snug tracking-tight">
+                  <h3 className="font-display text-lg font-semibold text-white group-hover:text-[#e5e5e5] transition-colors leading-snug tracking-tight">
                     {pillar.title}
                   </h3>
 
-                  <div className="text-[11px] font-mono text-[#7ea88f] mt-1 mb-3">
+                  <div className="text-xs font-mono text-[#7ea88f] mt-1.5 mb-3">
                     {pillar.spec}
                   </div>
 
-                  <p className="text-sm text-[#999999] leading-relaxed font-sans font-normal">
+                  <p className="text-[15px] text-[#aeaeae] leading-relaxed font-sans font-normal">
                     {pillar.description}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-white/10 text-[11px] font-mono text-[#828c87] flex items-center justify-between">
+                <div className="pt-3 border-t border-white/10 text-xs font-mono text-[#8e9893] flex items-center justify-between">
                   <span>{pillar.provenance}</span>
                 </div>
               </div>

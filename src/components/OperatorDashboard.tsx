@@ -1,10 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { X, Package, ShieldCheck, TrendingUp, Check, Copy, Tag, RefreshCw, AlertCircle, ArrowUpRight, Lock, LogOut, Bell, Send } from 'lucide-react';
+import { X, Check, Copy, Tag, RefreshCw, ArrowUpRight, Lock, LogOut, Bell, Send, Mail } from 'lucide-react';
 import { Order, Product, Currency } from '../types';
 import { formatCurrency, calculateDashboardStats } from '../utils/shopLogic';
 import { playTactileClick, playAddedToCartTone } from '../utils/audio';
 import { SafeImage } from './SafeImage';
 import { OWNER_ADMIN_EMAIL } from '../firebase';
+import { GoogleSignInButton } from './GoogleSignInButton';
+import {
+  buildInvoiceEmailDraft,
+  buildStatusUpdateEmailDraft,
+  EmailDraft,
+} from '../services/gmailNotify';
 import {
   checkDiscordStatus,
   resendDiscordOrderAlert,
@@ -24,8 +30,13 @@ interface OperatorDashboardProps {
   isVerifiedAdmin: boolean;
   authError: string | null;
   cloudOrdersLoading: boolean;
+  gmailTokenReady: boolean;
+  isGmailSigningIn: boolean;
+  mailedInvoices: Record<string, string>;
+  mailedStatuses: Record<string, string>;
   onAdminGoogleSignIn: () => void;
   onAdminSignOut: () => void;
+  onRequestGmailDraft: (draft: EmailDraft) => void;
 }
 
 export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
@@ -41,13 +52,19 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
   isVerifiedAdmin,
   authError,
   cloudOrdersLoading,
+  gmailTokenReady,
+  isGmailSigningIn,
+  mailedInvoices,
+  mailedStatuses,
   onAdminGoogleSignIn,
   onAdminSignOut,
+  onRequestGmailDraft,
 }) => {
   const [activeTab, setActiveTab] = useState<'orders' | 'inventory' | 'vouchers' | 'alerts'>('orders');
   const [orderFilter, setOrderFilter] = useState<string>('All');
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [copiedTracking, setCopiedTracking] = useState<string | null>(null);
+  const [promptEmailOnStatusChange, setPromptEmailOnStatusChange] = useState(true);
 
   // Discord Webhook Notification Status & Test State
   const [discordConfigured, setDiscordConfigured] = useState<boolean | null>(null);
@@ -238,17 +255,20 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
               )}
             </div>
 
-            <button
+            <GoogleSignInButton
               onClick={() => {
                 playTactileClick();
                 onAdminGoogleSignIn();
               }}
-              className="btn-frosted-light rounded-xl px-5 py-3 text-xs font-bold uppercase tracking-wider shrink-0 cursor-pointer"
-            >
-              <span>
-                {adminUserEmail ? 'Switch Owner Account' : 'Connect Google Owner Session'}
-              </span>
-            </button>
+              disabled={isGmailSigningIn}
+              label={
+                isGmailSigningIn
+                  ? 'Connecting...'
+                  : adminUserEmail
+                  ? 'Switch Google Account'
+                  : 'Sign in with Google'
+              }
+            />
           </div>
         )}
 
@@ -385,7 +405,63 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
         {/* TAB 1: ORDERS FULFILLMENT */}
         {activeTab === 'orders' && (
           <div className="space-y-4">
-            
+            {/* Gmail Client Invoice & Status Mailer Strip */}
+            <div className="p-4 sm:p-5 glossy-obsidian-card rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+                  <Mail className="w-4 h-4 text-[#74c69d]" />
+                  <span className={gmailTokenReady ? 'text-[#74c69d]' : 'text-white'}>
+                    {gmailTokenReady && adminUserEmail
+                      ? `GMAIL MAILER CONNECTED · ${adminUserEmail}`
+                      : 'CONNECT GMAIL TO SEND CLIENT INVOICES & STATUS UPDATES'}
+                  </span>
+                </div>
+                <p className="text-xs text-[#9aa8a0] font-sans leading-relaxed max-w-2xl">
+                  {gmailTokenReady
+                    ? 'Click "Invoice" on any order or update its status to preview and confirm sending a custom Kalma HTML email directly to the client’s Gmail.'
+                    : 'Sign in with Google to connect your Gmail account so you can email official Kalma invoices and status update alerts straight to clients.'}
+                </p>
+                {authError && !isVerifiedAdmin && null}
+                {authError && isVerifiedAdmin && (
+                  <p className="text-[11px] text-[#ff7777] uppercase">{authError}</p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-black/45 border border-white/12 text-[11px] text-[#c7d4cd] cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={promptEmailOnStatusChange}
+                    onChange={(e) => setPromptEmailOnStatusChange(e.target.checked)}
+                    className="accent-emerald-400 cursor-pointer"
+                  />
+                  <span>Email client on status change</span>
+                </label>
+
+                {!gmailTokenReady ? (
+                  <GoogleSignInButton
+                    onClick={() => {
+                      playTactileClick();
+                      onAdminGoogleSignIn();
+                    }}
+                    disabled={isGmailSigningIn}
+                    label={isGmailSigningIn ? 'Connecting...' : 'Sign in with Google'}
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playTactileClick();
+                      onAdminGoogleSignIn();
+                    }}
+                    className="btn-frosted rounded-xl px-3.5 py-2 text-[11px] uppercase font-bold tracking-wider text-[#cfe0d7] cursor-pointer"
+                  >
+                    Switch Gmail
+                  </button>
+                )}
+              </div>
+            </div>
+
             {/* Filter pills */}
             <div className="flex items-center justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-1.5 overflow-x-auto text-xs">
@@ -460,6 +536,9 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
 
                         <td className="py-3 px-4">
                           <div className="font-bold text-white">{order.customer.fullName}</div>
+                          <div className="text-[10px] text-[#9bb0a5] truncate max-w-[200px]">
+                            {order.customer.email}
+                          </div>
                           <div className="text-[10px] text-[#666666]">
                             {order.customer.zilla ? `${order.customer.zilla} Zilla` : order.customer.city}, {order.customer.country}
                           </div>
@@ -499,12 +578,22 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                         </td>
 
                         <td className="py-3 px-4">
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
                             <select
                               value={order.status}
                               onChange={(e) => {
+                                const nextStatus = e.target.value as Order['status'];
                                 playTactileClick();
-                                onUpdateOrderStatus(order.orderId, e.target.value as Order['status']);
+                                onUpdateOrderStatus(order.orderId, nextStatus);
+                                if (
+                                  promptEmailOnStatusChange &&
+                                  nextStatus !== order.status &&
+                                  order.customer.email
+                                ) {
+                                  onRequestGmailDraft(
+                                    buildStatusUpdateEmailDraft(order, nextStatus)
+                                  );
+                                }
                               }}
                               className="bg-black border border-[#2a2a2a] text-xs text-white p-1 uppercase focus:outline-none focus:border-white cursor-pointer"
                             >
@@ -514,6 +603,31 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                               <option value="Delivered">Delivered</option>
                               <option value="Cancelled">Cancelled</option>
                             </select>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                playTactileClick();
+                                onRequestGmailDraft(buildInvoiceEmailDraft(order));
+                              }}
+                              className={`px-2 py-1 border text-[10px] uppercase font-bold flex items-center gap-1 transition-colors cursor-pointer ${
+                                mailedInvoices[order.orderId]
+                                  ? 'border-[#40916c]/70 bg-[#0c1a13] text-[#74c69d] hover:border-[#74c69d]'
+                                  : 'border-[#2a2a2a] text-[#d0dbd5] hover:border-white hover:text-white'
+                              }`}
+                              title={
+                                mailedInvoices[order.orderId]
+                                  ? 'Invoice emailed via Gmail (click to resend)'
+                                  : `Email invoice to ${order.customer.email}`
+                              }
+                            >
+                              {mailedInvoices[order.orderId] ? (
+                                <Check className="w-3 h-3" />
+                              ) : (
+                                <Mail className="w-3 h-3" />
+                              )}
+                              <span>{mailedInvoices[order.orderId] ? 'Mailed' : 'Invoice'}</span>
+                            </button>
 
                             <button
                               onClick={() => handleCopyTracking(order.trackingNumber)}
@@ -527,6 +641,11 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                               )}
                             </button>
                           </div>
+                          {mailedStatuses[order.orderId] && (
+                            <div className="text-[9px] text-[#74c69d] mt-1 uppercase">
+                              Mailed: {mailedStatuses[order.orderId]}
+                            </div>
+                          )}
                         </td>
 
                       </tr>
@@ -883,6 +1002,44 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
             <div className="relative z-10 border-t border-white/10 pt-3 flex justify-between items-center font-bold text-white text-sm">
               <span>AUTHORIZED SUM:</span>
               <span className="tabular-nums">{formatCurrency(selectedOrder.totalUSD, currency)}</span>
+            </div>
+
+            {/* Client Gmail Invoice & Status Actions */}
+            <div className="relative z-10 space-y-2 border-t border-white/10 pt-3">
+              <div className="text-[#8da397] uppercase text-[10px]">
+                Client Gmail Dispatch ({selectedOrder.customer.email})
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playTactileClick();
+                    onRequestGmailDraft(buildInvoiceEmailDraft(selectedOrder));
+                  }}
+                  className="py-2.5 px-3 rounded-xl bg-emerald-950/45 border border-emerald-400/45 text-emerald-200 hover:bg-emerald-900/60 font-bold uppercase transition-colors cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>
+                    {mailedInvoices[selectedOrder.orderId] ? 'Resend Invoice Gmail' : 'Send Invoice Gmail'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    playTactileClick();
+                    const latestOrder =
+                      orders.find((o) => o.orderId === selectedOrder.orderId) || selectedOrder;
+                    onRequestGmailDraft(
+                      buildStatusUpdateEmailDraft(latestOrder, latestOrder.status)
+                    );
+                  }}
+                  className="py-2.5 px-3 rounded-xl bg-white/8 border border-white/25 text-white hover:bg-white/15 font-bold uppercase transition-colors cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Mail Status ({selectedOrder.status})</span>
+                </button>
+              </div>
             </div>
 
             {isVerifiedAdmin && selectedOrder.isCloudOrder && (

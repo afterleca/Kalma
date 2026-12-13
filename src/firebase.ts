@@ -1,5 +1,12 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  User,
+} from 'firebase/auth';
 import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
@@ -8,10 +15,66 @@ const app = initializeApp(firebaseConfig);
 // CRITICAL: Pass firebaseConfig.firestoreDatabaseId explicitly
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
+
+export const GMAIL_SCOPES = ['https://www.googleapis.com/auth/gmail.send'] as const;
+
 export const googleProvider = new GoogleAuthProvider();
+GMAIL_SCOPES.forEach((scope) => googleProvider.addScope(scope));
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export const OWNER_ADMIN_EMAIL = 'entonleca@gmail.com';
+
+// Strict in-memory cache only for the Gmail OAuth access token (never localStorage/sessionStorage)
+let isSigningIn = false;
+let cachedGmailAccessToken: string | null = null;
+
+export const initAuth = (
+  onAuthSuccess?: (user: User, token: string) => void,
+  onAuthFailure?: (user: User | null) => void
+) => {
+  return onAuthStateChanged(auth, (user: User | null) => {
+    if (user) {
+      if (cachedGmailAccessToken) {
+        onAuthSuccess?.(user, cachedGmailAccessToken);
+      } else if (!isSigningIn) {
+        cachedGmailAccessToken = null;
+        onAuthFailure?.(user);
+      }
+    } else {
+      cachedGmailAccessToken = null;
+      onAuthFailure?.(null);
+    }
+  });
+};
+
+export const googleSignIn = async (): Promise<{
+  user: User;
+  accessToken: string | null;
+}> => {
+  try {
+    isSigningIn = true;
+    const result = await signInWithPopup(auth, googleProvider);
+    const credential = GoogleAuthProvider.credentialFromResult(result);
+    const token = credential?.accessToken ?? null;
+    cachedGmailAccessToken = token;
+    return { user: result.user, accessToken: token };
+  } finally {
+    isSigningIn = false;
+  }
+};
+
+export const getGmailAccessToken = (): string | null => cachedGmailAccessToken;
+
+export const hasGmailAccessToken = (): boolean => Boolean(cachedGmailAccessToken);
+
+export const clearGmailAccessToken = (): void => {
+  cachedGmailAccessToken = null;
+};
+
+export const logoutGoogle = async (): Promise<void> => {
+  cachedGmailAccessToken = null;
+  await signOut(auth);
+};
 
 export enum OperationType {
   CREATE = 'create',

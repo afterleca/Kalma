@@ -1,14 +1,16 @@
 import React, { useState, useRef } from 'react';
 import { ArrowDownRight, Compass } from 'lucide-react';
 import { motion, useScroll, useTransform } from 'motion/react';
-import { HERO_IMAGE } from '../data/products';
+import { LATINA_BADDIE_TOP_IMAGE } from '../data/products';
 import { playTactileClick } from '../utils/audio';
 import { SafeImage } from './SafeImage';
-import { Currency } from '../types';
+import { Currency, Product } from '../types';
 import { formatCurrency } from '../utils/shopLogic';
 
 interface HeroSectionProps {
   currency?: Currency;
+  featuredProduct?: Product;
+  onOpenFeaturedProduct?: () => void;
   onShopDrop: () => void;
   onViewLookbook: () => void;
   onOpenTracker?: () => void;
@@ -17,11 +19,13 @@ interface HeroSectionProps {
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   currency = 'BDT',
+  featuredProduct,
+  onOpenFeaturedProduct,
   onShopDrop,
   onViewLookbook,
   onReplayIntro,
 }) => {
-  const [monochromeView, setMonochromeView] = useState(true);
+  const [monochromeView, setMonochromeView] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
 
   // Kinetic scroll-linked parallax dispersal
@@ -100,9 +104,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {/* Left Column: Rock-Solid Editorial Typography (No moving AI headlines) */}
           <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
             {/* Kicker with Bangladesh Origin */}
-            <div className="flex flex-wrap items-center gap-2.5 text-xs uppercase tracking-[0.18em] font-mono text-[#888888]">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm uppercase tracking-[0.18em] font-mono text-[#949494]">
               <span className="text-white font-bold">
-                Collection 04
+                Drop 04 · New Arrival
               </span>
               <span className="text-[#3a3a3a]" aria-hidden="true">·</span>
               <span className="text-[#74c69d]">Based in Bangladesh</span>
@@ -111,18 +115,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
             {/* Solid Brutalist Headline (Completely Stable, Authoritative & Non-Moving) */}
-            <div className="space-y-1 select-none">
-              <h1 className="font-display font-semibold text-4xl sm:text-5xl lg:text-[3.5rem] tracking-tight text-white leading-[1.06] text-balance">
+            <div className="space-y-1.5 select-none">
+              <h1 className="font-display font-semibold text-4xl sm:text-5xl lg:text-[3.65rem] tracking-tight text-white leading-[1.06] text-balance">
                 Form Born in Shadow.
               </h1>
-              <span className="block font-serif italic font-normal text-3xl sm:text-4xl lg:text-[3.1rem] text-[#cfd8d3]">
+              <span className="block font-serif italic font-normal text-3xl sm:text-4xl lg:text-[3.2rem] text-[#d5ded9]">
                 Forged in Matter.
               </span>
             </div>
 
             {/* Sub-paragraph */}
-            <p className="text-[15px] sm:text-base text-[#a3a3a3] leading-relaxed max-w-lg font-sans font-normal">
-              Bangladesh-based technical streetwear crafted from 500 GSM loopwheel terry and 3-layer Schoeller ripstop — engineered in Dhaka with 64-Zilla Cash on Delivery, bKash, and Nagad.
+            <p className="text-base sm:text-[17px] text-[#b5b5b5] leading-[1.7] max-w-lg font-sans font-normal">
+              Bangladesh-based technical streetwear crafted from 500 GSM loopwheel terry, Italian tactel rib, and 3-layer Schoeller ripstop — engineered in Dhaka with 64-Zilla Cash on Delivery, bKash, and Nagad.
             </p>
 
             {/* Primary & Secondary Action Pair */}
@@ -132,7 +136,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   playTactileClick(340);
                   onShopDrop();
                 }}
-                className="btn-frosted-light rounded-xl h-11 px-6 font-mono text-xs uppercase tracking-[0.16em] font-bold group cursor-pointer whitespace-nowrap"
+                className="btn-frosted-light rounded-xl h-12 px-6 font-mono text-xs sm:text-[13px] uppercase tracking-[0.16em] font-bold group cursor-pointer whitespace-nowrap"
               >
                 <span>Shop Drop 04</span>
                 <ArrowDownRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
@@ -143,10 +147,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   playTactileClick();
                   onViewLookbook();
                 }}
-                className="btn-frosted rounded-xl h-11 px-5 font-mono text-xs uppercase tracking-[0.16em] group cursor-pointer whitespace-nowrap"
+                className="btn-frosted rounded-xl h-12 px-5 font-mono text-xs sm:text-[13px] uppercase tracking-[0.16em] group cursor-pointer whitespace-nowrap"
               >
                 <span>View Lookbook</span>
-                <span className="text-[11px] text-emerald-300 font-mono transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                <span className="text-xs text-emerald-300 font-mono transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                   ↗
                 </span>
               </button>
@@ -157,7 +161,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     playTactileClick(480);
                     onReplayIntro();
                   }}
-                  className="text-[11px] font-mono uppercase text-[#77857d] hover:text-white transition-colors cursor-pointer py-1.5 px-2 flex items-center gap-1.5"
+                  className="text-xs font-mono uppercase text-[#88988f] hover:text-white transition-colors cursor-pointer py-2 px-2.5 flex items-center gap-1.5"
                   title="Replay opening cinematic sequence"
                 >
                   <Compass className="w-3.5 h-3.5 text-emerald-400/80" />
@@ -169,22 +173,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* Aligned 3-Column Spec Strip */}
             <div className="pt-6 border-t border-[#1f1f1f] grid grid-cols-3 gap-5 font-mono">
               <div>
-                <span className="block text-white font-bold text-sm sm:text-base tracking-tight tabular-nums">
+                <span className="block text-white font-bold text-base sm:text-lg tracking-tight tabular-nums">
                   500 GSM
                 </span>
-                <span className="text-[11px] text-[#7a7a7a]">Archival Loom</span>
+                <span className="text-xs text-[#8a8a8a]">Archival Loom</span>
               </div>
               <div className="border-l border-[#1f1f1f] pl-4">
-                <span className="block text-white font-bold text-sm sm:text-base tracking-tight">
+                <span className="block text-white font-bold text-base sm:text-lg tracking-tight">
                   64 Zillas
                 </span>
-                <span className="text-[11px] text-[#7a7a7a]">Bangladesh COD</span>
+                <span className="text-xs text-[#8a8a8a]">Bangladesh COD</span>
               </div>
               <div className="border-l border-[#1f1f1f] pl-4">
-                <span className="block text-white font-bold text-sm sm:text-base tracking-tight tabular-nums">
+                <span className="block text-white font-bold text-base sm:text-lg tracking-tight tabular-nums">
                   KALMA10
                 </span>
-                <span className="text-[11px] text-[#7a7a7a]">10% Off · Free &gt;৳30k</span>
+                <span className="text-xs text-[#8a8a8a]">10% Off · Free &gt;৳30k</span>
               </div>
             </div>
           </div>
@@ -193,25 +197,34 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div className="lg:col-span-6">
             <div className="relative mx-auto max-w-md lg:max-w-[500px] glossy-obsidian-card rounded-3xl p-2.5 group">
               {/* Top Calibrated Garment Pattern Ruler */}
-              <div className="flex items-center justify-between px-2.5 pb-2 text-[9px] font-mono text-[#7c8c84] tracking-widest select-none">
-                <span>SCALE 1:10</span>
-                <span className="hidden sm:inline tracking-[0.35em]">| · | · | · | · |</span>
+              <div className="flex items-center justify-between px-2.5 pb-2 text-[11px] font-mono text-[#8fa197] tracking-widest select-none">
+                <span>NEW DROP · 09</span>
+                <span className="hidden sm:inline tracking-[0.35em]">| · | · | · |</span>
                 <button
                   onClick={() => {
                     playTactileClick(460);
                     setMonochromeView((prev) => !prev);
                   }}
-                  className="text-[#a5bab0] hover:text-white transition-colors cursor-pointer uppercase"
+                  className="text-[#b8ccc2] hover:text-white transition-colors cursor-pointer uppercase"
                   title="Toggle pigment inspection view"
                 >
                   {monochromeView ? 'DYE: MONO' : 'DYE: TRUE'}
                 </button>
               </div>
 
-              <div className="relative overflow-hidden rounded-xl bg-black aspect-[4/4] max-h-[500px] laser-scanner border border-white/10">
+              <div
+                onClick={() => {
+                  if (!onOpenFeaturedProduct) return;
+                  playTactileClick(540);
+                  onOpenFeaturedProduct();
+                }}
+                className={`relative overflow-hidden rounded-xl bg-black aspect-[4/4] max-h-[500px] laser-scanner border border-white/10 ${
+                  onOpenFeaturedProduct ? 'cursor-pointer' : ''
+                }`}
+              >
                 <SafeImage
-                  src={HERO_IMAGE}
-                  alt="Kalma Collection 04 Campaign Model wearing the Vortex Modular Storm Parka"
+                  src={featuredProduct?.image || LATINA_BADDIE_TOP_IMAGE}
+                  alt={featuredProduct?.name || 'Latina Baddie Top — New Drop Featured Piece'}
                   className={`w-full h-full object-cover object-center will-change-transform transition-[transform,filter] duration-700 ease-[cubic-bezier(0.22,1,0.3,1)] group-hover:scale-[1.03] ${
                     monochromeView
                       ? 'filter grayscale-[65%] contrast-[1.08]'
@@ -223,26 +236,26 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <div className="absolute inset-x-0 h-0.5 bg-white/90 shadow-[0_0_12px_#fff] animate-modal-scan pointer-events-none" />
 
                 {/* Top quiet glossy label */}
-                <div className="absolute top-3.5 left-3.5 bg-black/60 backdrop-blur-md border border-white/20 rounded-lg px-3 py-1 font-mono text-[11px] text-[#eef2ef] tracking-wider uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
-                  Drop 04 · Featured Piece
+                <div className="absolute top-3.5 left-3.5 bg-emerald-950/75 backdrop-blur-md border border-emerald-400/45 rounded-lg px-3 py-1 font-mono text-xs text-emerald-200 tracking-wider uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
+                  New Drop · Featured Piece
                 </div>
 
                 {/* Smoked obsidian glass caption bar */}
-                <div className="absolute bottom-0 inset-x-0 bg-black/68 backdrop-blur-xl border-t border-white/15 py-3.5 px-4 flex items-end justify-between gap-4">
+                <div className="absolute bottom-0 inset-x-0 bg-black/70 backdrop-blur-xl border-t border-white/15 py-3.5 px-4 flex items-end justify-between gap-4">
                   <div className="min-w-0">
-                    <span className="block font-display font-semibold text-white text-sm sm:text-base truncate">
-                      Vortex Modular Storm Parka
+                    <span className="block font-display font-semibold text-white text-base sm:text-lg truncate">
+                      {featuredProduct?.name || 'Latina Baddie Top'}
                     </span>
-                    <span className="text-xs text-[#b5c2bb] font-sans block truncate">
-                      Dhaka Studio · 3-Layer Schoeller Ripstop
+                    <span className="text-xs sm:text-sm text-[#c2d1c9] font-sans block truncate">
+                      {featuredProduct?.tagline || 'Italian Tactel Rib · Emerald Contour Piping'}
                     </span>
                   </div>
                   <div className="text-right shrink-0 font-mono">
-                    <span className="text-white font-bold text-sm sm:text-base block tabular-nums">
-                      {formatCurrency(480, currency)}
+                    <span className="text-white font-bold text-base sm:text-lg block tabular-nums">
+                      {formatCurrency(featuredProduct?.priceUSD ?? 140, currency)}
                     </span>
-                    <span className="text-[10px] text-[#74c69d] uppercase tracking-wider">
-                      In Production
+                    <span className="text-[11px] text-[#74c69d] uppercase tracking-wider">
+                      Tap to View
                     </span>
                   </div>
                 </div>

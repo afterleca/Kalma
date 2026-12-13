@@ -44,9 +44,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           className="w-full h-full object-cover object-center will-change-transform transition-[transform,filter] duration-500 ease-[cubic-bezier(0.22,1,0.3,1)] filter grayscale-[15%] contrast-[1.06] group-hover:grayscale-0 group-hover:scale-[1.03]"
         />
 
-        {/* Quiet Single Top Category Tag */}
-        <div className="absolute top-3 left-3 bg-black/58 backdrop-blur-md border border-white/18 rounded-lg px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#edf2ee] z-10 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
-          {product.category}
+        {/* Top Category & New Drop Tags */}
+        <div className="absolute top-3 left-3 right-14 flex items-center gap-1.5 flex-wrap z-10 pointer-events-none">
+          <div className="bg-black/62 backdrop-blur-md border border-white/18 rounded-lg px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[#edf2ee] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
+            {product.category}
+          </div>
+          {product.isNewDrop && (
+            <div className="bg-emerald-950/85 backdrop-blur-md border border-emerald-400/45 rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">
+              New Drop
+            </div>
+          )}
         </div>
 
         {/* Frosted Wishlist Button */}
@@ -75,8 +82,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             }}
             className="flex-1 btn-frosted rounded-xl h-9 px-3 flex items-center justify-center gap-1.5 cursor-pointer font-mono whitespace-nowrap"
           >
-            <Eye className="w-3.5 h-3.5 text-emerald-300" />
-            <span className="text-[11px] uppercase tracking-wider">Quick View</span>
+            <Eye className="w-4 h-4 text-emerald-300" />
+            <span className="text-xs uppercase tracking-wider">Quick View</span>
           </button>
 
           <button
@@ -97,33 +104,33 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       {/* Uniform Card Body */}
-      <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between gap-3 border-t border-white/12">
+      <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between gap-4 border-t border-white/12">
         <div>
-          <div className="flex items-center justify-between text-[11px] text-[#84928b] font-mono mb-1.5">
+          <div className="flex items-center justify-between text-xs text-[#95a59d] font-mono mb-2">
             <span>{product.origin}</span>
-            <span className="text-[#dce4e0] tabular-nums">{product.gsm} GSM</span>
+            <span className="text-[#dce4e0] tabular-nums font-medium">{product.gsm} GSM</span>
           </div>
 
           <h3
             onClick={handleProductClick}
-            className="font-display font-semibold text-white text-base group-hover:text-emerald-300 transition-colors cursor-pointer line-clamp-1 tracking-tight"
+            className="font-display font-semibold text-white text-lg sm:text-[19px] group-hover:text-emerald-300 transition-colors cursor-pointer line-clamp-1 leading-snug tracking-tight"
           >
             {product.name}
           </h3>
 
-          <p className="text-xs text-[#9ca8a1] line-clamp-1 mt-1 font-sans font-normal">
+          <p className="text-sm text-[#aab8b0] line-clamp-2 mt-1.5 font-sans font-normal leading-relaxed">
             {product.tagline}
           </p>
         </div>
 
         {/* Baseline Price & Swatches Row */}
-        <div className="pt-3 border-t border-white/10 flex items-center justify-between">
+        <div className="pt-3.5 border-t border-white/10 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="font-mono text-sm sm:text-base font-bold text-white tabular-nums">
+            <span className="font-mono text-base sm:text-lg font-bold text-white tabular-nums">
               {formatCurrency(product.priceUSD, currency)}
             </span>
             {!product.inStock && (
-              <span className="text-[10px] font-mono uppercase text-[#ff7777]">
+              <span className="text-xs font-mono uppercase text-[#ff7777]">
                 Sold Out
               </span>
             )}
