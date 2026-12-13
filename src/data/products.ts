@@ -11,7 +11,7 @@ export const LATINA_BADDIE_TOP_IMAGE = '/assets/images/crop_robin.jpg';
 export const PRODUCTS: Product[] = [
   {
     id: 'klm-09',
-    name: 'Latina Baddie Top',
+    name: 'Baddie Bhabhi Ka Top',
     category: 'Tops',
     tagline: 'Sculpted technical rib-knit cropped silhouette with emerald contour piping',
     priceUSD: 140,
@@ -35,9 +35,9 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'klm-01',
-    name: 'Vortex Modular Storm Parka',
+    name: 'Artaan Bartaan Tel Mihawk',
     category: 'Outerwear',
-    tagline: 'Architectural waterproof hooded shell with storm collar',
+    tagline: 'Architectural waterproof kitchen-ready shell with pink bonnet aura',
     priceUSD: 480,
     image: HERO_IMAGE,
     gallery: [HERO_IMAGE, PARKA_IMAGE],
@@ -59,7 +59,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'klm-02',
-    name: 'Kage 500GSM Heavyweight Hoodie',
+    name: "Sike! Wrong Number Nami",
     category: 'Heavyweight Fleece',
     tagline: 'Ultra-dense Wakayama loopback terry with double-needle construction',
     priceUSD: 195,
@@ -83,7 +83,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'klm-03',
-    name: 'Monolith Technical Trench Coat',
+    name: 'Chashma Wala Sasta Nami',
     category: 'Outerwear',
     tagline: 'Matte obsidian technical shell with fidlock utility waist belt',
     priceUSD: 420,
@@ -106,7 +106,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'klm-04',
-    name: 'Tectonic Articulated Cargo Trouser',
+    name: 'Anaras Bhai Ka Chotu Fan',
     category: 'Bottoms',
     tagline: 'Ergonomic 8-pocket tactical trouser with custom brushed hardware',
     priceUSD: 260,
@@ -130,7 +130,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'klm-05',
-    name: 'Aether 320GSM Boxy Tee',
+    name: 'Haddi Jawline Wala Luffy',
     category: 'Tops',
     tagline: 'Heavyweight organic combed cotton with structured ribbed collar',
     priceUSD: 110,
@@ -154,7 +154,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'klm-06',
-    name: 'Vanguard Structured Overshirt',
+    name: 'Bawarchi Chacha Miwa',
     category: 'Outerwear',
     tagline: 'Double-woven technical wool blend overshirt with gunmetal snaps',
     priceUSD: 310,
@@ -177,7 +177,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'klm-07',
-    name: 'Scribe Ballistic Utility Bag',
+    name: 'Side Eye Jaanu Robin',
     category: 'Accessories',
     tagline: 'Waterproof modular crossbody bag with Cobra buckle',
     priceUSD: 145,
@@ -200,7 +200,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'klm-08',
-    name: 'Apex Thermal Ribbed Knit',
+    name: 'Dhoop Chashma Nami Chacha',
     category: 'Tops',
     tagline: 'Extra-fine merino wool mock neck with zoned waffle ventilation',
     priceUSD: 220,
@@ -229,7 +229,7 @@ export const LOOKBOOK_HOTSPOTS = [
     productId: 'klm-01',
     x: 42,
     y: 38,
-    label: 'Vortex Modular Storm Parka',
+    label: 'Artaan Bartaan Tel Mihawk',
     priceUSD: 480,
   },
   {
@@ -237,7 +237,7 @@ export const LOOKBOOK_HOTSPOTS = [
     productId: 'klm-04',
     x: 43,
     y: 70,
-    label: 'Tectonic Articulated Cargo',
+    label: 'Anaras Bhai Ka Chotu Fan',
     priceUSD: 260,
   },
   {
@@ -245,7 +245,7 @@ export const LOOKBOOK_HOTSPOTS = [
     productId: 'klm-07',
     x: 37,
     y: 52,
-    label: 'Scribe Ballistic Utility Bag',
+    label: 'Side Eye Jaanu Robin',
     priceUSD: 145,
   },
   {
@@ -253,7 +253,7 @@ export const LOOKBOOK_HOTSPOTS = [
     productId: 'klm-03',
     x: 65,
     y: 45,
-    label: 'Monolith Technical Trench',
+    label: 'Chashma Wala Sasta Nami',
     priceUSD: 420,
   },
 ];

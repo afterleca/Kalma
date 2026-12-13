@@ -185,7 +185,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               >
                 <SafeImage
                   src={featuredProduct?.image || LATINA_BADDIE_TOP_IMAGE}
-                  alt={featuredProduct?.name || 'Latina Baddie Top — New Drop Featured Piece'}
+                  alt={featuredProduct?.name || 'Baddie Bhabhi Ka Top — New Drop Featured Piece'}
                   className={`w-full h-full object-cover object-center will-change-transform transition-[transform,filter] duration-700 ease-[cubic-bezier(0.22,1,0.3,1)] group-hover:scale-[1.03] ${
                     monochromeView
                       ? 'filter grayscale-[65%] contrast-[1.08]'
@@ -205,7 +205,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/95 via-black/80 to-black/40 backdrop-blur-md border-t border-white/15 py-4 px-4.5 flex items-end justify-between gap-4">
                   <div className="min-w-0 space-y-0.5">
                     <span className="block font-display font-semibold text-white text-lg tracking-tight truncate leading-snug">
-                      {featuredProduct?.name || 'Latina Baddie Top'}
+                      {featuredProduct?.name || 'Baddie Bhabhi Ka Top'}
                     </span>
                     <span className="text-xs sm:text-[13px] text-[#bfd0c7] font-sans block truncate">
                       {featuredProduct?.tagline || 'Italian Tactel Rib · Emerald Contour Piping'}
