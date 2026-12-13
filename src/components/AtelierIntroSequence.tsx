@@ -128,7 +128,7 @@ export const AtelierIntroSequence: React.FC<AtelierIntroSequenceProps> = ({
               className="relative z-10 w-full max-w-[1200px] mx-auto flex items-center justify-between text-[11px] text-[#73847b] tracking-[0.2em]"
             >
               <span>Collection 04</span>
-              <span className="hidden sm:inline text-[#56645d]">Tokyo Atelier · Obsidian Division</span>
+              <span className="hidden sm:inline text-[#74c69d]">Based in Bangladesh · Dhaka Atelier</span>
               <button
                 type="button"
                 onClick={(e) => {
@@ -144,11 +144,11 @@ export const AtelierIntroSequence: React.FC<AtelierIntroSequenceProps> = ({
             {/* Bottom Seam Spec */}
             <motion.div
               initial={{ opacity: 0 }}
-              animate={isParting ? { opacity: 0 } : { opacity: 0.65 }}
+              animate={isParting ? { opacity: 0 } : { opacity: 0.72 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="relative z-10 text-center text-[10px] tracking-[0.28em] uppercase text-[#7ea88f]"
+              className="relative z-10 text-center text-[10px] tracking-[0.26em] uppercase text-[#7ea88f]"
             >
-              Archival Outerwear
+              Archival Outerwear · Based in Bangladesh
             </motion.div>
           </motion.div>
 
@@ -165,11 +165,11 @@ export const AtelierIntroSequence: React.FC<AtelierIntroSequenceProps> = ({
             {/* Top Seam Spec */}
             <motion.div
               initial={{ opacity: 0 }}
-              animate={isParting ? { opacity: 0 } : { opacity: 0.65 }}
+              animate={isParting ? { opacity: 0 } : { opacity: 0.72 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="relative z-10 text-center text-[10px] tracking-[0.24em] uppercase text-[#6f7e76]"
+              className="relative z-10 text-center text-[10px] tracking-[0.22em] uppercase text-[#7ea88f]"
             >
-              500 GSM Wakayama Fleece · 3-Layer Schoeller
+              64-Zilla Dispatch · Cash on Delivery · bKash &amp; Nagad
             </motion.div>
 
             {/* Bottom Coordinates Row */}
@@ -177,11 +177,11 @@ export const AtelierIntroSequence: React.FC<AtelierIntroSequenceProps> = ({
               initial={{ opacity: 0, y: 6 }}
               animate={isParting ? { opacity: 0 } : { opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 w-full max-w-[1200px] mx-auto flex items-center justify-between text-[11px] text-[#55635c] tracking-[0.18em]"
+              className="relative z-10 w-full max-w-[1200px] mx-auto flex items-center justify-between text-[11px] text-[#6d8076] tracking-[0.18em]"
             >
-              <span>35.6762° N · 139.6503° E</span>
-              <span className="hidden sm:inline">Osaka · Tokyo · Zürich</span>
-              <span>Drop 04</span>
+              <span>23.8103° N · 90.4125° E</span>
+              <span className="hidden sm:inline">Dhaka · Chattogram · Sylhet</span>
+              <span>Bangladesh</span>
             </motion.div>
           </motion.div>
 
@@ -255,12 +255,27 @@ export const AtelierIntroSequence: React.FC<AtelierIntroSequenceProps> = ({
                 className="absolute bottom-0 right-0 w-3.5 h-3.5 border-b border-r border-white/40"
               />
 
+              {/* Brand Crest Reveal */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.84, y: 8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.72, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+                className="mb-3 sm:mb-4 will-change-transform"
+              >
+                <img
+                  src="/assets/aistudio/1797133209992_7581f070.png"
+                  alt="Kalma KA crest"
+                  referrerPolicy="no-referrer"
+                  className="w-16 h-16 sm:w-24 sm:h-24 object-contain drop-shadow-[0_0_24px_rgba(0,255,213,0.18)]"
+                />
+              </motion.div>
+
               {/* Masked Monolith Title Rise */}
               <div className="overflow-hidden py-1">
                 <motion.h1
                   initial={{ y: '105%', opacity: 0 }}
                   animate={{ y: '0%', opacity: 1 }}
-                  transition={{ duration: 0.78, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.78, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
                   className="font-display font-semibold text-4xl sm:text-6xl lg:text-7xl text-white tracking-[0.38em] pl-[0.38em] leading-none will-change-transform"
                 >
                   KALMA
@@ -285,6 +300,14 @@ export const AtelierIntroSequence: React.FC<AtelierIntroSequenceProps> = ({
                   Form Born in Shadow · Forged in Matter
                 </motion.p>
               </div>
+              <motion.span
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                className="mt-2.5 text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-[#74c69d] font-mono"
+              >
+                Dhaka Studio · Based in Bangladesh
+              </motion.span>
             </motion.div>
           </div>
         </motion.div>

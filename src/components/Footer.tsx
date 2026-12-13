@@ -21,8 +21,16 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#181818]">
           {/* Brand Col */}
           <div className="md:col-span-5 space-y-3.5">
-            <div className="font-display text-xl font-semibold tracking-[0.22em] text-white">
-              KALMA
+            <div className="flex items-center gap-3">
+              <img
+                src="/assets/aistudio/1797133209992_7581f070.png"
+                alt="Kalma KA monogram"
+                referrerPolicy="no-referrer"
+                className="h-10 w-10 object-contain shrink-0"
+              />
+              <span className="font-display text-xl font-semibold tracking-[0.22em] text-white">
+                KALMA
+              </span>
             </div>
             <p className="text-sm text-[#8a8a8a] leading-relaxed max-w-sm font-sans">
               Architectural garments constructed from 500 GSM loopwheel terry and 3-layer weatherproof textiles. Built for silence, movement, and permanence.

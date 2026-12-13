@@ -166,7 +166,12 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
       {/* Top Operator Command Bar */}
       <header className="sticky top-0 z-20 bg-black border-b border-[#222222] px-4 sm:px-8 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-2.5 h-2.5 bg-white animate-pulse" />
+          <img
+            src="/assets/aistudio/1797133209992_7581f070.png"
+            alt="Kalma KA mark"
+            referrerPolicy="no-referrer"
+            className="w-7 h-7 object-contain shrink-0"
+          />
           <span className="font-display text-sm sm:text-base font-normal tracking-[0.2em] text-white uppercase">
             KALMA // OPERATOR TERMINAL
           </span>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ShoppingCart, Heart, Search, Volume2, VolumeX, Menu, X } from 'lucide-react';
 import { Currency } from '../types';
 import { playTactileClick, toggleAmbientSound } from '../utils/audio';
@@ -29,6 +29,19 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isAudioActive, setIsAudioActive] = useState(false);
   const [currencyDropdownOpen, setCurrencyDropdownOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(() =>
+    typeof window !== 'undefined' ? window.scrollY > 40 : false
+  );
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const next = window.scrollY > 40;
+      setIsScrolled((prev) => (prev === next ? prev : next));
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const handleAudioToggle = () => {
     playTactileClick(320);
@@ -50,14 +63,35 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#030303]/90 backdrop-blur-xl border-b border-[#1a1a1a]">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-2 sm:gap-8">
-        {/* Zone 1: Brand Wordmark */}
+    <>
+      {/* Layout spacer matching resting header height */}
+      <div className="h-16 w-full shrink-0" aria-hidden="true" />
+
+      <header
+        className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
+          isScrolled ? 'px-3 sm:px-6 pt-2.5 pointer-events-none' : ''
+        }`}
+      >
+        <div
+          className={`relative glossy-obsidian-header pointer-events-auto transition-all duration-300 ${
+            isScrolled
+              ? 'animate-header-drop max-w-[1200px] mx-auto border border-white/18 shadow-[0_18px_50px_rgba(0,0,0,0.85)]'
+              : 'w-full'
+          }`}
+        >
+          <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-2 sm:gap-8">
+        {/* Zone 1: Brand Emblem & Wordmark */}
         <button
           onClick={() => handleNavClick('hero')}
-          className="text-left focus:outline-none cursor-pointer shrink-0 whitespace-nowrap"
+          className="text-left focus:outline-none cursor-pointer shrink-0 whitespace-nowrap flex items-center gap-2.5 group"
         >
-          <span className="font-display text-xl sm:text-2xl font-semibold tracking-[0.22em] text-white hover:text-[#b8ccc2] transition-colors whitespace-nowrap">
+          <img
+            src="/assets/aistudio/1797133209992_7581f070.png"
+            alt="Kalma KA monogram"
+            referrerPolicy="no-referrer"
+            className="h-9 w-9 sm:h-10 sm:w-10 object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] transition-transform duration-200 group-hover:scale-105"
+          />
+          <span className="font-display text-xl sm:text-2xl font-semibold tracking-[0.22em] text-white group-hover:text-[#cfe0d7] transition-colors whitespace-nowrap drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)]">
             KALMA
           </span>
         </button>
@@ -198,40 +232,42 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="md:hidden frosted-emerald-dock border-b border-white/10 px-6 py-5 space-y-3 font-mono text-xs">
-          {navLinks.map(link => (
-            <button
-              key={link.id}
-              onClick={() => handleNavClick(link.id)}
-              className="block w-full text-left text-sm uppercase tracking-[0.16em] text-[#cccccc] hover:text-white py-2 border-b border-white/10 cursor-pointer"
-            >
-              {link.label}
-            </button>
-          ))}
-          <button
-            onClick={() => {
-              playTactileClick();
-              onOpenTracker();
-              setMobileMenuOpen(false);
-            }}
-            className="block w-full text-left text-sm uppercase tracking-[0.16em] text-emerald-300 hover:text-white py-2 border-b border-white/10 cursor-pointer"
-          >
-            Track Order
-          </button>
-          <div className="pt-2 flex items-center justify-between text-xs text-[#8da397]">
-            <button
-              onClick={handleAudioToggle}
-              className="flex items-center gap-2 text-white font-mono cursor-pointer"
-            >
-              {isAudioActive ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-              <span>{isAudioActive ? 'Sound Active' : 'Sound Muted'}</span>
-            </button>
-            <span className="font-mono text-[#8da397]">Kalma 2026</span>
-          </div>
+          {/* Mobile Drawer */}
+          {mobileMenuOpen && (
+            <div className="md:hidden frosted-emerald-dock border-b border-white/10 px-6 py-5 space-y-3 font-mono text-xs">
+              {navLinks.map(link => (
+                <button
+                  key={link.id}
+                  onClick={() => handleNavClick(link.id)}
+                  className="block w-full text-left text-sm uppercase tracking-[0.16em] text-[#cccccc] hover:text-white py-2 border-b border-white/10 cursor-pointer"
+                >
+                  {link.label}
+                </button>
+              ))}
+              <button
+                onClick={() => {
+                  playTactileClick();
+                  onOpenTracker();
+                  setMobileMenuOpen(false);
+                }}
+                className="block w-full text-left text-sm uppercase tracking-[0.16em] text-emerald-300 hover:text-white py-2 border-b border-white/10 cursor-pointer"
+              >
+                Track Order
+              </button>
+              <div className="pt-2 flex items-center justify-between text-xs text-[#8da397]">
+                <button
+                  onClick={handleAudioToggle}
+                  className="flex items-center gap-2 text-white font-mono cursor-pointer"
+                >
+                  {isAudioActive ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                  <span>{isAudioActive ? 'Sound Active' : 'Sound Muted'}</span>
+                </button>
+                <span className="font-mono text-[#8da397]">Kalma 2026</span>
+              </div>
+            </div>
+          )}
         </div>
-      )}
-    </header>
+      </header>
+    </>
   );
 };

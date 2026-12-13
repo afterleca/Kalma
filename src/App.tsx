@@ -5,7 +5,6 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { Navbar } from './components/Navbar';
-import { AnnouncementBanner } from './components/AnnouncementBanner';
 import { HeroSection } from './components/HeroSection';
 import { ProductCard } from './components/ProductCard';
 import { ProductFilter } from './components/ProductFilter';
@@ -555,7 +554,7 @@ export default function App() {
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <div className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-[#030303] text-[#ededed] flex flex-col font-sans selection:bg-white selection:text-black">
+    <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-[#030303] text-[#ededed] flex flex-col font-sans selection:bg-white selection:text-black">
       {/* Cinematic Atelier Aperture Sequence */}
       <AtelierIntroSequence isOpen={isIntroActive} onComplete={handleCompleteIntro} />
 
@@ -569,11 +568,6 @@ export default function App() {
           isAnyOverlayOpen ? 'pointer-events-none select-none' : ''
         }`}
       >
-        {/* Top Banner */}
-        <div className="relative z-10">
-          <AnnouncementBanner />
-        </div>
-
       {/* Top Navigation */}
       <Navbar
         cartCount={cartCount}
@@ -590,6 +584,7 @@ export default function App() {
       {/* Hero Section */}
       <main className="relative z-10 flex-1">
         <HeroSection
+          currency={currency}
           onShopDrop={() => handleNavigateSection('catalog')}
           onViewLookbook={() => handleNavigateSection('lookbook')}
           onOpenTracker={() => handleOpenTracker()}

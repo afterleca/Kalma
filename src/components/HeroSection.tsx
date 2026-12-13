@@ -4,8 +4,11 @@ import { motion, useScroll, useTransform } from 'motion/react';
 import { HERO_IMAGE } from '../data/products';
 import { playTactileClick } from '../utils/audio';
 import { SafeImage } from './SafeImage';
+import { Currency } from '../types';
+import { formatCurrency } from '../utils/shopLogic';
 
 interface HeroSectionProps {
+  currency?: Currency;
   onShopDrop: () => void;
   onViewLookbook: () => void;
   onOpenTracker?: () => void;
@@ -13,6 +16,7 @@ interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
+  currency = 'BDT',
   onShopDrop,
   onViewLookbook,
   onReplayIntro,
@@ -57,9 +61,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           style={{ y: fly1Y, x: fly1X, opacity: fly1Opacity, rotate: fly1Rotate }}
           className="hidden sm:inline-flex items-center gap-2 py-1 px-3 rounded-sm border border-[#23332a] bg-[#060a08]/90 backdrop-blur-md text-[10px] font-mono text-[#7ea88f] shadow-[0_4px_24px_rgba(0,0,0,0.6)] absolute top-4 left-6"
         >
-          <span>35.6762° N · 139.6503° E</span>
+          <span>23.8103° N · 90.4125° E</span>
           <span className="text-[#3b4b42]">·</span>
-          <span className="text-white font-medium">Tokyo Atelier</span>
+          <span className="text-white font-medium">Dhaka, Bangladesh</span>
         </motion.div>
 
         {/* Floating Element 2: Pattern Spec Token (Flies Top-Right) */}
@@ -69,7 +73,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         >
           <span>Pattern 04</span>
           <span className="text-white/30">·</span>
-          <span className="text-white font-semibold">500 GSM Wakayama</span>
+          <span className="text-white font-semibold">500 GSM Loopwheel</span>
         </motion.div>
 
         {/* Floating Element 3: Seam Caliper Spec (Flies Down-Left) */}
@@ -77,17 +81,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           style={{ y: fly3Y, x: fly3X, opacity: fly3Opacity, scale: fly3Scale }}
           className="hidden md:inline-flex items-center gap-2 text-[10px] font-mono text-[#74877e] pl-3 py-1 absolute bottom-6 left-8"
         >
-          <span>45° Articulated Sleeve Seam</span>
+          <span>64-Zilla Cash on Delivery</span>
           <span className="text-[#36423c]">·</span>
-          <span className="text-[#c1ccc6]">Schoeller 3-Layer</span>
+          <span className="text-[#c1ccc6]">bKash · Nagad · Rocket</span>
         </motion.div>
 
-        {/* Floating Element 4: DWR Level Reticle (Flies Up-Right) */}
+        {/* Floating Element 4: Bangladesh Origin Tag (Flies Up-Right) */}
         <motion.div
           style={{ y: fly4Y, x: fly4X, opacity: fly4Opacity, rotate: fly4Rotate }}
           className="hidden lg:inline-flex items-center gap-2 py-1 px-3 bg-[#070b09]/95 border border-emerald-500/40 text-[10px] font-mono text-emerald-300 shadow-[0_6px_28px_rgba(116,198,157,0.15)] absolute top-2 right-12"
         >
-          <span>DWR Storm Shell · Level 5</span>
+          <span>Based in Bangladesh · Free &gt; ৳30k</span>
         </motion.div>
       </div>
 
@@ -95,15 +99,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Column: Rock-Solid Editorial Typography (No moving AI headlines) */}
           <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
-            {/* Kicker with Atelier Coordinates */}
+            {/* Kicker with Bangladesh Origin */}
             <div className="flex flex-wrap items-center gap-2.5 text-xs uppercase tracking-[0.18em] font-mono text-[#888888]">
               <span className="text-white font-bold">
                 Collection 04
               </span>
               <span className="text-[#3a3a3a]" aria-hidden="true">·</span>
-              <span className="text-[#74c69d]">Tokyo Atelier</span>
+              <span className="text-[#74c69d]">Based in Bangladesh</span>
               <span className="text-[#3a3a3a]" aria-hidden="true">·</span>
-              <span>Obsidian Division</span>
+              <span>Dhaka Atelier</span>
             </div>
 
             {/* Solid Brutalist Headline (Completely Stable, Authoritative & Non-Moving) */}
@@ -118,7 +122,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             {/* Sub-paragraph */}
             <p className="text-[15px] sm:text-base text-[#a3a3a3] leading-relaxed max-w-lg font-sans font-normal">
-              Technical outerwear and heavyweight staples crafted from 500 GSM Wakayama loopwheel terry, 3-layer Schoeller ripstop, and articulated seam geometry.
+              Bangladesh-based technical streetwear crafted from 500 GSM loopwheel terry and 3-layer Schoeller ripstop — engineered in Dhaka with 64-Zilla Cash on Delivery, bKash, and Nagad.
             </p>
 
             {/* Primary & Secondary Action Pair */}
@@ -168,19 +172,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <span className="block text-white font-bold text-sm sm:text-base tracking-tight tabular-nums">
                   500 GSM
                 </span>
-                <span className="text-[11px] text-[#7a7a7a]">Wakayama Loom</span>
+                <span className="text-[11px] text-[#7a7a7a]">Archival Loom</span>
               </div>
               <div className="border-l border-[#1f1f1f] pl-4">
                 <span className="block text-white font-bold text-sm sm:text-base tracking-tight">
-                  3-Layer
+                  64 Zillas
                 </span>
-                <span className="text-[11px] text-[#7a7a7a]">Schoeller DWR</span>
+                <span className="text-[11px] text-[#7a7a7a]">Bangladesh COD</span>
               </div>
               <div className="border-l border-[#1f1f1f] pl-4">
                 <span className="block text-white font-bold text-sm sm:text-base tracking-tight tabular-nums">
-                  300 Units
+                  KALMA10
                 </span>
-                <span className="text-[11px] text-[#7a7a7a]">Strict Allotment</span>
+                <span className="text-[11px] text-[#7a7a7a]">10% Off · Free &gt;৳30k</span>
               </div>
             </div>
           </div>
@@ -236,12 +240,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       Vortex Modular Storm Parka
                     </span>
                     <span className="text-xs text-[#a8b3ad] font-sans block truncate">
-                      3-Layer Schoeller Ripstop · Osaka, Japan
+                      Dhaka Studio · 3-Layer Schoeller Ripstop
                     </span>
                   </div>
                   <div className="text-right shrink-0 font-mono">
                     <span className="text-white font-bold text-sm sm:text-base block tabular-nums">
-                      $480.00
+                      {formatCurrency(480, currency)}
                     </span>
                     <span className="text-[10px] text-[#74c69d] uppercase tracking-wider">
                       In Production

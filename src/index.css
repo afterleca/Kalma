@@ -11,7 +11,7 @@
   html {
     font-size: 16px;
     scroll-behavior: smooth;
-    overflow-x: hidden;
+    overflow-x: clip;
     width: 100%;
     max-width: 100vw;
   }
@@ -20,7 +20,7 @@
     font-family: var(--font-body);
     background-color: #030303;
     color: #ededed;
-    overflow-x: hidden;
+    overflow-x: clip;
     width: 100%;
     max-width: 100%;
     position: relative;
@@ -31,7 +31,7 @@
   }
 
   #root {
-    overflow-x: hidden;
+    overflow-x: clip;
     width: 100%;
     max-width: 100%;
     position: relative;
@@ -493,6 +493,58 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 18px 42px rgba(0, 0, 0, 0.72);
+}
+
+/* Glossy Black Smoked-Glass Header Surface */
+.glossy-obsidian-header {
+  background-color: rgba(4, 5, 6, 0.68);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.04) 44%,
+    rgba(255, 255, 255, 0) 48%,
+    rgba(0, 0, 0, 0.34) 100%
+  );
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 12px 36px rgba(0, 0, 0, 0.65);
+}
+
+.glossy-obsidian-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 60% 90% at 18% 0%,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0) 70%
+  );
+}
+
+@keyframes headerDropIn {
+  0% {
+    transform: translate3d(0, -100%, 0);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+.animate-header-drop {
+  animation: headerDropIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-header-drop {
+    animation: none;
+  }
 }
 
 /* Tactile Press Ripple + Calibrated Fixed-Width Specular Glint */
