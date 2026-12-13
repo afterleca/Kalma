@@ -113,7 +113,7 @@ export const AtelierSection: React.FC = () => {
             return (
               <div
                 key={pillar.number}
-                className="group relative p-5 sm:p-6 glossy-obsidian-card rounded-2xl flex flex-col justify-between gap-5"
+                className="group relative p-5 sm:p-6 glossy-obsidian-card rounded-3xl flex flex-col justify-between gap-5"
               >
                 <div>
                   <div className="flex items-center justify-between text-xs font-mono text-[#777777] mb-3">

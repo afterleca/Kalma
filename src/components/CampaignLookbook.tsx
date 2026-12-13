@@ -47,8 +47,8 @@ export const CampaignLookbook: React.FC<CampaignLookbookProps> = ({
         {/* Balanced 12-Column Split: Matching Height & Proportion */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
           {/* Main Visual Frame: Clean 4:3 Editorial Ratio */}
-          <div className="lg:col-span-7 relative glossy-obsidian-card rounded-2xl p-2.5 flex">
-            <div className="relative overflow-hidden rounded-xl w-full aspect-[4/3] lg:aspect-auto lg:min-h-[460px] bg-black border border-white/10">
+          <div className="lg:col-span-7 relative glossy-obsidian-card rounded-3xl p-2.5 flex">
+            <div className="relative overflow-hidden rounded-2xl w-full aspect-[4/3] lg:aspect-auto lg:min-h-[460px] bg-black border border-white/10">
               <SafeImage
                 src={LOOKBOOK_IMAGE}
                 alt="Kalma Campaign 04 Models in brutalist space"
@@ -113,7 +113,7 @@ export const CampaignLookbook: React.FC<CampaignLookbookProps> = ({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                  className="flex-1 glossy-obsidian-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4"
+                  className="flex-1 glossy-obsidian-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between text-xs font-mono text-[#7a7a7a]">
@@ -181,7 +181,7 @@ export const CampaignLookbook: React.FC<CampaignLookbookProps> = ({
                   </div>
                 </motion.div>
               ) : (
-                <div className="flex-1 flex items-center justify-center p-8 text-center text-xs text-[#777777] font-mono glossy-obsidian-well rounded-2xl border-dashed">
+                <div className="flex-1 flex items-center justify-center p-8 text-center text-xs text-[#777777] font-mono glossy-obsidian-well rounded-3xl border-dashed">
                   Select a coordinate marker on the lookbook to inspect garment details.
                 </div>
               )}

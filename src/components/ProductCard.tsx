@@ -37,7 +37,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   return (
     <motion.article
       whileTap={{ scale: 0.985 }}
-      className={`group relative flex flex-col glossy-obsidian-card rounded-2xl transition-all duration-200 overflow-hidden ${
+      className={`group relative flex flex-col glossy-obsidian-card rounded-3xl transition-all duration-200 overflow-hidden ${
         isTargeting
           ? '!border-white shadow-[0_0_28px_rgba(255,255,255,0.22)]'
           : 'hover:-translate-y-0.5'

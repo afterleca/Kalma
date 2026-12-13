@@ -81,7 +81,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
             transition={{ type: 'spring', stiffness: 290, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl glossy-obsidian-panel rounded-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col overscroll-contain touch-pan-y"
+            className="relative w-full max-w-4xl glossy-obsidian-panel rounded-3xl overflow-hidden my-auto max-h-[90vh] flex flex-col overscroll-contain touch-pan-y"
             role="dialog"
             aria-modal="true"
             aria-labelledby="product-title"
@@ -111,7 +111,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               {/* Gallery Left with Single White Optical Calibration Beam */}
               <div className="md:col-span-6 space-y-3.5">
                 <div
-                  className="relative aspect-square w-full rounded-2xl border border-white/15 bg-black overflow-hidden"
+                  className="relative aspect-square w-full rounded-3xl border border-white/15 bg-black overflow-hidden"
                   style={{
                     boxShadow: `0 16px 40px -12px ${activeColorHex}`,
                   }}

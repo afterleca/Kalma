@@ -191,7 +191,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Right Column: Glossy Obsidian Pattern-Plate Hero Showcase */}
           <div className="lg:col-span-6">
-            <div className="relative mx-auto max-w-md lg:max-w-[500px] glossy-obsidian-card rounded-2xl p-2.5 group">
+            <div className="relative mx-auto max-w-md lg:max-w-[500px] glossy-obsidian-card rounded-3xl p-2.5 group">
               {/* Top Calibrated Garment Pattern Ruler */}
               <div className="flex items-center justify-between px-2.5 pb-2 text-[9px] font-mono text-[#7c8c84] tracking-widest select-none">
                 <span>SCALE 1:10</span>
