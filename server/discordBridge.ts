@@ -505,3 +505,42 @@ export async function sendOrderStatusUpdateToDiscord(
   }
 }
 
+export async function parseNetlifyRequest(reqOrEvent: any): Promise<{
+  method: string;
+  headers: Record<string, string>;
+  jsonBody: any;
+}> {
+  if (reqOrEvent && typeof reqOrEvent.json === 'function' && typeof reqOrEvent.headers?.get === 'function') {
+    const method = reqOrEvent.method || 'GET';
+    const headers: Record<string, string> = {};
+    reqOrEvent.headers.forEach((v: string, k: string) => { headers[k.toLowerCase()] = v; });
+    const jsonBody = await reqOrEvent.json().catch(() => ({}));
+    return { method, headers, jsonBody };
+  }
+
+  const method = reqOrEvent.httpMethod || reqOrEvent.method || 'GET';
+  const headers: Record<string, string> = {};
+  if (reqOrEvent.headers) {
+    for (const [k, v] of Object.entries(reqOrEvent.headers)) {
+      if (typeof v === 'string') headers[k.toLowerCase()] = v;
+    }
+  }
+  let jsonBody = {};
+  if (reqOrEvent.body) {
+    try {
+      jsonBody = JSON.parse(reqOrEvent.body);
+    } catch {
+      jsonBody = {};
+    }
+  }
+  return { method, headers, jsonBody };
+}
+
+export function netlifyResponse(statusCode: number, data: any): { statusCode: number; headers: Record<string, string>; body: string } {
+  return {
+    statusCode,
+    headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+    body: JSON.stringify(data),
+  };
+}
+

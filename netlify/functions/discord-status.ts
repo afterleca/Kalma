@@ -1,11 +1,18 @@
-import { getValidatedDiscordWebhookUrl } from '../../server/discordBridge.ts';
+import {
+  getValidatedDiscordWebhookUrl,
+  netlifyResponse,
+  parseNetlifyRequest,
+} from '../../server/discordBridge.ts';
 
-export default async function handler(req: Request): Promise<Response> {
-  if (req.method !== 'GET') {
-    return Response.json({ error: 'Method not allowed' }, { status: 405 });
+export async function handler(event: any, context: any) {
+  const { method } = await parseNetlifyRequest(event);
+
+  if (method !== 'GET') {
+    return netlifyResponse(405, { error: 'Method not allowed' });
   }
+
   const webhookUrl = getValidatedDiscordWebhookUrl();
-  return Response.json({ configured: Boolean(webhookUrl) });
+  return netlifyResponse(200, { configured: Boolean(webhookUrl) });
 }
 
 export const config = {

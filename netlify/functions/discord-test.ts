@@ -1,44 +1,42 @@
 import firebaseConfig from '../../firebase-applet-config.json';
 import {
   getValidatedDiscordWebhookUrl,
+  netlifyResponse,
+  parseNetlifyRequest,
   sendTestAlertToDiscord,
   verifyAdminFirebaseIdToken,
 } from '../../server/discordBridge.ts';
 
-export default async function handler(req: Request): Promise<Response> {
-  if (req.method !== 'POST') {
-    return Response.json({ ok: false, error: 'Method not allowed' }, { status: 405 });
+export async function handler(event: any, context: any) {
+  const { method, headers } = await parseNetlifyRequest(event);
+
+  if (method !== 'POST') {
+    return netlifyResponse(405, { ok: false, error: 'Method not allowed' });
   }
 
   try {
-    const authResult = await verifyAdminFirebaseIdToken(
-      req.headers.get('authorization') || undefined,
-      firebaseConfig
-    );
+    const authHeader = headers['authorization'];
+    const authResult = await verifyAdminFirebaseIdToken(authHeader, firebaseConfig);
     if (!authResult.authorized || !authResult.email) {
-      return Response.json(
-        { ok: false, error: authResult.reason || 'Admin Google authentication required.' },
-        { status: 403 }
-      );
+      return netlifyResponse(403, {
+        ok: false,
+        error: authResult.reason || 'Admin Google authentication required.',
+      });
     }
 
     const webhookUrl = getValidatedDiscordWebhookUrl();
     if (!webhookUrl) {
-      return Response.json(
-        {
-          ok: false,
-          error:
-            'DISCORD_WEBHOOK_URL is not configured or invalid. Add it in Netlify Environment Variables.',
-        },
-        { status: 400 }
-      );
+      return netlifyResponse(400, {
+        ok: false,
+        error: 'DISCORD_WEBHOOK_URL is not configured or invalid.',
+      });
     }
 
     await sendTestAlertToDiscord(webhookUrl, authResult.email);
-    return Response.json({ ok: true });
+    return netlifyResponse(200, { ok: true });
   } catch (err) {
     console.error('Netlify discord-test error:', err);
-    return Response.json({ ok: false, error: 'Discord rejected the test webhook.' }, { status: 502 });
+    return netlifyResponse(502, { ok: false, error: 'Discord rejected the test webhook.' });
   }
 }
 

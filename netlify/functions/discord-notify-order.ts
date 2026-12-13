@@ -6,38 +6,37 @@ import {
   getValidatedDiscordWebhookUrl,
   isValidOrderIdFormat,
   markOrderNotified,
+  netlifyResponse,
+  parseNetlifyRequest,
   sendOrderAlertToDiscord,
   verifyAdminFirebaseIdToken,
   wasOrderRecentlyNotified,
 } from '../../server/discordBridge.ts';
 
-export default async function handler(req: Request): Promise<Response> {
-  if (req.method !== 'POST') {
-    return Response.json({ ok: false, error: 'Method not allowed' }, { status: 405 });
+export async function handler(event: any, context: any) {
+  const { method, headers, jsonBody } = await parseNetlifyRequest(event);
+
+  if (method !== 'POST') {
+    return netlifyResponse(405, { ok: false, error: 'Method not allowed' });
   }
 
   try {
     const clientIp =
-      req.headers.get('x-nf-client-connection-ip') ||
-      req.headers.get('x-forwarded-for') ||
+      headers['x-nf-client-connection-ip'] ||
+      headers['x-forwarded-for'] ||
       'netlify';
     if (!checkRateLimit(clientIp, 12, 60_000)) {
-      return Response.json({ ok: false, error: 'Too many notification requests.' }, { status: 429 });
+      return netlifyResponse(429, { ok: false, error: 'Too many notification requests.' });
     }
 
-    const body = (await req.json().catch(() => ({}))) as {
-      orderId?: unknown;
-      force?: unknown;
-      orderSummary?: unknown;
-    };
-    if (!isValidOrderIdFormat(body.orderId)) {
-      return Response.json({ ok: false, error: 'Invalid orderId format.' }, { status: 400 });
+    const orderId = String(jsonBody.orderId || '').trim().toUpperCase();
+    if (!isValidOrderIdFormat(orderId)) {
+      return netlifyResponse(400, { ok: false, error: 'Invalid orderId format.' });
     }
-    const orderId = String(body.orderId).trim().toUpperCase();
 
     const webhookUrl = getValidatedDiscordWebhookUrl();
     if (!webhookUrl) {
-      return Response.json({
+      return netlifyResponse(200, {
         ok: false,
         skipped: true,
         reason: 'Discord webhook not configured on server.',
@@ -45,26 +44,24 @@ export default async function handler(req: Request): Promise<Response> {
     }
 
     let allowDedupeBypass = false;
-    if (body.force === true && req.headers.get('authorization')?.startsWith('Bearer ')) {
-      const authResult = await verifyAdminFirebaseIdToken(
-        req.headers.get('authorization') || undefined,
-        firebaseConfig
-      );
+    const authHeader = headers['authorization'];
+    if (jsonBody.force === true && authHeader?.startsWith('Bearer ')) {
+      const authResult = await verifyAdminFirebaseIdToken(authHeader, firebaseConfig);
       if (!authResult.authorized) {
-        return Response.json(
-          { ok: false, error: authResult.reason || 'Admin authorization required to resend.' },
-          { status: 403 }
-        );
+        return netlifyResponse(403, {
+          ok: false,
+          error: authResult.reason || 'Admin authorization required to resend.',
+        });
       }
       allowDedupeBypass = true;
     }
 
     if (!allowDedupeBypass && wasOrderRecentlyNotified(orderId)) {
-      return Response.json({ ok: true, deduplicated: true });
+      return netlifyResponse(200, { ok: true, deduplicated: true });
     }
 
-    let verifiedOrder = body.orderSummary
-      ? buildVerifiedOrderSummaryFromClient(body.orderSummary)
+    let verifiedOrder = jsonBody.orderSummary
+      ? buildVerifiedOrderSummaryFromClient(jsonBody.orderSummary)
       : null;
 
     if (!verifiedOrder) {
@@ -72,19 +69,16 @@ export default async function handler(req: Request): Promise<Response> {
     }
 
     if (!verifiedOrder) {
-      return Response.json({ ok: false, error: 'Order not found in archive.' }, { status: 404 });
+      return netlifyResponse(404, { ok: false, error: 'Order not found in archive.' });
     }
 
     await sendOrderAlertToDiscord(webhookUrl, verifiedOrder);
     markOrderNotified(orderId);
 
-    return Response.json({ ok: true });
+    return netlifyResponse(200, { ok: true });
   } catch (err) {
     console.error('Netlify discord-notify-order error:', err);
-    return Response.json(
-      { ok: false, error: 'Failed to deliver Discord notification.' },
-      { status: 502 }
-    );
+    return netlifyResponse(502, { ok: false, error: 'Failed to deliver Discord notification.' });
   }
 }
 
