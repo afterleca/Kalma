@@ -17,179 +17,145 @@ interface ProductModalProps {
   onOpenSizeGuide: () => void;
 }
 
-export const ProductModal: React.FC<ProductModalProps> = ({
+const ProductModalInner: React.FC<{
+  product: Product;
+  currency: Currency;
+  onClose: () => void;
+  onAddToCart: (product: Product, color: string, size: string, quantity: number) => void;
+  isWishlisted: boolean;
+  onToggleWishlist: (product: Product) => void;
+  onOpenSizeGuide: () => void;
+}> = ({
   product,
   currency,
-  isOpen,
   onClose,
   onAddToCart,
   isWishlisted,
   onToggleWishlist,
   onOpenSizeGuide,
 }) => {
-  const [selectedImage, setSelectedImage] = useState(product?.image || '');
-  const [selectedColor, setSelectedColor] = useState(product?.colors[0]?.name || '');
-  const [selectedSize, setSelectedSize] = useState(product?.sizes[0] || 'M');
+  const [selectedImage, setSelectedImage] = useState(product.image);
+  const [selectedColor, setSelectedColor] = useState(product.colors[0]?.name || '');
+  const [selectedSize, setSelectedSize] = useState(product.sizes[0] || 'M');
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState<'details' | 'fabric' | 'care'>('details');
   const [scanKey, setScanKey] = useState(0);
 
-  useEffect(() => {
-    if (product && isOpen) {
-      setSelectedImage(product.image);
-      setSelectedColor(product.colors[0]?.name || '');
-      setSelectedSize(product.sizes[0] || 'M');
-      setQuantity(1);
-      setActiveTab('details');
-      setScanKey((k) => k + 1);
-    }
-  }, [product, isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
   const handleAdd = () => {
-    if (!product) return;
     playAddedToCartTone();
     onAddToCart(product, selectedColor, selectedSize, quantity);
   };
 
-  const activeColorHex = product?.colors.find(c => c.name === selectedColor)?.hex || '#16382b';
+  const activeColorHex = product.colors.find(c => c.name === selectedColor)?.hex || '#16382b';
 
   return (
-    <AnimatePresence>
-      {isOpen && product && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.22 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/48 backdrop-blur-2xl overflow-hidden touch-none overscroll-none"
-          onClick={onClose}
+    <motion.div
+      initial={{ opacity: 0, scale: 0.965, y: 12 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97, y: 8 }}
+      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+      onClick={(e) => e.stopPropagation()}
+      className="relative w-full max-w-4xl glossy-obsidian-panel rounded-3xl overflow-hidden my-auto max-h-[90vh] flex flex-col overscroll-contain touch-pan-y will-change-[transform,opacity]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="product-title"
+    >
+      {/* Top bar */}
+      <div className="sticky top-0 z-20 flex items-center justify-between px-6 py-3.5 bg-black/70 border-b border-white/14">
+        <div className="flex items-center gap-2 text-[11px] font-mono text-[#9bb0a5] uppercase tracking-wider">
+          <span className="text-white font-semibold">{product.id}</span>
+          <span className="text-white/25">·</span>
+          <span>{product.category}</span>
+        </div>
+
+        <button
+          onClick={() => {
+            playTactileClick();
+            onClose();
+          }}
+          className="btn-frosted rounded-xl !p-1.5 text-[#9bb0a5] hover:text-white cursor-pointer"
+          aria-label="Close product view"
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.93, y: 24 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 12 }}
-            transition={{ type: 'spring', stiffness: 290, damping: 26 }}
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl glossy-obsidian-panel rounded-3xl overflow-hidden my-auto max-h-[90vh] flex flex-col overscroll-contain touch-pan-y"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="product-title"
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Modal Body */}
+      <div className="relative z-10 p-4 sm:p-7 overflow-y-auto overscroll-contain touch-pan-y grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-8 items-start">
+        {/* Gallery Left with Single White Optical Calibration Beam */}
+        <div className="md:col-span-6 space-y-3.5">
+          <div
+            className="relative aspect-square w-full rounded-3xl border border-white/15 bg-black overflow-hidden"
+            style={{
+              boxShadow: `0 16px 40px -12px ${activeColorHex}`,
+            }}
           >
-            {/* Top bar */}
-            <div className="sticky top-0 z-20 flex items-center justify-between px-6 py-3.5 bg-black/55 backdrop-blur-xl border-b border-white/14">
-              <div className="flex items-center gap-2 text-[11px] font-mono text-[#9bb0a5] uppercase tracking-wider">
-                <span className="text-white font-semibold">{product.id}</span>
-                <span className="text-white/25">·</span>
-                <span>{product.category}</span>
-              </div>
+            <motion.div
+              key={selectedImage}
+              initial={{ opacity: 0.65, scale: 1.02 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full h-full will-change-[transform,opacity]"
+            >
+              <SafeImage
+                src={selectedImage}
+                alt={product.name}
+                className="w-full h-full object-cover object-center contrast-[1.05]"
+              />
+            </motion.div>
 
-              <button
-                onClick={() => {
-                  playTactileClick();
-                  onClose();
-                }}
-                className="btn-frosted rounded-xl !p-1.5 text-[#9bb0a5] hover:text-white cursor-pointer"
-                aria-label="Close product view"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+            {/* Single-pass Optical Calibration Scanline on Open / Image Switch */}
+            <div
+              key={scanKey}
+              className="absolute inset-x-0 top-0 h-1 bg-white shadow-[0_0_20px_rgba(255,255,255,0.95)] animate-modal-scan pointer-events-none z-20"
+            />
+          </div>
 
-            {/* Modal Body */}
-            <div className="relative z-10 p-4 sm:p-7 overflow-y-auto overscroll-contain touch-pan-y grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-8 items-start">
-              {/* Gallery Left with Single White Optical Calibration Beam */}
-              <div className="md:col-span-6 space-y-3.5">
-                <div
-                  className="relative aspect-square w-full rounded-3xl border border-white/15 bg-black overflow-hidden"
-                  style={{
-                    boxShadow: `0 16px 40px -12px ${activeColorHex}`,
+          {/* Gallery Thumbnails */}
+          {product.gallery.length > 1 && (
+            <div className="flex items-center gap-2.5">
+              {product.gallery.map((img, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => {
+                    playTactileClick();
+                    setSelectedImage(img);
+                    setScanKey((k) => k + 1);
                   }}
+                  className={`relative w-18 aspect-square rounded-xl border transition-[transform,opacity,border-color] duration-200 cursor-pointer overflow-hidden ${
+                    selectedImage === img ? 'border-white scale-105' : 'border-white/20 opacity-60 hover:opacity-100'
+                  }`}
                 >
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={selectedImage}
-                      initial={{ opacity: 0.4, scale: 1.04 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0.4 }}
-                      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                      className="w-full h-full"
-                    >
-                      <SafeImage
-                        src={selectedImage}
-                        alt={product.name}
-                        className="w-full h-full object-cover object-center contrast-[1.05]"
-                      />
-                    </motion.div>
-                  </AnimatePresence>
-
-                  {/* Single-pass Optical Calibration Scanline on Open / Image Switch */}
-                  <div
-                    key={scanKey}
-                    className="absolute inset-x-0 top-0 h-1 bg-white shadow-[0_0_20px_rgba(255,255,255,0.95)] animate-modal-scan pointer-events-none z-20"
+                  <SafeImage
+                    src={img}
+                    alt={`${product.name} view ${idx + 1}`}
+                    className="w-full h-full object-cover"
                   />
-                </div>
+                </button>
+              ))}
+            </div>
+          )}
 
-                {/* Gallery Thumbnails */}
-                {product.gallery.length > 1 && (
-                  <div className="flex items-center gap-2.5">
-                    {product.gallery.map((img, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => {
-                          playTactileClick();
-                          setSelectedImage(img);
-                          setScanKey((k) => k + 1);
-                        }}
-                        className={`relative w-18 aspect-square rounded-xl border transition-all cursor-pointer overflow-hidden ${
-                          selectedImage === img ? 'border-white scale-105' : 'border-white/20 opacity-60 hover:opacity-100'
-                        }`}
-                      >
-                        <SafeImage
-                          src={img}
-                          alt={`${product.name} view ${idx + 1}`}
-                          className="w-full h-full object-cover"
-                        />
-                      </button>
-                    ))}
-                  </div>
-                )}
+          {/* Technical Trust Strip */}
+          <div className="pt-2 grid grid-cols-2 gap-3 text-xs font-mono text-[#9bb0a5]">
+            <div className="flex items-center gap-2 p-3 glossy-obsidian-well rounded-xl">
+              <Truck className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+              <span className="text-[11px] uppercase">DHL Air Express</span>
+            </div>
+            <div className="flex items-center gap-2 p-3 glossy-obsidian-well rounded-xl">
+              <Shield className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+              <span className="text-[11px] uppercase">Lifetime Warranty</span>
+            </div>
+          </div>
+        </div>
 
-                {/* Technical Trust Strip */}
-                <div className="pt-2 grid grid-cols-2 gap-3 text-xs font-mono text-[#9bb0a5]">
-                  <div className="flex items-center gap-2 p-3 glossy-obsidian-well rounded-xl">
-                    <Truck className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-                    <span className="text-[11px] uppercase">DHL Air Express</span>
-                  </div>
-                  <div className="flex items-center gap-2 p-3 glossy-obsidian-well rounded-xl">
-                    <Shield className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-                    <span className="text-[11px] uppercase">Lifetime Warranty</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Purchase Module Right */}
-              <motion.div
-                initial={{ opacity: 0, x: 16 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.08, duration: 0.32 }}
-                className="md:col-span-6 space-y-6"
-              >
-                <div>
-                  <div className="flex items-center justify-between text-[11px] text-[#8da397] font-mono uppercase tracking-wider mb-1">
-                    <span>{product.origin}</span>
-                    <span className="text-white font-bold tabular-nums">{product.gsm} GSM Spec</span>
-                  </div>
+        {/* Purchase Module Right */}
+        <div className="md:col-span-6 space-y-6">
+          <div>
+            <div className="flex items-center justify-between text-[11px] text-[#8da397] font-mono uppercase tracking-wider mb-1">
+              <span>{product.origin}</span>
+              <span className="text-white font-bold tabular-nums">{product.gsm} GSM Spec</span>
+            </div>
 
                   <h2 id="product-title" className="font-display text-2xl sm:text-3xl font-semibold text-white tracking-tight">
                     {product.name}
@@ -218,7 +184,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                           playTactileClick();
                           setSelectedColor(color.name);
                         }}
-                        className={`flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-mono uppercase transition-all cursor-pointer ${
+                        className={`flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-mono uppercase transition-colors cursor-pointer ${
                           selectedColor === color.name
                             ? 'btn-frosted-light font-bold'
                             : 'btn-frosted text-[#b8ccc2]'
@@ -258,7 +224,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                           playTactileClick();
                           setSelectedSize(size);
                         }}
-                        className={`py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all cursor-pointer ${
+                        className={`py-2 rounded-xl text-xs font-mono font-bold uppercase transition-colors cursor-pointer ${
                           selectedSize === size
                             ? 'btn-frosted-light'
                             : 'btn-frosted text-[#b8ccc2]'
@@ -378,9 +344,54 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                     )}
                   </div>
                 </div>
-              </motion.div>
-            </div>
-          </motion.div>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+export const ProductModal: React.FC<ProductModalProps> = ({
+  product,
+  currency,
+  isOpen,
+  onClose,
+  onAddToCart,
+  isWishlisted,
+  onToggleWishlist,
+  onOpenSizeGuide,
+}) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  return (
+    <AnimatePresence>
+      {isOpen && product && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/62 backdrop-blur-md overflow-hidden touch-none overscroll-none"
+          onClick={onClose}
+        >
+          <ProductModalInner
+            key={product.id}
+            product={product}
+            currency={currency}
+            onClose={onClose}
+            onAddToCart={onAddToCart}
+            isWishlisted={isWishlisted}
+            onToggleWishlist={onToggleWishlist}
+            onOpenSizeGuide={onOpenSizeGuide}
+          />
         </motion.div>
       )}
     </AnimatePresence>

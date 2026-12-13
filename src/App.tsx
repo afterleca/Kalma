@@ -566,7 +566,7 @@ export default function App() {
       {/* Storefront Shell (locked & non-interactive while overlay/modal is open) */}
       <div
         aria-hidden={isAnyOverlayOpen}
-        className={`relative z-10 flex flex-col flex-1 transition-opacity duration-300 ${
+        className={`relative z-10 flex flex-col flex-1 ${
           isAnyOverlayOpen ? 'pointer-events-none select-none' : ''
         }`}
       >

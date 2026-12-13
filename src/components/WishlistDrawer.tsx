@@ -30,7 +30,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 h-dvh max-h-dvh overflow-hidden bg-black/48 backdrop-blur-2xl overscroll-none touch-none animate-fade-in font-mono"
+      className="fixed inset-0 z-50 h-dvh max-h-dvh overflow-hidden bg-black/62 backdrop-blur-md overscroll-none touch-none animate-fade-in font-mono"
       onClick={onClose}
     >
       <div className="absolute inset-y-0 right-0 h-full max-w-full flex pl-6 sm:pl-10">
@@ -155,7 +155,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
 
           {/* Footer */}
           {wishlist.length > 0 && (
-            <div className="relative z-10 p-4 bg-black/50 backdrop-blur-xl border-t border-white/12 text-[10px] text-[#7d9187] text-center uppercase">
+            <div className="relative z-10 p-4 bg-black/72 border-t border-white/12 text-[10px] text-[#7d9187] text-center uppercase">
               LOCAL ARCHIVE SESSION SYNCHRONIZED
             </div>
           )}

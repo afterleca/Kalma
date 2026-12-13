@@ -20,10 +20,8 @@ export function triggerWhiteBeamOnElement(target: HTMLElement | null, event?: Mo
   }
 
   const computedStyle = window.getComputedStyle(target);
-  if (computedStyle.position === 'static') {
-    target.style.position = 'relative';
-  }
-
+  const isStatic = computedStyle.position === 'static';
+  const borderRadius = computedStyle.borderRadius || '0px';
   const isLightButton = target.classList.contains('btn-frosted-light');
 
   // Determine cursor origin inside the button (fallback to center for keyboard triggers)
@@ -35,7 +33,7 @@ export function triggerWhiteBeamOnElement(target: HTMLElement | null, event?: Mo
   const overlay = document.createElement('span');
   overlay.className = `kalma-beam-overlay ${isLightButton ? 'kalma-beam-light' : 'kalma-beam-dark'}`;
   overlay.setAttribute('aria-hidden', 'true');
-  overlay.style.borderRadius = computedStyle.borderRadius || '0px';
+  overlay.style.borderRadius = borderRadius;
   overlay.style.setProperty('--beam-dist', `${Math.round(rect.width + 96)}px`);
   overlay.style.setProperty('--ripple-x', `${Math.round(originX)}px`);
   overlay.style.setProperty('--ripple-y', `${Math.round(originY)}px`);
@@ -49,12 +47,18 @@ export function triggerWhiteBeamOnElement(target: HTMLElement | null, event?: Mo
   sweep.className = 'kalma-beam-sweep';
   overlay.appendChild(sweep);
 
-  target.appendChild(overlay);
-
   const cleanup = () => {
     overlay.remove();
   };
 
   sweep.addEventListener('animationend', cleanup, { once: true });
-  setTimeout(cleanup, 520);
+
+  window.requestAnimationFrame(() => {
+    if (!target.isConnected) return;
+    if (isStatic) {
+      target.style.position = 'relative';
+    }
+    target.appendChild(overlay);
+    window.setTimeout(cleanup, 520);
+  });
 }

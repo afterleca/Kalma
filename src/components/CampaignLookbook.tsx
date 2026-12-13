@@ -73,7 +73,7 @@ export const CampaignLookbook: React.FC<CampaignLookbookProps> = ({
                   >
                     <div className="relative flex items-center justify-center">
                       <div
-                        className={`w-5 h-5 rounded-md border transition-all flex items-center justify-center ${
+                        className={`w-5 h-5 rounded-md border transition-[border-color,background-color,box-shadow] flex items-center justify-center ${
                           isSelected
                             ? 'border-white bg-white text-black font-bold shadow-[0_0_12px_rgba(255,255,255,0.75)]'
                             : 'border-white/80 bg-black/75 backdrop-blur-md text-white hover:border-white'

@@ -28,7 +28,7 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/48 backdrop-blur-2xl overscroll-none touch-none animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/62 backdrop-blur-md overscroll-none touch-none animate-fade-in"
       onClick={onClose}
     >
       <div

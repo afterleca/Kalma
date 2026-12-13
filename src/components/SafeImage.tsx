@@ -70,6 +70,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
     <img
       src={normalizedSrc}
       alt={alt}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
       className={className}

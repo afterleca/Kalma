@@ -59,7 +59,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Floating Element 1: Coordinates Chip (Flies Top-Left) */}
         <motion.div
           style={{ y: fly1Y, x: fly1X, opacity: fly1Opacity, rotate: fly1Rotate }}
-          className="hidden sm:inline-flex items-center gap-2 py-1.5 px-3.5 rounded-xl glossy-obsidian-card text-[10px] font-mono text-[#9bb8a7] absolute top-4 left-6"
+          className="hidden sm:inline-flex items-center gap-2 py-1.5 px-3.5 rounded-xl glossy-obsidian-card text-[10px] font-mono text-[#9bb8a7] absolute top-4 left-6 will-change-transform"
         >
           <span>23.8103° N · 90.4125° E</span>
           <span className="text-white/25">·</span>
@@ -69,7 +69,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Floating Element 2: Pattern Spec Token (Flies Top-Right) */}
         <motion.div
           style={{ y: fly2Y, x: fly2X, opacity: fly2Opacity, rotate: fly2Rotate }}
-          className="hidden lg:inline-flex items-center gap-2 py-1.5 px-3.5 rounded-xl glossy-obsidian-card text-[10px] font-mono text-[#d6dfda] absolute top-6 right-1/3"
+          className="hidden lg:inline-flex items-center gap-2 py-1.5 px-3.5 rounded-xl glossy-obsidian-card text-[10px] font-mono text-[#d6dfda] absolute top-6 right-1/3 will-change-transform"
         >
           <span>Pattern 04</span>
           <span className="text-white/30">·</span>
@@ -79,7 +79,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Floating Element 3: Seam Caliper Spec (Flies Down-Left) */}
         <motion.div
           style={{ y: fly3Y, x: fly3X, opacity: fly3Opacity, scale: fly3Scale }}
-          className="hidden md:inline-flex items-center gap-2 text-[10px] font-mono text-[#8da397] py-1.5 px-3.5 rounded-xl glossy-obsidian-card absolute bottom-6 left-8"
+          className="hidden md:inline-flex items-center gap-2 text-[10px] font-mono text-[#8da397] py-1.5 px-3.5 rounded-xl glossy-obsidian-card absolute bottom-6 left-8 will-change-transform"
         >
           <span>64-Zilla Cash on Delivery</span>
           <span className="text-white/25">·</span>
@@ -89,7 +89,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Floating Element 4: Bangladesh Origin Tag (Flies Up-Right) */}
         <motion.div
           style={{ y: fly4Y, x: fly4X, opacity: fly4Opacity, rotate: fly4Rotate }}
-          className="hidden lg:inline-flex items-center gap-2 py-1.5 px-3.5 rounded-xl glossy-obsidian-card border-emerald-400/35 text-[10px] font-mono text-emerald-300 absolute top-2 right-12"
+          className="hidden lg:inline-flex items-center gap-2 py-1.5 px-3.5 rounded-xl glossy-obsidian-card border-emerald-400/35 text-[10px] font-mono text-emerald-300 absolute top-2 right-12 will-change-transform"
         >
           <span>Based in Bangladesh · Free &gt; ৳30k</span>
         </motion.div>
@@ -212,7 +212,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <SafeImage
                   src={HERO_IMAGE}
                   alt="Kalma Collection 04 Campaign Model wearing the Vortex Modular Storm Parka"
-                  className={`w-full h-full object-cover object-center will-change-transform transition-all duration-700 ease-out group-hover:scale-[1.03] ${
+                  className={`w-full h-full object-cover object-center will-change-transform transition-[transform,filter] duration-700 ease-[cubic-bezier(0.22,1,0.3,1)] group-hover:scale-[1.03] ${
                     monochromeView
                       ? 'filter grayscale-[65%] contrast-[1.08]'
                       : 'filter grayscale-0 contrast-[1.04]'

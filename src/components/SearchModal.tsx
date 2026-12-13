@@ -29,7 +29,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-16 bg-black/48 backdrop-blur-2xl overscroll-none touch-none font-mono"
+      className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-16 bg-black/62 backdrop-blur-md overscroll-none touch-none font-mono"
       onClick={onClose}
     >
       <div
@@ -119,7 +119,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   <span className="text-xs font-bold text-white tabular-nums">
                     {formatCurrency(product.priceUSD, currency)}
                   </span>
-                  <ArrowRight className="w-4 h-4 text-[#555555] group-hover:text-white group-hover:translate-x-1 transition-all" />
+                  <ArrowRight className="w-4 h-4 text-[#555555] group-hover:text-white group-hover:translate-x-1 transition-[color,transform]" />
                 </div>
               </div>
             ))

@@ -37,7 +37,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
                   playTactileClick();
                   onSelectCategory(cat);
                 }}
-                className={`h-10 px-4 rounded-xl text-xs font-mono uppercase tracking-wider transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`h-10 px-4 rounded-xl text-xs font-mono uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
                     ? 'btn-frosted-light font-bold'
                     : 'btn-frosted text-[#b8ccc2]'
@@ -58,7 +58,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Filter archive..."
-              className="w-full h-10 glossy-obsidian-input rounded-xl pl-9 pr-8 text-xs font-mono text-white placeholder-[#68756e] focus:outline-none transition-all"
+              className="w-full h-10 glossy-obsidian-input rounded-xl pl-9 pr-8 text-xs font-mono text-white placeholder-[#68756e] focus:outline-none transition-colors"
             />
             {searchQuery && (
               <button

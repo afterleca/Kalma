@@ -70,8 +70,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.22 }}
-          className="fixed inset-0 z-50 h-dvh max-h-dvh overflow-hidden bg-black/48 backdrop-blur-2xl overscroll-none touch-none"
+          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-50 h-dvh max-h-dvh overflow-hidden bg-black/62 backdrop-blur-md overscroll-none touch-none"
           onClick={onClose}
         >
           <div className="absolute inset-y-0 right-0 h-full max-w-full flex pl-4 sm:pl-10">
@@ -79,9 +79,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 32 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg h-full max-h-dvh glossy-obsidian-panel rounded-l-2xl border-r-0 flex flex-col overflow-hidden"
+              className="w-full max-w-lg h-full max-h-dvh glossy-obsidian-panel rounded-l-2xl border-r-0 flex flex-col overflow-hidden will-change-transform"
               role="dialog"
               aria-modal="true"
               aria-labelledby="cart-drawer-title"
@@ -219,7 +219,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                                 <div className="mx-auto w-5 h-3 border-t-2 border-x border-white/40 rounded-t-full -mb-0.5 transition-colors group-hover:border-white" />
                                 {/* Garment Sleeve Card */}
                                 <div
-                                  className={`relative aspect-[3/4] rounded-xl overflow-hidden border transition-all duration-300 ${
+                                  className={`relative aspect-[3/4] rounded-xl overflow-hidden border transition-[border-color,box-shadow] duration-250 ${
                                     isFocused
                                       ? 'border-white shadow-[0_14px_30px_rgba(64,145,108,0.35)] bg-[#0b1410]'
                                       : 'border-white/20 bg-black/80 hover:border-emerald-400/50'
@@ -228,7 +228,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                                   <SafeImage
                                     src={item.product.image}
                                     alt={item.product.name}
-                                    className={`w-full h-full object-cover transition-all duration-500 ${
+                                    className={`w-full h-full object-cover transition-[transform,filter] duration-400 ${
                                       isFocused ? 'grayscale-0 scale-105' : 'grayscale-[55%]'
                                     }`}
                                   />
@@ -383,7 +383,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
               {/* Compact Pinned Footer & Checkout Action */}
               {items.length > 0 && (
-                <div className="relative z-10 px-5 py-4 sm:px-6 bg-black/55 backdrop-blur-xl border-t border-white/14 space-y-3 shrink-0">
+                <div className="relative z-10 px-5 py-4 sm:px-6 bg-black/72 border-t border-white/14 space-y-3 shrink-0">
                   {/* Pricing Summary */}
                   <div className="space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between text-[#8da397]">

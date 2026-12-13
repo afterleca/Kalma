@@ -362,19 +362,19 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 h-dvh flex items-center justify-center p-3 sm:p-5 bg-black/48 backdrop-blur-2xl overflow-hidden touch-none overscroll-none w-full max-w-full"
+          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-50 h-dvh flex items-center justify-center p-3 sm:p-5 bg-black/62 backdrop-blur-md overflow-hidden touch-none overscroll-none w-full max-w-full"
           onClick={() => {
             if (!isSubmitting) onClose();
           }}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 14 }}
+            initial={{ opacity: 0, scale: 0.965, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 10 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl glossy-obsidian-panel rounded-2xl text-[#f2f2f2] my-auto max-h-[92dvh] flex flex-col overflow-hidden overscroll-contain touch-pan-y"
+            className="relative w-full max-w-xl glossy-obsidian-panel rounded-2xl text-[#f2f2f2] my-auto max-h-[92dvh] flex flex-col overflow-hidden overscroll-contain touch-pan-y will-change-[transform,opacity]"
             role="dialog"
             aria-modal="true"
             aria-labelledby="checkout-title"
@@ -687,7 +687,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
                   <div className="space-y-3">
                     <label
-                      className={`flex items-center justify-between gap-4 p-4 rounded-xl border cursor-pointer transition-all ${
+                      className={`flex items-center justify-between gap-4 p-4 rounded-xl border cursor-pointer transition-colors ${
                         formData.shippingMethod === 'bd-standard'
                           ? 'border-emerald-400/70 bg-white/[0.06]'
                           : 'border-white/12 bg-black/40 hover:border-white/25'
@@ -726,7 +726,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     </label>
 
                     <label
-                      className={`flex items-center justify-between gap-4 p-4 rounded-xl border cursor-pointer transition-all ${
+                      className={`flex items-center justify-between gap-4 p-4 rounded-xl border cursor-pointer transition-colors ${
                         formData.shippingMethod === 'priority-courier'
                           ? 'border-emerald-400/70 bg-white/[0.06]'
                           : 'border-white/12 bg-black/40 hover:border-white/25'
@@ -787,7 +787,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           key={method.id}
                           type="button"
                           onClick={() => handleSelectPaymentMethod(method.id)}
-                          className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${
+                          className={`text-left p-3.5 rounded-xl border transition-colors cursor-pointer flex items-start gap-3 ${
                             isSelected
                               ? 'border-emerald-400/80 bg-white/[0.08] shadow-[0_0_20px_rgba(64,145,108,0.18)]'
                               : 'border-white/12 bg-black/40 hover:border-white/25'
@@ -1112,7 +1112,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
             {/* Footer Navigation (Steps 1–3) */}
             {step < 4 && (
-              <div className="relative z-10 px-5 sm:px-7 py-4 border-t border-white/12 bg-black/50 backdrop-blur-xl flex items-center justify-between gap-4 shrink-0">
+              <div className="relative z-10 px-5 sm:px-7 py-4 border-t border-white/12 bg-black/72 flex items-center justify-between gap-4 shrink-0">
                 {step > 1 ? (
                   <button
                     onClick={() => {

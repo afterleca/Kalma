@@ -131,17 +131,17 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/48 backdrop-blur-2xl overflow-y-auto overscroll-contain w-full max-w-full"
+          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/62 backdrop-blur-md overflow-y-auto overscroll-contain w-full max-w-full"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 14 }}
+            initial={{ opacity: 0, scale: 0.965, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto overflow-x-hidden overscroll-contain glossy-obsidian-panel rounded-2xl p-4 sm:p-7 text-[#ededed] my-auto"
+            className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto overflow-x-hidden overscroll-contain glossy-obsidian-panel rounded-2xl p-4 sm:p-7 text-[#ededed] my-auto will-change-[transform,opacity]"
             role="dialog"
             aria-modal="true"
             aria-labelledby="tracker-title"
@@ -186,7 +186,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Order ID (e.g. KLM-4091)..."
-                    className="w-full h-10 glossy-obsidian-input rounded-xl px-3.5 pr-8 text-xs sm:text-sm font-mono text-white placeholder-[#68736d] focus:outline-none transition-all"
+                    className="w-full h-10 glossy-obsidian-input rounded-xl px-3.5 pr-8 text-xs sm:text-sm font-mono text-white placeholder-[#68736d] focus:outline-none transition-colors"
                   />
                   {query && (
                     <button
@@ -264,7 +264,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                     <div className="pt-2">
                       <div className="relative h-1.5 bg-white/10 rounded-full overflow-hidden mb-3 sm:mb-4 border border-white/10">
                         <div
-                          className="absolute inset-y-0 left-0 bg-gradient-to-r from-white via-[#c7eed8] to-emerald-400 rounded-full shadow-[0_0_12px_rgba(255,255,255,0.45)] transition-all duration-500 ease-out"
+                          className="absolute inset-y-0 left-0 bg-gradient-to-r from-white via-[#c7eed8] to-emerald-400 rounded-full shadow-[0_0_12px_rgba(255,255,255,0.45)] transition-[width] duration-500 ease-out"
                           style={{ width: `${progress.percent}%` }}
                         />
                       </div>
@@ -278,7 +278,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                           return (
                             <div key={m.title} className="flex flex-col items-center text-center gap-1 min-w-0">
                               <div
-                                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center border transition-all ${
+                                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center border transition-colors ${
                                   isCurrent
                                     ? 'bg-white text-black border-white shadow-[0_0_18px_rgba(255,255,255,0.35)]'
                                     : isDone

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Heart, Eye, Plus } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Product, Currency } from '../types';
@@ -23,25 +23,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onQuickView,
   onQuickAdd,
 }) => {
-  const [isTargeting, setIsTargeting] = useState(false);
-
   const handleProductClick = () => {
     playTactileClick(540);
-    setIsTargeting(true);
-    setTimeout(() => {
-      setIsTargeting(false);
-      onQuickView(product);
-    }, 200);
+    onQuickView(product);
   };
 
   return (
     <motion.article
       whileTap={{ scale: 0.985 }}
-      className={`group relative flex flex-col glossy-obsidian-card rounded-3xl transition-all duration-200 overflow-hidden ${
-        isTargeting
-          ? '!border-white shadow-[0_0_28px_rgba(255,255,255,0.22)]'
-          : 'hover:-translate-y-0.5'
-      }`}
+      className="group relative flex flex-col glossy-obsidian-card rounded-3xl transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.3,1)] hover:-translate-y-0.5 overflow-hidden"
     >
       {/* Balanced 1:1 Garment Showcase Image */}
       <div
@@ -51,20 +41,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <SafeImage
           src={product.image}
           alt={product.name}
-          className={`w-full h-full object-cover object-center transition-all duration-700 ease-out ${
-            isTargeting
-              ? 'grayscale-0 scale-105 brightness-110'
-              : 'filter grayscale-[15%] contrast-[1.06] group-hover:grayscale-0 group-hover:scale-[1.03]'
-          }`}
+          className="w-full h-full object-cover object-center will-change-transform transition-[transform,filter] duration-500 ease-[cubic-bezier(0.22,1,0.3,1)] filter grayscale-[15%] contrast-[1.06] group-hover:grayscale-0 group-hover:scale-[1.03]"
         />
-
-        {isTargeting && (
-          <div className="absolute inset-0 z-20 pointer-events-none border border-white/90 flex items-center justify-center bg-black/35 backdrop-blur-sm">
-            <div className="px-3.5 py-1.5 rounded-lg bg-black/80 backdrop-blur-md border border-white/80 font-mono text-[11px] uppercase tracking-[0.2em] text-white">
-              Opening
-            </div>
-          </div>
-        )}
 
         {/* Quiet Single Top Category Tag */}
         <div className="absolute top-3 left-3 bg-black/58 backdrop-blur-md border border-white/18 rounded-lg px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#edf2ee] z-10 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
@@ -89,7 +67,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </button>
 
         {/* Frosted Hover Action Bar */}
-        <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-200 transform translate-y-1.5 group-hover:translate-y-0 z-10">
+        <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.3,1)] transform translate-y-1.5 group-hover:translate-y-0 z-10">
           <button
             onClick={(e) => {
               e.stopPropagation();

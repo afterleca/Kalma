@@ -54,7 +54,7 @@ export const PasscodeModal: React.FC<PasscodeModalProps> = ({ isOpen, onClose, o
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/48 backdrop-blur-2xl overscroll-none touch-none font-mono animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/62 backdrop-blur-md overscroll-none touch-none font-mono animate-fade-in"
       onClick={onClose}
     >
       <div
@@ -108,7 +108,7 @@ export const PasscodeModal: React.FC<PasscodeModalProps> = ({ isOpen, onClose, o
               return (
                 <div
                   key={idx}
-                  className={`w-11 h-12 rounded-xl flex items-center justify-center border font-mono text-base font-bold transition-all ${
+                  className={`w-11 h-12 rounded-xl flex items-center justify-center border font-mono text-base font-bold transition-colors ${
                     error
                       ? 'border-[#ff5555] text-[#ff5555] bg-[#1a0a0a]/80'
                       : char
