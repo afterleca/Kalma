@@ -205,6 +205,49 @@ export async function fetchVerifiedOrderFromFirestore(
   };
 }
 
+export function buildVerifiedOrderSummaryFromClient(raw: any): VerifiedOrderSummary | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const orderId = String(raw.orderId || '').trim().toUpperCase();
+  if (!ORDER_ID_PATTERN.test(orderId)) return null;
+
+  const cust = raw.customer || {};
+  const country = String(cust.country || 'Bangladesh');
+  const city = String(cust.city || 'Dhaka');
+  const zilla = String(cust.zilla || cust.city || 'Dhaka');
+  const destinationZone =
+    country === 'Bangladesh'
+      ? `${city}, ${zilla} Zilla, Bangladesh`
+      : `${city}, ${country}`;
+
+  const rawItems = Array.isArray(raw.items) ? raw.items : [];
+  const itemsSummary = rawItems.slice(0, 10).map((item: any) => {
+    const qty = Math.max(1, Math.round(Number(item.quantity) || 1));
+    const prod = item.product || {};
+    const name = String(prod.name || 'Kalma Piece').slice(0, 80);
+    const color = String(item.selectedColor || '').slice(0, 40);
+    const size = String(item.selectedSize || '').slice(0, 40);
+    const meta = [color, size].filter(Boolean).join(' · ');
+    return meta ? `${qty}x ${name} (${meta})` : `${qty}x ${name}`;
+  });
+
+  return {
+    orderId,
+    trackingNumber: String(raw.trackingNumber || 'Pending').slice(0, 32),
+    destinationZone: destinationZone.slice(0, 120),
+    totalUSD: Number(raw.totalUSD) || 0,
+    currency: String(raw.currency || 'BDT').slice(0, 8),
+    date: String(raw.date || '').slice(0, 32),
+    status: String(raw.status || 'Confirmed').slice(0, 32),
+    paymentMethod: String(raw.paymentMethod || 'cod').slice(0, 20),
+    paymentLabel: String(raw.paymentLabel || 'Cash on Delivery (COD)').slice(0, 60),
+    paymentStatus: String(raw.paymentStatus || 'COD · Pay on Delivery').slice(0, 60),
+    paymentTxId: String(raw.paymentTxId || '').slice(0, 40),
+    paymentAccountMasked: String(raw.paymentAccountMasked || '').slice(0, 32),
+    shippingMethod: String(raw.shippingMethod || 'Bangladesh Courier').slice(0, 80),
+    itemsSummary,
+  };
+}
+
 export async function verifyAdminFirebaseIdToken(
   authHeader: string | undefined,
   config: FirebaseAppletConfig

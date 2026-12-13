@@ -1,4 +1,5 @@
 import { auth } from '../firebase';
+import { Order } from '../types';
 
 export interface DiscordStatusResult {
   configured: boolean;
@@ -37,8 +38,10 @@ export async function checkDiscordStatus(): Promise<DiscordStatusResult> {
   }
 }
 
-export async function notifyDiscordOrder(orderId: string): Promise<DiscordNotifyResult> {
+export async function notifyDiscordOrder(orderOrId: Order | string): Promise<DiscordNotifyResult> {
   const retryDelays = [0, 450, 1100];
+  const orderId = typeof orderOrId === 'string' ? orderOrId : orderOrId.orderId;
+  const orderSummary = typeof orderOrId === 'object' ? orderOrId : undefined;
 
   for (let attempt = 0; attempt < retryDelays.length; attempt++) {
     if (retryDelays[attempt] > 0) {
@@ -52,7 +55,7 @@ export async function notifyDiscordOrder(orderId: string): Promise<DiscordNotify
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({ orderId }),
+        body: JSON.stringify({ orderId, orderSummary }),
       });
 
       if (!isJsonResponse(res)) {

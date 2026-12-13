@@ -461,7 +461,7 @@ export default function App() {
     await createCloudOrder(order, products);
     setCart([]);
     setLocalOrders(prev => [order, ...prev]);
-    const notifyResult = await notifyDiscordOrder(order.orderId);
+    const notifyResult = await notifyDiscordOrder(order);
     if (notifyResult.ok) {
       showToast('info', 'Order Confirmed', `Order ${order.orderId} synced to archive`);
     } else {

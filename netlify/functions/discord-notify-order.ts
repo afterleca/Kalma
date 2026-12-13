@@ -1,5 +1,6 @@
 import firebaseConfig from '../../firebase-applet-config.json';
 import {
+  buildVerifiedOrderSummaryFromClient,
   checkRateLimit,
   fetchVerifiedOrderFromFirestore,
   getValidatedDiscordWebhookUrl,
@@ -24,11 +25,15 @@ export default async function handler(req: Request): Promise<Response> {
       return Response.json({ ok: false, error: 'Too many notification requests.' }, { status: 429 });
     }
 
-    const body = (await req.json().catch(() => ({}))) as { orderId?: unknown; force?: unknown };
+    const body = (await req.json().catch(() => ({}))) as {
+      orderId?: unknown;
+      force?: unknown;
+      orderSummary?: unknown;
+    };
     if (!isValidOrderIdFormat(body.orderId)) {
       return Response.json({ ok: false, error: 'Invalid orderId format.' }, { status: 400 });
     }
-    const orderId = body.orderId.trim().toUpperCase();
+    const orderId = String(body.orderId).trim().toUpperCase();
 
     const webhookUrl = getValidatedDiscordWebhookUrl();
     if (!webhookUrl) {
@@ -58,7 +63,14 @@ export default async function handler(req: Request): Promise<Response> {
       return Response.json({ ok: true, deduplicated: true });
     }
 
-    const verifiedOrder = await fetchVerifiedOrderFromFirestore(orderId, firebaseConfig);
+    let verifiedOrder = body.orderSummary
+      ? buildVerifiedOrderSummaryFromClient(body.orderSummary)
+      : null;
+
+    if (!verifiedOrder) {
+      verifiedOrder = await fetchVerifiedOrderFromFirestore(orderId, firebaseConfig);
+    }
+
     if (!verifiedOrder) {
       return Response.json({ ok: false, error: 'Order not found in archive.' }, { status: 404 });
     }
