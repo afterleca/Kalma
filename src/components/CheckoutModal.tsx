@@ -336,7 +336,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   ];
 
   const inputClass =
-    'w-full rounded-lg bg-black/45 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-emerald-400/70 transition-colors';
+    'w-full rounded-xl glossy-obsidian-input px-3.5 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none transition-colors';
 
   const payButtonLabel = () => {
     if (isSubmitting) return 'Confirming...';
@@ -363,7 +363,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 h-dvh flex items-center justify-center p-3 sm:p-5 bg-black/62 backdrop-blur-xl overflow-hidden touch-none overscroll-none w-full max-w-full"
+          className="fixed inset-0 z-50 h-dvh flex items-center justify-center p-3 sm:p-5 bg-black/48 backdrop-blur-2xl overflow-hidden touch-none overscroll-none w-full max-w-full"
           onClick={() => {
             if (!isSubmitting) onClose();
           }}
@@ -374,15 +374,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             exit={{ opacity: 0, scale: 0.97, y: 10 }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl frosted-emerald-dock rounded-xl shadow-2xl text-[#f2f2f2] my-auto max-h-[92dvh] flex flex-col overflow-hidden overscroll-contain touch-pan-y"
+            className="relative w-full max-w-xl glossy-obsidian-panel rounded-2xl text-[#f2f2f2] my-auto max-h-[92dvh] flex flex-col overflow-hidden overscroll-contain touch-pan-y"
             role="dialog"
             aria-modal="true"
             aria-labelledby="checkout-title"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-white/10 shrink-0">
+            <div className="relative z-10 flex items-center justify-between px-5 sm:px-7 py-4 border-b border-white/12 shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-[#9bb0a5]">
+                <div className="w-8 h-8 rounded-xl bg-white/6 border border-white/14 flex items-center justify-center text-[#9bb0a5]">
                   {step === 4 ? (
                     <Package className="w-4 h-4 text-emerald-300" />
                   ) : (
@@ -405,7 +405,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   playTactileClick();
                   onClose();
                 }}
-                className="btn-frosted rounded-lg !p-2 text-[#9bb0a5] hover:text-white cursor-pointer"
+                className="btn-frosted rounded-xl !p-2 text-[#9bb0a5] hover:text-white cursor-pointer"
                 aria-label="Close checkout"
               >
                 <X className="w-4 h-4" />
@@ -413,7 +413,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </div>
 
             {/* Scrollable Body (min-h-0 ensures smooth scroll in Chrome) */}
-            <div className="p-5 sm:p-7 flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y">
+            <div className="relative z-10 p-5 sm:p-7 flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y">
               {/* Calm Step Progress Header */}
               {step < 4 && (
                 <div className="grid grid-cols-3 gap-3 mb-6">
@@ -538,7 +538,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       <select
                         value={formData.country}
                         onChange={(e) => updateField('country', e.target.value)}
-                        className="w-full rounded-lg bg-black/45 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400/70 transition-colors cursor-pointer"
+                        className="w-full rounded-xl glossy-obsidian-input px-3.5 py-2.5 text-sm text-white focus:outline-none transition-colors cursor-pointer"
                       >
                         <option value="Bangladesh" className="bg-[#0a0f0d] text-white">
                           Bangladesh (All 64 Zillas)
@@ -569,7 +569,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         <select
                           value={formData.zilla}
                           onChange={(e) => updateField('zilla', e.target.value)}
-                          className={`w-full rounded-lg bg-black/45 border border-white/15 px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400/70 transition-colors cursor-pointer ${
+                          className={`w-full rounded-xl glossy-obsidian-input px-3.5 py-2.5 text-sm focus:outline-none transition-colors cursor-pointer ${
                             formData.zilla ? 'text-white' : 'text-white/35'
                           }`}
                         >
@@ -834,7 +834,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   )}
 
                   {selectedPaymentMeta.requiresMfs && (
-                    <div className="p-4 sm:p-5 rounded-xl bg-black/50 border border-white/15 space-y-3.5">
+                    <div className="p-4 sm:p-5 rounded-xl glossy-obsidian-well space-y-3.5">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className="font-semibold text-white">
                           {selectedPaymentMeta.label} Transfer Verification
@@ -861,7 +861,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             value={formData.mfsPhone}
                             onChange={(e) => updateField('mfsPhone', e.target.value)}
                             placeholder="e.g. 01712345678"
-                            className={`${inputClass} bg-black/65 font-mono tabular-nums`}
+                            className={`${inputClass} font-mono tabular-nums`}
                           />
                           {formErrors.mfsPhone && (
                             <p className="text-xs text-red-400 mt-1">{formErrors.mfsPhone}</p>
@@ -877,7 +877,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             value={formData.mfsTxId}
                             onChange={(e) => updateField('mfsTxId', e.target.value.toUpperCase())}
                             placeholder="e.g. 9G7A4K2M1P"
-                            className={`${inputClass} bg-black/65 font-mono uppercase`}
+                            className={`${inputClass} font-mono uppercase`}
                           />
                           {formErrors.mfsTxId && (
                             <p className="text-xs text-red-400 mt-1">{formErrors.mfsTxId}</p>
@@ -888,7 +888,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   )}
 
                   {selectedPaymentMeta.requiresCard && (
-                    <div className="p-4 sm:p-5 rounded-xl bg-black/45 border border-white/15 space-y-3.5">
+                    <div className="p-4 sm:p-5 rounded-xl glossy-obsidian-well space-y-3.5">
                       <div className="flex items-center justify-between text-xs text-[#8d9c94]">
                         <span className="font-medium text-white">Card Information</span>
                         <span className="font-mono text-white/80">Visa · Mastercard · AMEX</span>
@@ -904,7 +904,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           value={formData.cardNumber}
                           onChange={(e) => updateField('cardNumber', e.target.value)}
                           placeholder="e.g. 4242 4242 4242 4242"
-                          className={`${inputClass} bg-black/65 font-mono tabular-nums`}
+                          className={`${inputClass} font-mono tabular-nums`}
                         />
                         {formErrors.cardNumber && (
                           <p className="text-xs text-red-400 mt-1">{formErrors.cardNumber}</p>
@@ -922,7 +922,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             onChange={(e) => updateField('cardExpiry', e.target.value)}
                             placeholder="e.g. 12/28"
                             maxLength={5}
-                            className={`${inputClass} bg-black/65 font-mono tabular-nums`}
+                            className={`${inputClass} font-mono tabular-nums`}
                           />
                           {formErrors.cardExpiry && (
                             <p className="text-xs text-red-400 mt-1">{formErrors.cardExpiry}</p>
@@ -939,7 +939,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                             onChange={(e) => updateField('cardCvc', e.target.value)}
                             placeholder="e.g. 842"
                             maxLength={4}
-                            className={`${inputClass} bg-black/65 font-mono tabular-nums`}
+                            className={`${inputClass} font-mono tabular-nums`}
                           />
                           {formErrors.cardCvc && (
                             <p className="text-xs text-red-400 mt-1">{formErrors.cardCvc}</p>
@@ -950,7 +950,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   )}
 
                   {/* Order Summary Box */}
-                  <div className="p-4 rounded-xl bg-black/45 border border-white/12 space-y-2 text-sm">
+                  <div className="p-4 rounded-xl glossy-obsidian-well space-y-2 text-sm">
                     <div className="flex items-center justify-between text-[#8d9c94]">
                       <span>Subtotal</span>
                       <span className="font-mono tabular-nums text-white">
@@ -1021,7 +1021,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </div>
 
                   {/* Clean Dispatch & Address Summary Card */}
-                  <div className="p-5 rounded-xl bg-black/50 border border-white/12 space-y-4">
+                  <div className="p-5 rounded-xl glossy-obsidian-well space-y-4">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0 space-y-1">
                         <span className="text-xs text-[#8d9c94] block">Tracking Waybill</span>
@@ -1031,7 +1031,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       </div>
                       <button
                         onClick={copyTracking}
-                        className="btn-frosted rounded-lg px-3 py-1.5 text-xs font-mono shrink-0 cursor-pointer"
+                        className="btn-frosted rounded-xl px-3 py-1.5 text-xs font-mono shrink-0 cursor-pointer"
                       >
                         {copiedTracking ? (
                           <Check className="w-3.5 h-3.5 text-emerald-300" />
@@ -1087,7 +1087,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           onTrackOrder(confirmedOrder.orderId);
                           onClose();
                         }}
-                        className="btn-frosted-light flex-1 h-11 px-5 font-mono text-xs uppercase tracking-wider font-bold cursor-pointer"
+                        className="btn-frosted-light rounded-xl flex-1 h-11 px-5 font-mono text-xs uppercase tracking-wider font-bold cursor-pointer"
                       >
                         <span>Track Order</span>
                         <ArrowRight className="w-4 h-4 text-black" />
@@ -1099,7 +1099,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         playTactileClick();
                         onClose();
                       }}
-                      className={`h-11 px-6 font-mono text-xs uppercase tracking-wider cursor-pointer ${
+                      className={`h-11 px-6 rounded-xl font-mono text-xs uppercase tracking-wider cursor-pointer ${
                         onTrackOrder ? 'btn-frosted' : 'btn-frosted-light w-full font-bold'
                       }`}
                     >
@@ -1112,7 +1112,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
             {/* Footer Navigation (Steps 1–3) */}
             {step < 4 && (
-              <div className="px-5 sm:px-7 py-4 border-t border-white/10 bg-black/50 flex items-center justify-between gap-4 shrink-0">
+              <div className="relative z-10 px-5 sm:px-7 py-4 border-t border-white/12 bg-black/50 backdrop-blur-xl flex items-center justify-between gap-4 shrink-0">
                 {step > 1 ? (
                   <button
                     onClick={() => {
@@ -1120,7 +1120,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       setStep((step - 1) as 1 | 2);
                     }}
                     disabled={isSubmitting}
-                    className="btn-frosted px-4 py-2.5 text-xs font-mono uppercase tracking-wider cursor-pointer disabled:opacity-40"
+                    className="btn-frosted rounded-xl px-4 py-2.5 text-xs font-mono uppercase tracking-wider cursor-pointer disabled:opacity-40"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Back</span>
@@ -1134,7 +1134,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <button
                   onClick={handleNextStep}
                   disabled={isSubmitting}
-                  className="btn-frosted-light px-6 py-2.5 font-mono text-xs uppercase tracking-wider font-bold cursor-pointer disabled:opacity-60"
+                  className="btn-frosted-light rounded-xl px-6 py-2.5 font-mono text-xs uppercase tracking-wider font-bold cursor-pointer disabled:opacity-60"
                 >
                   <span>{payButtonLabel()}</span>
                   {!isSubmitting && <ArrowRight className="w-4 h-4 text-black" />}

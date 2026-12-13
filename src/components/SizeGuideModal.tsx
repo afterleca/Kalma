@@ -28,25 +28,25 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/62 backdrop-blur-xl overscroll-contain animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/48 backdrop-blur-2xl overscroll-none touch-none animate-fade-in"
       onClick={onClose}
     >
-      <div 
+      <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-2xl bg-[#080808] border border-[#262626] shadow-2xl p-6 sm:p-8 overflow-hidden text-[#f2f2f2]"
+        className="relative w-full max-w-2xl glossy-obsidian-panel rounded-2xl p-6 sm:p-8 overflow-hidden text-[#f2f2f2] max-h-[90dvh] overflow-y-auto overscroll-contain touch-pan-y"
         role="dialog"
         aria-modal="true"
         aria-labelledby="size-guide-title"
       >
         {/* Top Header */}
-        <div className="flex items-center justify-between border-b border-[#1c1c1c] pb-4 mb-6">
+        <div className="relative z-10 flex items-center justify-between border-b border-white/12 pb-4 mb-6">
           <div className="flex items-center gap-2">
-            <Ruler className="w-4 h-4 text-white" />
+            <Ruler className="w-4 h-4 text-emerald-300" />
             <div>
-              <h3 id="size-guide-title" className="font-display font-black text-lg text-white uppercase tracking-tight">
+              <h3 id="size-guide-title" className="font-display font-semibold text-lg text-white uppercase tracking-tight">
                 Dimensional Matrix
               </h3>
-              <p className="text-xs font-mono text-[#777777] uppercase">Reference: {productName}</p>
+              <p className="text-xs font-mono text-[#8da397] uppercase">Reference: {productName}</p>
             </div>
           </div>
 
@@ -55,7 +55,7 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
               playTactileClick();
               onClose();
             }}
-            className="p-1 text-[#888888] hover:text-white border border-transparent hover:border-[#333333] transition-colors cursor-pointer"
+            className="btn-frosted rounded-xl !p-1.5 text-[#9bb0a5] hover:text-white cursor-pointer"
             aria-label="Close size guide"
           >
             <X className="w-4 h-4" />
@@ -63,38 +63,38 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
         </div>
 
         {/* Unit switch */}
-        <div className="flex items-center justify-between mb-4">
-          <span className="text-xs font-mono text-[#888888] uppercase">Structured Oversized Geometry</span>
-          <div className="flex items-center bg-black border border-[#222222]">
+        <div className="relative z-10 flex items-center justify-between mb-4">
+          <span className="text-xs font-mono text-[#8da397] uppercase">Structured Oversized Geometry</span>
+          <div className="flex items-center gap-1 p-1 glossy-obsidian-well rounded-xl">
             <button
               onClick={() => {
                 playTactileClick();
                 setUnit('cm');
               }}
-              className={`px-3 py-1 text-xs font-mono font-bold uppercase transition-colors cursor-pointer ${
-                unit === 'cm' ? 'bg-white text-black' : 'text-[#777777] hover:text-white'
+              className={`px-3 py-1 rounded-lg text-xs font-mono font-bold uppercase transition-colors cursor-pointer ${
+                unit === 'cm' ? 'btn-frosted-light' : 'text-[#8da397] hover:text-white'
               }`}
             >
-              [ CM ]
+              CM
             </button>
             <button
               onClick={() => {
                 playTactileClick();
                 setUnit('in');
               }}
-              className={`px-3 py-1 text-xs font-mono font-bold uppercase transition-colors cursor-pointer ${
-                unit === 'in' ? 'bg-white text-black' : 'text-[#777777] hover:text-white'
+              className={`px-3 py-1 rounded-lg text-xs font-mono font-bold uppercase transition-colors cursor-pointer ${
+                unit === 'in' ? 'btn-frosted-light' : 'text-[#8da397] hover:text-white'
               }`}
             >
-              [ IN ]
+              IN
             </button>
           </div>
         </div>
 
         {/* Measurements Table */}
-        <div className="overflow-x-auto border border-[#1c1c1c]">
+        <div className="relative z-10 overflow-x-auto glossy-obsidian-well rounded-xl">
           <table className="w-full text-left text-xs font-mono">
-            <thead className="bg-[#0f0f0f] text-white border-b border-[#1c1c1c] uppercase">
+            <thead className="bg-black/45 text-white border-b border-white/12 uppercase">
               <tr>
                 <th className="py-2.5 px-4 font-bold">Size</th>
                 <th className="py-2.5 px-4 font-bold">Chest Width</th>
@@ -103,10 +103,10 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
                 <th className="py-2.5 px-4 font-bold">Sleeve</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#141414] text-[#cccccc]">
+            <tbody className="divide-y divide-white/10 text-[#cccccc]">
               {measurements.map(row => (
-                <tr key={row.size} className="hover:bg-[#121212] transition-colors">
-                  <td className="py-2.5 px-4 font-bold text-white bg-[#0a0a0a]">{row.size}</td>
+                <tr key={row.size} className="hover:bg-white/[0.04] transition-colors">
+                  <td className="py-2.5 px-4 font-bold text-white bg-white/[0.03]">{row.size}</td>
                   <td className="py-2.5 px-4 tabular-nums">{unit === 'cm' ? `${row.chestCm} cm` : `${row.chestIn} in`}</td>
                   <td className="py-2.5 px-4 tabular-nums">{unit === 'cm' ? `${row.lengthCm} cm` : `${row.lengthIn} in`}</td>
                   <td className="py-2.5 px-4 tabular-nums">{unit === 'cm' ? `${row.shoulderCm} cm` : `${row.shoulderIn} in`}</td>
@@ -118,15 +118,14 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
         </div>
 
         {/* Fit note */}
-        <div className="mt-6 p-4 bg-[#0a0a0a] border border-[#1c1c1c] text-xs font-mono space-y-1.5">
+        <div className="relative z-10 mt-6 p-4 glossy-obsidian-well rounded-xl text-xs font-mono space-y-1.5">
           <div className="font-bold text-white uppercase">
-            [ SIZING DIRECTIVE ]
+            Sizing Directive
           </div>
-          <p className="text-[#888888] leading-relaxed">
+          <p className="text-[#9bb0a5] leading-relaxed">
             Engineered for a draped boxy silhouette with drop shoulders. Model is 187cm wearing Size L. If a closer silhouette is desired, select one size below your standard measurement.
           </p>
         </div>
-
       </div>
     </div>
   );

@@ -162,38 +162,38 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#030303] text-[#f2f2f2] font-mono overflow-y-auto animate-fade-in flex flex-col">
+    <div className="fixed inset-0 z-50 bg-black/62 backdrop-blur-2xl text-[#f2f2f2] font-mono overflow-y-auto overscroll-contain animate-fade-in flex flex-col">
       {/* Top Operator Command Bar */}
-      <header className="sticky top-0 z-20 bg-black border-b border-[#222222] px-4 sm:px-8 py-3.5 flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-20 glossy-obsidian-header px-4 sm:px-8 py-3.5 flex items-center justify-between">
+        <div className="relative z-10 flex items-center gap-3">
           <img
             src="/assets/aistudio/1797133209992_7581f070.png"
             alt="Kalma KA mark"
             referrerPolicy="no-referrer"
-            className="w-7 h-7 object-contain shrink-0"
+            className="w-7 h-7 object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]"
           />
           <span className="font-display text-sm sm:text-base font-normal tracking-[0.2em] text-white uppercase">
             KALMA // OPERATOR TERMINAL
           </span>
-          <span className="hidden sm:inline-block text-[10px] text-[#666666] border-l border-[#222222] pl-3 uppercase">
+          <span className="hidden sm:inline-block text-[10px] text-[#7a8981] border-l border-white/12 pl-3 uppercase">
             PASSCODE: 0804 [ VERIFIED ]
           </span>
           {isVerifiedAdmin && (
-            <span className="hidden md:inline-flex items-center gap-1.5 text-[10px] text-[#74c69d] border border-[#40916c]/40 bg-[#0c1a13] px-2.5 py-0.5 uppercase">
-              <span className="w-1.5 h-1.5 bg-[#40916c] animate-pulse" />
+            <span className="hidden md:inline-flex items-center gap-1.5 text-[10px] text-[#74c69d] border border-[#40916c]/40 bg-[#0c1a13]/75 rounded-lg px-2.5 py-0.5 uppercase">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#40916c] animate-pulse" />
               <span>CLOUD LIVE · {adminUserEmail}</span>
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="relative z-10 flex items-center gap-2">
           {adminUserEmail && (
             <button
               onClick={() => {
                 playTactileClick();
                 onAdminSignOut();
               }}
-              className="px-3 py-1.5 bg-black border border-[#2a2a2a] hover:border-white text-[#999999] hover:text-white text-[11px] uppercase font-bold tracking-wider cursor-pointer flex items-center gap-1.5"
+              className="btn-frosted rounded-xl px-3 py-1.5 text-[#b5c4bc] hover:text-white text-[11px] uppercase font-bold tracking-wider cursor-pointer flex items-center gap-1.5"
               title="Sign out of operator Google session"
             >
               <LogOut className="w-3 h-3" />
@@ -206,10 +206,9 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
               playTactileClick();
               onClose();
             }}
-            className="btn-bullet px-3 sm:px-4 py-1.5 bg-white text-black hover:bg-[#d8d8d8] text-xs uppercase font-bold tracking-wider cursor-pointer"
+            className="btn-frosted-light rounded-xl px-3 sm:px-4 py-1.5 text-xs uppercase font-bold tracking-wider cursor-pointer"
           >
-            <span className="bullet-icon">▪</span>
-            <span>[ EXIT TERMINAL ]</span>
+            <span>EXIT TERMINAL</span>
           </button>
         </div>
       </header>
@@ -219,7 +218,7 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
 
         {/* Cloud Verification Gate Banner */}
         {authReady && !isVerifiedAdmin && (
-          <div className="p-5 sm:p-6 bg-[#080808] border border-[#40916c]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-5 sm:p-6 glossy-obsidian-card rounded-2xl !border-[#40916c]/55 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-bold text-[#74c69d] uppercase tracking-wider">
                 <Lock className="w-3.5 h-3.5" />
@@ -244,69 +243,68 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                 playTactileClick();
                 onAdminGoogleSignIn();
               }}
-              className="btn-bullet px-5 py-3 bg-white text-black hover:bg-[#d8d8d8] text-xs font-bold uppercase tracking-wider shrink-0 cursor-pointer"
+              className="btn-frosted-light rounded-xl px-5 py-3 text-xs font-bold uppercase tracking-wider shrink-0 cursor-pointer"
             >
-              <span className="bullet-icon">▪</span>
               <span>
-                {adminUserEmail ? '[ SWITCH OWNER ACCOUNT ]' : '[ CONNECT GOOGLE OWNER SESSION ]'}
+                {adminUserEmail ? 'Switch Owner Account' : 'Connect Google Owner Session'}
               </span>
             </button>
           </div>
         )}
 
         {cloudOrdersLoading && isVerifiedAdmin && (
-          <div className="px-4 py-2 bg-[#0c1a13] border border-[#40916c]/40 text-[11px] text-[#74c69d] uppercase flex items-center gap-2">
+          <div className="px-4 py-2 rounded-xl bg-[#0c1a13]/75 border border-[#40916c]/40 text-[11px] text-[#74c69d] uppercase flex items-center gap-2">
             <RefreshCw className="w-3 h-3 animate-spin" />
             <span>SYNCHRONIZING LIVE CUSTOMER ORDERS FROM FIRESTORE...</span>
           </div>
         )}
-        
+
         {/* KPI Metrics Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-5 bg-[#080808] border border-[#1f1f1f]">
-            <span className="text-[10px] text-[#777777] uppercase block mb-1">
+          <div className="p-5 glossy-obsidian-card rounded-2xl">
+            <span className="text-[10px] text-[#8da397] uppercase block mb-1">
               GROSS DISPATCH VALUE
             </span>
-            <span className="font-mono text-2xl font-bold text-white">
+            <span className="font-mono text-2xl font-bold text-white tabular-nums">
               {formatCurrency(stats.totalRevenueUSD, currency)}
             </span>
-            <span className="text-[10px] text-[#555555] block mt-1 uppercase">
+            <span className="text-[10px] text-[#6d7c74] block mt-1 uppercase tabular-nums">
               AVG: {formatCurrency(stats.averageOrderValueUSD, currency)} / ORDER
             </span>
           </div>
 
-          <div className="p-5 bg-[#080808] border border-[#1f1f1f]">
-            <span className="text-[10px] text-[#777777] uppercase block mb-1">
+          <div className="p-5 glossy-obsidian-card rounded-2xl">
+            <span className="text-[10px] text-[#8da397] uppercase block mb-1">
               ACTIVE ALLOCATIONS
             </span>
-            <span className="font-mono text-2xl font-bold text-white">
+            <span className="font-mono text-2xl font-bold text-white tabular-nums">
               {stats.activeOrdersCount}
             </span>
-            <span className="text-[10px] text-[#555555] block mt-1 uppercase">
+            <span className="text-[10px] text-[#6d7c74] block mt-1 uppercase tabular-nums">
               TOTAL RECORDED: {stats.orderCount}
             </span>
           </div>
 
-          <div className="p-5 bg-[#080808] border border-[#1f1f1f]">
-            <span className="text-[10px] text-[#777777] uppercase block mb-1">
+          <div className="p-5 glossy-obsidian-card rounded-2xl">
+            <span className="text-[10px] text-[#8da397] uppercase block mb-1">
               INVENTORY RATIO
             </span>
-            <span className="font-mono text-2xl font-bold text-white">
+            <span className="font-mono text-2xl font-bold text-white tabular-nums">
               {stats.inStockProducts} / {stats.totalProducts}
             </span>
-            <span className="text-[10px] text-[#555555] block mt-1 uppercase">
+            <span className="text-[10px] text-[#6d7c74] block mt-1 uppercase">
               CATALOG ITEMS ACTIVE
             </span>
           </div>
 
-          <div className="p-5 bg-[#080808] border border-[#1f1f1f]">
-            <span className="text-[10px] text-[#777777] uppercase block mb-1">
+          <div className="p-5 glossy-obsidian-card rounded-2xl">
+            <span className="text-[10px] text-[#8da397] uppercase block mb-1">
               SYSTEM INTEGRITY
             </span>
-            <span className="font-mono text-2xl font-bold text-white">
+            <span className="font-mono text-2xl font-bold text-white tabular-nums">
               100%
             </span>
-            <span className="text-[10px] text-[#40916c] block mt-1 uppercase">
+            <span className="text-[10px] text-emerald-300 block mt-1 uppercase">
               256-BIT ENCRYPTION SECURED
             </span>
           </div>
@@ -398,13 +396,13 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                       playTactileClick();
                       setOrderFilter(status);
                     }}
-                    className={`btn-bullet px-3 py-1.5 border text-[11px] uppercase transition-colors cursor-pointer ${
+                    className={`rounded-xl px-3 py-1.5 text-[11px] uppercase transition-colors cursor-pointer ${
                       orderFilter === status
-                        ? 'bg-white text-black font-bold border-white'
-                        : 'bg-black text-[#777777] border-[#222222] hover:text-white hover:border-[#444444]'
+                        ? 'btn-frosted-light font-bold'
+                        : 'btn-frosted text-[#8da397] hover:text-white'
                     }`}
                   >
-                    <span>[ {status} ]</span>
+                    <span>{status}</span>
                   </button>
                 ))}
               </div>
@@ -415,9 +413,9 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
             </div>
 
             {/* Orders Table */}
-            <div className="overflow-x-auto border border-[#1f1f1f] bg-[#080808]">
+            <div className="overflow-x-auto glossy-obsidian-card rounded-2xl">
               <table className="w-full text-left text-xs font-mono">
-                <thead className="bg-black text-[#888888] border-b border-[#1f1f1f] uppercase text-[10px]">
+                <thead className="bg-black/45 text-[#888888] border-b border-white/12 uppercase text-[10px]">
                   <tr>
                     <th className="py-3 px-4">ORDER REF</th>
                     <th className="py-3 px-4">DATE</th>
@@ -549,9 +547,9 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
               <span>TOGGLE TO OVERRIDE PUBLIC STATUS</span>
             </div>
 
-            <div className="overflow-x-auto border border-[#1f1f1f] bg-[#080808]">
+            <div className="overflow-x-auto glossy-obsidian-card rounded-2xl">
               <table className="w-full text-left text-xs font-mono">
-                <thead className="bg-black text-[#888888] border-b border-[#1f1f1f] uppercase text-[10px]">
+                <thead className="bg-black/45 text-[#888888] border-b border-white/12 uppercase text-[10px]">
                   <tr>
                     <th className="py-3 px-4">SPEC PIECE</th>
                     <th className="py-3 px-4">CATEGORY</th>
@@ -630,65 +628,64 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             
             {/* Create Code Box */}
-            <div className="lg:col-span-5 p-6 bg-[#080808] border border-[#222222] space-y-4">
+            <div className="lg:col-span-5 p-6 glossy-obsidian-card rounded-2xl space-y-4">
               <h3 className="font-display text-base font-normal uppercase text-white tracking-wider flex items-center gap-2">
-                <Tag className="w-4 h-4 text-white" />
+                <Tag className="w-4 h-4 text-emerald-300" />
                 <span>Issue Archival Promo Voucher</span>
               </h3>
-              
+
               <form onSubmit={handleCreateCode} className="space-y-3">
                 <div>
-                  <label className="block text-[10px] text-[#777777] uppercase mb-1">Promo Code Key</label>
+                  <label className="block text-[10px] text-[#8da397] uppercase mb-1">Promo Code Key</label>
                   <input
                     type="text"
                     value={newCodeName}
                     onChange={(e) => setNewCodeName(e.target.value)}
                     placeholder="E.G. ATELIER25"
-                    className="w-full bg-black border border-[#222222] p-2.5 text-xs text-white uppercase focus:outline-none focus:border-white font-mono"
+                    className="w-full glossy-obsidian-input rounded-xl p-2.5 text-xs text-white uppercase focus:outline-none font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-[#777777] uppercase mb-1">Discount Rate (%)</label>
+                  <label className="block text-[10px] text-[#8da397] uppercase mb-1">Discount Rate (%)</label>
                   <input
                     type="number"
                     min="1"
                     max="100"
                     value={newCodePercent}
                     onChange={(e) => setNewCodePercent(e.target.value)}
-                    className="w-full bg-black border border-[#222222] p-2.5 text-xs text-white uppercase focus:outline-none focus:border-white font-mono"
+                    className="w-full glossy-obsidian-input rounded-xl p-2.5 text-xs text-white uppercase focus:outline-none font-mono"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="btn-bullet w-full py-3 bg-white text-black hover:bg-[#d8d8d8] text-xs font-bold uppercase tracking-wider justify-center cursor-pointer"
+                  className="btn-frosted-light rounded-xl w-full py-3 text-xs font-bold uppercase tracking-wider justify-center cursor-pointer"
                 >
-                  <span className="bullet-icon">▪</span>
-                  <span>[ INITIALIZE CODE ]</span>
+                  <span>Initialize Code</span>
                 </button>
               </form>
             </div>
 
             {/* Existing Codes Table */}
-            <div className="lg:col-span-7 border border-[#1f1f1f] bg-[#080808]">
-              <div className="p-4 border-b border-[#1f1f1f] text-xs font-bold text-white uppercase">
+            <div className="lg:col-span-7 glossy-obsidian-card rounded-2xl overflow-hidden">
+              <div className="p-4 border-b border-white/12 text-xs font-bold text-white uppercase">
                 Active Vault Vouchers
               </div>
               <table className="w-full text-left text-xs font-mono">
-                <thead className="bg-black text-[#777777] border-b border-[#1f1f1f] uppercase text-[10px]">
+                <thead className="bg-black/45 text-[#888888] border-b border-white/12 uppercase text-[10px]">
                   <tr>
                     <th className="py-2.5 px-4">CODE</th>
                     <th className="py-2.5 px-4">DISCOUNT</th>
                     <th className="py-2.5 px-4">STATUS</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#141414] text-[#cccccc]">
+                <tbody className="divide-y divide-white/10 text-[#cccccc]">
                   {customCodes.map((code) => (
-                    <tr key={code.code} className="hover:bg-[#0f0f0f]">
+                    <tr key={code.code} className="hover:bg-white/[0.04]">
                       <td className="py-3 px-4 font-bold text-white tracking-widest">{code.code}</td>
                       <td className="py-3 px-4 font-bold text-white">{code.percent}% OFF</td>
-                      <td className="py-3 px-4 text-[#40916c] uppercase font-bold">[ ACTIVE ]</td>
+                      <td className="py-3 px-4 text-emerald-300 uppercase font-bold">[ ACTIVE ]</td>
                     </tr>
                   ))}
                 </tbody>
@@ -701,7 +698,7 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
         {/* TAB 4: DISCORD ALERTS */}
         {activeTab === 'alerts' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-7 p-6 bg-[#080808] border border-[#222222] space-y-5">
+            <div className="lg:col-span-7 p-6 glossy-obsidian-card rounded-2xl space-y-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h3 className="font-display text-base font-normal uppercase text-white tracking-wider flex items-center gap-2">
@@ -714,12 +711,12 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                 </div>
 
                 <span
-                  className={`px-2.5 py-1 text-[10px] font-bold uppercase border shrink-0 ${
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border shrink-0 ${
                     discordReachable === false
-                      ? 'border-[#ff4444]/60 text-[#ff8888] bg-[#1f0a0a]'
+                      ? 'border-[#ff4444]/60 text-[#ff8888] bg-[#1f0a0a]/80'
                       : discordConfigured
-                      ? 'border-[#40916c] text-[#74c69d] bg-[#0c1a13]'
-                      : 'border-[#c9a227]/60 text-[#e0b84c] bg-[#1a1608]'
+                      ? 'border-[#40916c] text-[#74c69d] bg-[#0c1a13]/80'
+                      : 'border-[#c9a227]/60 text-[#e0b84c] bg-[#1a1608]/80'
                   }`}
                 >
                   {discordReachable === false
@@ -732,7 +729,7 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                 </span>
               </div>
 
-              <div className="p-4 bg-black border border-[#1c1c1c] space-y-3 text-xs font-sans text-[#b5b5b5]">
+              <div className="p-4 glossy-obsidian-well rounded-xl space-y-3 text-xs font-sans text-[#b5b5b5]">
                 <div className="font-mono text-[11px] uppercase text-white font-bold">
                   How to connect your Discord server (30 seconds)
                 </div>
@@ -741,7 +738,7 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                     In Discord, open your target channel → <strong className="text-white">Edit Channel → Integrations → Webhooks → New Webhook</strong>, then click <strong className="text-white">Copy Webhook URL</strong>.
                   </li>
                   <li>
-                    Add an environment variable named <code className="font-mono text-[#74c69d] bg-[#0c1a13] px-1.5 py-0.5">DISCORD_WEBHOOK_URL</code> with that URL in your hosting Secrets (and in <strong className="text-white">Netlify → Site configuration → Environment variables</strong>, then redeploy).
+                    Add an environment variable named <code className="font-mono text-[#74c69d] bg-[#0c1a13] px-1.5 py-0.5 rounded">DISCORD_WEBHOOK_URL</code> with that URL in your hosting Secrets (and in <strong className="text-white">Netlify → Site configuration → Environment variables</strong>, then redeploy).
                   </li>
                   <li>
                     Sign in with your Google owner account above and click <strong className="text-white">Send Test Alert</strong> below to verify delivery.
@@ -751,10 +748,10 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
 
               {discordFeedback && (
                 <div
-                  className={`p-3 border text-xs ${
+                  className={`p-3 rounded-xl border text-xs ${
                     discordFeedback.ok
-                      ? 'bg-[#0c1a13] border-[#40916c]/60 text-[#74c69d]'
-                      : 'bg-[#1f0a0a] border-[#ff4444]/60 text-[#ff8888]'
+                      ? 'bg-[#0c1a13]/75 border-[#40916c]/60 text-[#74c69d]'
+                      : 'bg-[#1f0a0a]/75 border-[#ff4444]/60 text-[#ff8888]'
                   }`}
                 >
                   {discordFeedback.text}
@@ -765,10 +762,10 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                 <button
                   onClick={handleTestDiscordAlert}
                   disabled={discordTesting || !isVerifiedAdmin}
-                  className="btn-bullet px-5 py-3 bg-white text-black hover:bg-[#d8d8d8] text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2"
+                  className="btn-frosted-light rounded-xl px-5 py-3 text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>{discordTesting ? 'SENDING TEST...' : '[ SEND TEST ALERT ]'}</span>
+                  <span>{discordTesting ? 'SENDING TEST...' : 'Send Test Alert'}</span>
                 </button>
 
                 {!isVerifiedAdmin && (
@@ -779,7 +776,7 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
               </div>
             </div>
 
-            <div className="lg:col-span-5 p-6 bg-[#080808] border border-[#222222] space-y-4">
+            <div className="lg:col-span-5 p-6 glossy-obsidian-card rounded-2xl space-y-4">
               <div className="text-xs font-bold text-white uppercase tracking-wider">
                 Sample Discord Alert Preview
               </div>
@@ -828,20 +825,20 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
 
       {/* Selected Order Detail Drawer */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/90 backdrop-blur-sm animate-fade-in font-mono w-full max-w-full overflow-y-auto">
-          <div className="relative w-full max-w-lg bg-[#080808] border border-white p-4 sm:p-6 space-y-4 sm:space-y-5 text-xs shadow-2xl overflow-x-hidden max-h-[90vh] overflow-y-auto my-auto">
-            <div className="flex items-center justify-between border-b border-[#222222] pb-3 gap-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/52 backdrop-blur-2xl animate-fade-in font-mono w-full max-w-full overflow-hidden touch-none overscroll-none">
+          <div className="relative w-full max-w-lg glossy-obsidian-panel rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5 text-xs overflow-x-hidden max-h-[90vh] overflow-y-auto overscroll-contain touch-pan-y my-auto">
+            <div className="relative z-10 flex items-center justify-between border-b border-white/12 pb-3 gap-2">
               <span className="font-bold text-white uppercase truncate">ORDER DOSSIER: {selectedOrder.orderId}</span>
               <button
                 onClick={() => setSelectedOrder(null)}
-                className="p-1 text-[#888888] hover:text-white cursor-pointer shrink-0"
+                className="btn-frosted rounded-xl !p-1.5 text-[#9bb0a5] hover:text-white cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="space-y-1.5 min-w-0">
-              <div className="text-[#777777] uppercase text-[10px]">Recipient &amp; Address</div>
+            <div className="relative z-10 space-y-1.5 min-w-0">
+              <div className="text-[#8da397] uppercase text-[10px]">Recipient &amp; Address</div>
               <div className="text-white font-bold truncate">{selectedOrder.customer.fullName}</div>
               {selectedOrder.customer.phone && (
                 <div className="text-[#74c69d] font-bold">{selectedOrder.customer.phone}</div>
@@ -854,8 +851,8 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
               </div>
             </div>
 
-            <div className="space-y-1.5 border-t border-[#1c1c1c] pt-3 min-w-0">
-              <div className="text-[#777777] uppercase text-[10px]">Payment Verification</div>
+            <div className="relative z-10 space-y-1.5 border-t border-white/10 pt-3 min-w-0">
+              <div className="text-[#8da397] uppercase text-[10px]">Payment Verification</div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-white font-bold">
                 <span>{selectedOrder.paymentLabel || 'Card Payment'}</span>
                 <span className="text-[#74c69d] text-[11px]">
@@ -870,9 +867,9 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
               )}
             </div>
 
-            <div className="space-y-2 border-t border-[#1c1c1c] pt-3 min-w-0">
-              <div className="text-[#777777] uppercase text-[10px]">Fulfillment Waybill</div>
-              <div className="p-2.5 bg-black border border-[#222222] flex items-center justify-between gap-2 min-w-0">
+            <div className="relative z-10 space-y-2 border-t border-white/10 pt-3 min-w-0">
+              <div className="text-[#8da397] uppercase text-[10px]">Fulfillment Waybill</div>
+              <div className="p-2.5 glossy-obsidian-well rounded-xl flex items-center justify-between gap-2 min-w-0">
                 <span className="font-bold text-white break-all text-xs">{selectedOrder.trackingNumber}</span>
                 <button
                   onClick={() => handleCopyTracking(selectedOrder.trackingNumber)}
@@ -883,19 +880,19 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
               </div>
             </div>
 
-            <div className="border-t border-[#1c1c1c] pt-3 flex justify-between items-center font-bold text-white text-sm">
+            <div className="relative z-10 border-t border-white/10 pt-3 flex justify-between items-center font-bold text-white text-sm">
               <span>AUTHORIZED SUM:</span>
               <span className="tabular-nums">{formatCurrency(selectedOrder.totalUSD, currency)}</span>
             </div>
 
             {isVerifiedAdmin && selectedOrder.isCloudOrder && (
-              <div className="space-y-2 border-t border-[#1c1c1c] pt-3">
+              <div className="relative z-10 space-y-2 border-t border-white/10 pt-3">
                 {orderAlertFeedback && (
                   <div
-                    className={`p-2.5 border text-[11px] ${
+                    className={`p-2.5 rounded-xl border text-[11px] ${
                       orderAlertFeedback.ok
-                        ? 'bg-[#0c1a13] border-[#40916c]/60 text-[#74c69d]'
-                        : 'bg-[#1f0a0a] border-[#ff4444]/60 text-[#ff8888]'
+                        ? 'bg-[#0c1a13]/75 border-[#40916c]/60 text-[#74c69d]'
+                        : 'bg-[#1f0a0a]/75 border-[#ff4444]/60 text-[#ff8888]'
                     }`}
                   >
                     {orderAlertFeedback.text}
@@ -904,10 +901,10 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                 <button
                   onClick={() => handleResendOrderDiscord(selectedOrder.orderId)}
                   disabled={resendingOrderAlert}
-                  className="w-full py-2.5 bg-[#111214] border border-[#5865F2] text-white hover:bg-[#5865F2] font-bold uppercase transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full py-2.5 rounded-xl bg-[#5865F2]/25 border border-[#5865F2] text-white hover:bg-[#5865F2] font-bold uppercase transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>{resendingOrderAlert ? 'SENDING TO DISCORD...' : '[ SEND TO DISCORD ]'}</span>
+                  <span>{resendingOrderAlert ? 'SENDING TO DISCORD...' : 'Send to Discord'}</span>
                 </button>
               </div>
             )}
@@ -917,9 +914,9 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                 setOrderAlertFeedback(null);
                 setSelectedOrder(null);
               }}
-              className="w-full py-2.5 bg-white text-black font-bold uppercase hover:bg-[#d8d8d8] transition-colors cursor-pointer"
+              className="relative z-10 btn-frosted-light rounded-xl w-full py-2.5 font-bold uppercase cursor-pointer"
             >
-              CLOSE DOSSIER
+              Close Dossier
             </button>
           </div>
         </div>

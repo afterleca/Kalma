@@ -71,7 +71,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
-          className="fixed inset-0 z-50 h-dvh max-h-dvh overflow-hidden bg-black/62 backdrop-blur-xl overscroll-none touch-none"
+          className="fixed inset-0 z-50 h-dvh max-h-dvh overflow-hidden bg-black/48 backdrop-blur-2xl overscroll-none touch-none"
           onClick={onClose}
         >
           <div className="absolute inset-y-0 right-0 h-full max-w-full flex pl-4 sm:pl-10">
@@ -81,15 +81,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               exit={{ x: '100%' }}
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg h-full max-h-dvh frosted-emerald-dock border-l border-emerald-400/20 shadow-2xl flex flex-col overflow-hidden"
+              className="w-full max-w-lg h-full max-h-dvh glossy-obsidian-panel rounded-l-2xl border-r-0 flex flex-col overflow-hidden"
               role="dialog"
               aria-modal="true"
               aria-labelledby="cart-drawer-title"
             >
               {/* Header */}
-              <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-white/10 flex items-center justify-between shrink-0">
+              <div className="relative z-10 px-5 py-4 sm:px-6 sm:py-5 border-b border-white/12 flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 flex items-center justify-center bg-emerald-950/60 border border-emerald-400/30 text-emerald-300">
+                  <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-white/8 border border-white/15 text-emerald-300">
                     <ShoppingCart className="w-4 h-4" />
                   </div>
                   <div>
@@ -106,7 +106,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     playTactileClick();
                     onClose();
                   }}
-                  className="btn-frosted !p-2 text-[#b8ccc2] hover:text-white cursor-pointer"
+                  className="btn-frosted rounded-xl !p-2 text-[#b8ccc2] hover:text-white cursor-pointer"
                   aria-label="Close cart"
                 >
                   <X className="w-4 h-4" />
@@ -114,7 +114,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
 
               {/* Stepped Technical Shipping Progress Bar */}
-              <div className="px-5 sm:px-6 py-2.5 bg-black/50 border-b border-white/10 text-xs font-mono shrink-0">
+              <div className="relative z-10 px-5 sm:px-6 py-2.5 bg-black/40 border-b border-white/10 text-xs font-mono shrink-0">
                 <div className="flex justify-between mb-1.5 uppercase">
                   <span className="text-[#9bb0a5]">
                     {totals.subtotalUSD >= FREE_SHIPPING_THRESHOLD_USD ? (
@@ -127,21 +127,21 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   </span>
                   <span className="font-bold text-white tabular-nums">{totals.freeShippingProgress}%</span>
                 </div>
-                <div className="w-full bg-black/80 h-1.5 border border-white/10 overflow-hidden">
+                <div className="w-full bg-black/70 h-1.5 rounded-full border border-white/10 overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${totals.freeShippingProgress}%` }}
                     transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                    className="bg-emerald-400 h-full"
+                    className="bg-emerald-400 h-full rounded-full"
                   />
                 </div>
               </div>
 
               {/* Interactive Wardrobe Rail, Item List & Promo Code (Scrollable) */}
-              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-5 sm:px-6 py-4 space-y-4">
+              <div className="relative z-10 flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-5 sm:px-6 py-4 space-y-4">
                 {items.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-16">
-                    <div className="w-16 h-16 frosted-emerald-dock flex items-center justify-center text-emerald-300/70">
+                    <div className="w-16 h-16 glossy-obsidian-well rounded-2xl flex items-center justify-center text-emerald-300/70">
                       <ShoppingCart className="w-6 h-6" />
                     </div>
                     <div>
@@ -156,7 +156,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         onClose();
                         onExploreProducts();
                       }}
-                      className="btn-frosted-light px-6 py-3 text-xs font-mono uppercase tracking-widest font-bold cursor-pointer"
+                      className="btn-frosted-light rounded-xl px-6 py-3 text-xs font-mono uppercase tracking-widest font-bold cursor-pointer"
                     >
                       BROWSE ARCHIVE
                     </button>
@@ -176,7 +176,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       </div>
 
                       {/* Titanium Closet Rail Rod */}
-                      <div className="relative pt-4 pb-2 bg-black/45 border border-white/10 px-3 overflow-hidden">
+                      <div className="relative pt-4 pb-2 glossy-obsidian-well rounded-2xl px-3 overflow-hidden">
                         <div className="wardrobe-rail-rod h-[2px] w-full mb-3 relative">
                           <div className="absolute -top-1 left-2 w-1.5 h-2.5 bg-white/40" />
                           <div className="absolute -top-1 right-2 w-1.5 h-2.5 bg-white/40" />
@@ -219,7 +219,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                                 <div className="mx-auto w-5 h-3 border-t-2 border-x border-white/40 rounded-t-full -mb-0.5 transition-colors group-hover:border-white" />
                                 {/* Garment Sleeve Card */}
                                 <div
-                                  className={`relative aspect-[3/4] overflow-hidden border transition-all duration-300 ${
+                                  className={`relative aspect-[3/4] rounded-xl overflow-hidden border transition-all duration-300 ${
                                     isFocused
                                       ? 'border-white shadow-[0_14px_30px_rgba(64,145,108,0.35)] bg-[#0b1410]'
                                       : 'border-white/20 bg-black/80 hover:border-emerald-400/50'
@@ -257,7 +257,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                             key={focusedItem.id}
                             initial={{ opacity: 0, y: 6 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="mt-2 p-3 bg-emerald-950/35 border border-emerald-400/20 flex items-center justify-between gap-3 font-mono"
+                            className="mt-2 p-3 bg-white/[0.04] border border-white/14 rounded-xl flex items-center justify-between gap-3 font-mono"
                           >
                             <div className="min-w-0">
                               <div className="text-xs font-bold text-white uppercase truncate">
@@ -287,7 +287,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                             focusedIndex === idx ? 'opacity-100' : 'opacity-80 hover:opacity-100'
                           }`}
                         >
-                          <div className="w-14 aspect-[3/4] border border-white/15 bg-black shrink-0 overflow-hidden">
+                          <div className="w-14 aspect-[3/4] rounded-xl border border-white/15 bg-black shrink-0 overflow-hidden">
                             <SafeImage
                               src={item.product.image}
                               alt={item.product.name}
@@ -321,7 +321,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                                 {formatCurrency(item.product.priceUSD * item.quantity, currency)}
                               </span>
 
-                              <div className="flex items-center border border-white/15 bg-black/60 text-xs">
+                              <div className="flex items-center glossy-obsidian-well rounded-lg text-xs overflow-hidden">
                                 <button
                                   onClick={() => {
                                     playTactileClick();
@@ -361,12 +361,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                             value={promoInput}
                             onChange={(e) => setPromoInput(e.target.value)}
                             placeholder="Promo code (e.g. KALMA10)"
-                            className="w-full bg-black/60 border border-white/15 pl-8 pr-3 py-2 text-xs font-mono text-white placeholder:text-white/30 focus:outline-none focus:border-emerald-400"
+                            className="w-full glossy-obsidian-input rounded-xl pl-8 pr-3 py-2 text-xs font-mono text-white placeholder:text-white/30 focus:outline-none"
                           />
                         </div>
                         <button
                           type="submit"
-                          className="btn-frosted !px-4 !py-2 text-xs font-mono uppercase cursor-pointer"
+                          className="btn-frosted rounded-xl !px-4 !py-2 text-xs font-mono uppercase cursor-pointer"
                         >
                           Apply
                         </button>
@@ -383,7 +383,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
               {/* Compact Pinned Footer & Checkout Action */}
               {items.length > 0 && (
-                <div className="px-5 py-4 sm:px-6 bg-black/80 border-t border-white/10 space-y-3 shrink-0">
+                <div className="relative z-10 px-5 py-4 sm:px-6 bg-black/55 backdrop-blur-xl border-t border-white/14 space-y-3 shrink-0">
                   {/* Pricing Summary */}
                   <div className="space-y-1.5 text-xs font-mono">
                     <div className="flex justify-between text-[#8da397]">
@@ -416,7 +416,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       playTactileClick();
                       onProceedCheckout();
                     }}
-                    className="btn-frosted-light w-full py-3 px-5 font-mono text-xs uppercase tracking-[0.18em] font-bold flex items-center justify-center gap-2 cursor-pointer group"
+                    className="btn-frosted-light rounded-xl w-full py-3 px-5 font-mono text-xs uppercase tracking-[0.18em] font-bold flex items-center justify-center gap-2 cursor-pointer group"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
                     <span>PROCEED TO CHECKOUT</span>

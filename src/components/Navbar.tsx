@@ -75,7 +75,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div
           className={`relative glossy-obsidian-header pointer-events-auto transition-all duration-300 ${
             isScrolled
-              ? 'animate-header-drop max-w-[1200px] mx-auto border border-white/18 shadow-[0_18px_50px_rgba(0,0,0,0.85)]'
+              ? 'animate-header-drop max-w-[1200px] mx-auto rounded-2xl border border-white/18 shadow-[0_18px_50px_rgba(0,0,0,0.85)]'
               : 'w-full'
           }`}
         >
@@ -128,7 +128,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 playTactileClick();
                 setCurrencyDropdownOpen(!currencyDropdownOpen);
               }}
-              className="btn-frosted h-9 px-2 sm:px-3 text-[11px] font-mono uppercase cursor-pointer whitespace-nowrap"
+              className="btn-frosted rounded-xl h-9 px-2 sm:px-3 text-[11px] font-mono uppercase cursor-pointer whitespace-nowrap"
               title="Select Currency"
               aria-label={`Currency ${currency}`}
             >
@@ -137,7 +137,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             {currencyDropdownOpen && (
-              <div className="absolute right-0 mt-1.5 w-28 frosted-emerald-dock py-1 z-50 font-mono text-xs">
+              <div className="absolute right-0 mt-1.5 w-28 glossy-obsidian-panel rounded-xl overflow-hidden py-1 z-50 font-mono text-xs">
                 {(['BDT', 'USD', 'EUR', 'GBP', 'JPY'] as Currency[]).map(curr => (
                   <button
                     key={curr}
@@ -146,7 +146,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onSelectCurrency(curr);
                       setCurrencyDropdownOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-1.5 transition-colors flex items-center justify-between cursor-pointer ${
+                    className={`relative z-10 w-full text-left px-3 py-1.5 transition-colors flex items-center justify-between cursor-pointer ${
                       currency === curr
                         ? 'text-black bg-white font-bold'
                         : 'text-[#b5c4bc] hover:text-white hover:bg-white/10'
@@ -163,7 +163,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Audio Synthesizer Toggle */}
           <button
             onClick={handleAudioToggle}
-            className={`hidden sm:inline-flex items-center justify-center h-9 w-9 border transition-colors cursor-pointer ${
+            className={`hidden sm:inline-flex items-center justify-center rounded-xl h-9 w-9 border transition-colors cursor-pointer ${
               isAudioActive
                 ? 'btn-frosted-light'
                 : 'btn-frosted text-[#b5c4bc]'
@@ -180,7 +180,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               playTactileClick();
               onOpenSearch();
             }}
-            className="btn-frosted h-9 w-9 text-[#cccccc] hover:text-white cursor-pointer"
+            className="btn-frosted rounded-xl h-9 w-9 text-[#cccccc] hover:text-white cursor-pointer"
             aria-label="Search garments"
             title="Search archive"
           >
@@ -193,13 +193,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               playTactileClick();
               onOpenWishlist();
             }}
-            className="btn-frosted relative h-9 w-9 text-[#cccccc] hover:text-white cursor-pointer"
+            className="btn-frosted rounded-xl relative h-9 w-9 text-[#cccccc] hover:text-white cursor-pointer"
             aria-label={`Wishlist with ${wishlistCount} items`}
             title="Saved wishlist"
           >
             <Heart className="w-3.5 h-3.5" />
             {wishlistCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-white text-black text-[9px] font-mono font-bold flex items-center justify-center tabular-nums">
+              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-md bg-white text-black text-[9px] font-mono font-bold flex items-center justify-center tabular-nums">
                 {wishlistCount}
               </span>
             )}
@@ -211,12 +211,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               playTactileClick();
               onOpenCart();
             }}
-            className="btn-frosted h-9 px-2.5 sm:px-3.5 font-mono text-xs font-bold tracking-wider cursor-pointer group whitespace-nowrap shrink-0"
+            className="btn-frosted rounded-xl h-9 px-2.5 sm:px-3.5 font-mono text-xs font-bold tracking-wider cursor-pointer group whitespace-nowrap shrink-0"
             aria-label={`Shopping cart with ${cartCount} items`}
           >
             <ShoppingCart className="w-3.5 h-3.5 text-emerald-300 group-hover:text-white transition-colors" />
             <span className="hidden sm:inline tracking-wider text-white">CART</span>
-            <span className="bg-white text-black px-1.5 py-0.5 text-[10px] font-mono tabular-nums leading-none">
+            <span className="bg-white text-black rounded-md px-1.5 py-0.5 text-[10px] font-mono tabular-nums leading-none">
               {cartCount}
             </span>
           </button>
@@ -224,7 +224,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Mobile Menu Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden btn-frosted h-9 w-9 text-[#cccccc] hover:text-white cursor-pointer"
+            className="md:hidden btn-frosted rounded-xl h-9 w-9 text-[#cccccc] hover:text-white cursor-pointer"
             aria-label="Toggle mobile menu"
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -234,7 +234,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Mobile Drawer */}
           {mobileMenuOpen && (
-            <div className="md:hidden frosted-emerald-dock border-b border-white/10 px-6 py-5 space-y-3 font-mono text-xs">
+            <div className="md:hidden glossy-obsidian-panel rounded-b-2xl border-t border-white/10 px-6 py-5 space-y-3 font-mono text-xs">
               {navLinks.map(link => (
                 <button
                   key={link.id}

@@ -54,22 +54,22 @@ export const PasscodeModal: React.FC<PasscodeModalProps> = ({ isOpen, onClose, o
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xl overscroll-contain font-mono animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/48 backdrop-blur-2xl overscroll-none touch-none font-mono animate-fade-in"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full max-w-sm bg-[#080808] border ${
-          error ? 'border-[#ff4444] animate-shake' : 'border-[#262626]'
-        } shadow-2xl p-6 overflow-hidden text-[#f2f2f2]`}
+        className={`relative w-full max-w-sm glossy-obsidian-panel rounded-2xl ${
+          error ? '!border-[#ff5555] animate-shake' : ''
+        } p-6 overflow-hidden text-[#f2f2f2]`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="passcode-title"
       >
         {/* Top bar */}
-        <div className="flex items-center justify-between border-b border-[#1c1c1c] pb-3 mb-5">
+        <div className="relative z-10 flex items-center justify-between border-b border-white/12 pb-3 mb-5">
           <div className="flex items-center gap-2">
-            <Lock className="w-3.5 h-3.5 text-white" />
+            <Lock className="w-3.5 h-3.5 text-emerald-300" />
             <span id="passcode-title" className="text-xs font-bold uppercase tracking-widest text-white">
               SECURITY GATE
             </span>
@@ -80,15 +80,15 @@ export const PasscodeModal: React.FC<PasscodeModalProps> = ({ isOpen, onClose, o
               playTactileClick();
               onClose();
             }}
-            className="p-1 text-[#888888] hover:text-white border border-transparent hover:border-[#333333] transition-colors cursor-pointer"
+            className="btn-frosted rounded-xl !p-1.5 text-[#9bb0a5] hover:text-white cursor-pointer"
             aria-label="Close gate"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <div className="text-center space-y-4">
-          <div className="w-10 h-10 bg-black border border-[#262626] flex items-center justify-center mx-auto text-white">
+        <div className="relative z-10 text-center space-y-4">
+          <div className="w-10 h-10 glossy-obsidian-well rounded-xl flex items-center justify-center mx-auto text-emerald-300">
             <KeyRound className="w-5 h-5" />
           </div>
 
@@ -96,7 +96,7 @@ export const PasscodeModal: React.FC<PasscodeModalProps> = ({ isOpen, onClose, o
             <h3 className="font-display text-base font-normal uppercase text-white tracking-wider">
               Operator Terminal Access
             </h3>
-            <p className="text-[11px] text-[#777777] uppercase mt-1">
+            <p className="text-[11px] text-[#8da397] uppercase mt-1">
               Enter 4-Digit Master Code
             </p>
           </div>
@@ -108,12 +108,12 @@ export const PasscodeModal: React.FC<PasscodeModalProps> = ({ isOpen, onClose, o
               return (
                 <div
                   key={idx}
-                  className={`w-11 h-12 flex items-center justify-center border font-mono text-base font-bold transition-all ${
+                  className={`w-11 h-12 rounded-xl flex items-center justify-center border font-mono text-base font-bold transition-all ${
                     error
-                      ? 'border-[#ff4444] text-[#ff4444] bg-[#1a0a0a]'
+                      ? 'border-[#ff5555] text-[#ff5555] bg-[#1a0a0a]/80'
                       : char
-                      ? 'border-white bg-[#111111] text-white'
-                      : 'border-[#222222] bg-black text-[#555555]'
+                      ? 'border-white/70 bg-white/12 text-white'
+                      : 'glossy-obsidian-well text-[#6c7b73]'
                   }`}
                 >
                   {char ? '■' : '·'}
@@ -123,8 +123,8 @@ export const PasscodeModal: React.FC<PasscodeModalProps> = ({ isOpen, onClose, o
           </div>
 
           {error && (
-            <p className="text-[11px] text-[#ff5555] uppercase font-bold tracking-wider">
-              [ ACCESS REJECTED: INVALID CODE ]
+            <p className="text-[11px] text-[#ff6666] uppercase font-bold tracking-wider">
+              Access Rejected: Invalid Code
             </p>
           )}
 
@@ -135,7 +135,7 @@ export const PasscodeModal: React.FC<PasscodeModalProps> = ({ isOpen, onClose, o
                 key={digit}
                 type="button"
                 onClick={() => handleKeyPress(digit)}
-                className="py-3 bg-black hover:bg-white text-white hover:text-black border border-[#222222] hover:border-white text-sm font-mono font-bold transition-colors cursor-pointer"
+                className="btn-frosted rounded-xl py-3 text-sm font-mono font-bold cursor-pointer"
               >
                 {digit}
               </button>
@@ -146,21 +146,21 @@ export const PasscodeModal: React.FC<PasscodeModalProps> = ({ isOpen, onClose, o
                 playTactileClick();
                 setPin('');
               }}
-              className="py-3 bg-black hover:bg-[#161616] text-[#666666] hover:text-white border border-[#222222] text-xs font-mono uppercase cursor-pointer"
+              className="btn-frosted rounded-xl py-3 text-[#8da397] hover:text-white text-xs font-mono uppercase cursor-pointer"
             >
               CLR
             </button>
             <button
               type="button"
               onClick={() => handleKeyPress('0')}
-              className="py-3 bg-black hover:bg-white text-white hover:text-black border border-[#222222] hover:border-white text-sm font-mono font-bold transition-colors cursor-pointer"
+              className="btn-frosted rounded-xl py-3 text-sm font-mono font-bold cursor-pointer"
             >
               0
             </button>
             <button
               type="button"
               onClick={handleBackspace}
-              className="py-3 bg-black hover:bg-[#161616] text-[#888888] hover:text-white border border-[#222222] text-xs font-mono uppercase cursor-pointer"
+              className="btn-frosted rounded-xl py-3 text-[#8da397] hover:text-white text-xs font-mono uppercase cursor-pointer"
             >
               DEL
             </button>
@@ -178,11 +178,11 @@ export const PasscodeModal: React.FC<PasscodeModalProps> = ({ isOpen, onClose, o
                 if (val.length === 4) verifyPin(val);
               }}
               placeholder="Or type passcode..."
-              className="w-full bg-black border border-[#222222] p-2 text-center text-xs uppercase text-white placeholder-[#444444] focus:outline-none focus:border-white"
+              className="w-full glossy-obsidian-input rounded-xl p-2.5 text-center text-xs uppercase text-white placeholder-[#55635c] focus:outline-none"
             />
           </form>
 
-          <div className="text-[9px] text-[#555555] uppercase pt-1">
+          <div className="text-[9px] text-[#6d7c74] uppercase pt-1">
             AUTHORIZED ATELIER PERSONNEL ONLY
           </div>
         </div>

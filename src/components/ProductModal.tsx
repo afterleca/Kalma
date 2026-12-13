@@ -72,7 +72,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/58 backdrop-blur-xl overflow-hidden touch-none overscroll-none"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/48 backdrop-blur-2xl overflow-hidden touch-none overscroll-none"
           onClick={onClose}
         >
           <motion.div
@@ -81,13 +81,13 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
             transition={{ type: 'spring', stiffness: 290, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl frosted-emerald-dock rounded-xl shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col overscroll-contain touch-pan-y"
+            className="relative w-full max-w-4xl glossy-obsidian-panel rounded-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col overscroll-contain touch-pan-y"
             role="dialog"
             aria-modal="true"
             aria-labelledby="product-title"
           >
             {/* Top bar */}
-            <div className="sticky top-0 z-20 flex items-center justify-between px-6 py-3.5 bg-black/70 border-b border-white/10">
+            <div className="sticky top-0 z-20 flex items-center justify-between px-6 py-3.5 bg-black/55 backdrop-blur-xl border-b border-white/14">
               <div className="flex items-center gap-2 text-[11px] font-mono text-[#9bb0a5] uppercase tracking-wider">
                 <span className="text-white font-semibold">{product.id}</span>
                 <span className="text-white/25">·</span>
@@ -99,7 +99,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   playTactileClick();
                   onClose();
                 }}
-                className="btn-frosted rounded-lg !p-1.5 text-[#9bb0a5] hover:text-white cursor-pointer"
+                className="btn-frosted rounded-xl !p-1.5 text-[#9bb0a5] hover:text-white cursor-pointer"
                 aria-label="Close product view"
               >
                 <X className="w-4 h-4" />
@@ -107,11 +107,11 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             </div>
 
             {/* Modal Body */}
-            <div className="p-4 sm:p-7 overflow-y-auto overscroll-contain touch-pan-y grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-8 items-start">
+            <div className="relative z-10 p-4 sm:p-7 overflow-y-auto overscroll-contain touch-pan-y grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-8 items-start">
               {/* Gallery Left with Single White Optical Calibration Beam */}
               <div className="md:col-span-6 space-y-3.5">
                 <div
-                  className="relative aspect-square w-full rounded-lg border border-white/15 bg-black overflow-hidden"
+                  className="relative aspect-square w-full rounded-2xl border border-white/15 bg-black overflow-hidden"
                   style={{
                     boxShadow: `0 16px 40px -12px ${activeColorHex}`,
                   }}
@@ -151,7 +151,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                           setSelectedImage(img);
                           setScanKey((k) => k + 1);
                         }}
-                        className={`relative w-18 aspect-square border transition-all cursor-pointer overflow-hidden ${
+                        className={`relative w-18 aspect-square rounded-xl border transition-all cursor-pointer overflow-hidden ${
                           selectedImage === img ? 'border-white scale-105' : 'border-white/20 opacity-60 hover:opacity-100'
                         }`}
                       >
@@ -167,11 +167,11 @@ export const ProductModal: React.FC<ProductModalProps> = ({
 
                 {/* Technical Trust Strip */}
                 <div className="pt-2 grid grid-cols-2 gap-3 text-xs font-mono text-[#9bb0a5]">
-                  <div className="flex items-center gap-2 p-3 bg-black/50 border border-white/10">
+                  <div className="flex items-center gap-2 p-3 glossy-obsidian-well rounded-xl">
                     <Truck className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
                     <span className="text-[11px] uppercase">DHL Air Express</span>
                   </div>
-                  <div className="flex items-center gap-2 p-3 bg-black/50 border border-white/10">
+                  <div className="flex items-center gap-2 p-3 glossy-obsidian-well rounded-xl">
                     <Shield className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
                     <span className="text-[11px] uppercase">Lifetime Warranty</span>
                   </div>
@@ -218,14 +218,14 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                           playTactileClick();
                           setSelectedColor(color.name);
                         }}
-                        className={`flex items-center gap-2 px-3 py-1.5 text-xs font-mono uppercase transition-all cursor-pointer ${
+                        className={`flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-mono uppercase transition-all cursor-pointer ${
                           selectedColor === color.name
                             ? 'btn-frosted-light font-bold'
                             : 'btn-frosted text-[#b8ccc2]'
                         }`}
                       >
                         <span
-                          className="w-2.5 h-2.5 border border-black/40"
+                          className="w-2.5 h-2.5 rounded-sm border border-black/40"
                           style={{ backgroundColor: color.hex }}
                         />
                         <span>{color.name}</span>
@@ -258,7 +258,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                           playTactileClick();
                           setSelectedSize(size);
                         }}
-                        className={`py-2 text-xs font-mono font-bold uppercase transition-all cursor-pointer ${
+                        className={`py-2 rounded-xl text-xs font-mono font-bold uppercase transition-all cursor-pointer ${
                           selectedSize === size
                             ? 'btn-frosted-light'
                             : 'btn-frosted text-[#b8ccc2]'
@@ -272,7 +272,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
 
                 {/* Quantity Stepper & Frosted Add to Cart CTA */}
                 <div className="flex items-center gap-2 pt-2">
-                  <div className="flex items-center bg-black/60 border border-white/15 font-mono text-xs">
+                  <div className="flex items-center glossy-obsidian-well rounded-xl font-mono text-xs overflow-hidden">
                     <button
                       onClick={() => {
                         playTactileClick();
@@ -298,7 +298,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
 
                   <button
                     onClick={handleAdd}
-                    className="btn-frosted-light flex-1 py-3 px-5 font-mono text-xs uppercase tracking-wider font-bold cursor-pointer"
+                    className="btn-frosted-light rounded-xl flex-1 py-3 px-5 font-mono text-xs uppercase tracking-wider font-bold cursor-pointer"
                   >
                     <ShoppingCart className="w-3.5 h-3.5 text-black" />
                     <span>ADD TO CART · {formatCurrency(product.priceUSD * quantity, currency)}</span>
@@ -309,7 +309,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                       playTactileClick();
                       onToggleWishlist(product);
                     }}
-                    className={`p-3 transition-colors cursor-pointer ${
+                    className={`p-3 rounded-xl transition-colors cursor-pointer ${
                       isWishlisted
                         ? 'btn-frosted-light'
                         : 'btn-frosted text-[#b8ccc2]'

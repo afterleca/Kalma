@@ -104,7 +104,7 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
   return (
     <section
       id="wheel"
-      className="py-14 lg:py-16 bg-[#040605]/70 border-b border-[#1a1a1a] relative overflow-hidden"
+      className="py-14 lg:py-16 bg-transparent border-b border-white/10 relative overflow-hidden"
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-8 relative z-10">
         {/* Section Header */}
@@ -122,7 +122,7 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
           <div className="flex items-center gap-2.5">
             <button
               onClick={() => handleStep(-1)}
-              className="btn-frosted h-9 px-3.5 text-xs font-mono uppercase cursor-pointer whitespace-nowrap"
+              className="btn-frosted rounded-xl h-9 px-3.5 text-xs font-mono uppercase cursor-pointer whitespace-nowrap"
               aria-label="Rotate wheel counter-clockwise"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -130,7 +130,7 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
             </button>
             <button
               onClick={() => handleStep(1)}
-              className="btn-frosted h-9 px-3.5 text-xs font-mono uppercase cursor-pointer whitespace-nowrap"
+              className="btn-frosted rounded-xl h-9 px-3.5 text-xs font-mono uppercase cursor-pointer whitespace-nowrap"
               aria-label="Rotate wheel clockwise"
             >
               <span>Next</span>
@@ -142,50 +142,52 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left: Architectural Smoked Obsidian Selector List */}
           <div className="lg:col-span-5 order-2 lg:order-1">
-            <div className="bg-[#0a0c0b]/95 border border-white/12 rounded-xl p-3.5 sm:p-4 space-y-1.5 relative overflow-hidden shadow-2xl">
-              <div className="px-2.5 py-2 flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.16em] text-emerald-300/80 border-b border-white/10 mb-1.5">
+            <div className="glossy-obsidian-panel rounded-2xl p-3.5 sm:p-4 space-y-1.5 relative overflow-hidden">
+              <div className="relative z-10 px-2.5 py-2 flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.16em] text-emerald-300/80 border-b border-white/10 mb-1.5">
                 <span>Archive Index</span>
                 <span className="tabular-nums text-white font-bold">
                   0{activeIndex + 1} / 0{total}
                 </span>
               </div>
 
-              {products.map((prod, idx) => {
-                const isActive = idx === activeIndex;
-                return (
-                  <button
-                    key={prod.id}
-                    onClick={() => selectIndex(idx)}
-                    className={`w-full text-left px-3 py-2.5 rounded-lg transition-colors duration-150 flex items-center justify-between gap-3 cursor-pointer ${
-                      isActive
-                        ? 'bg-white text-[#050806] shadow-md font-semibold'
-                        : 'text-[#b8ccc2] hover:text-white hover:bg-white/10'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span
-                        className={`w-6 h-6 rounded-md flex items-center justify-center font-mono text-[11px] shrink-0 transition-colors tabular-nums ${
-                          isActive
-                            ? 'bg-[#0a2319] text-white'
-                            : 'bg-white/10 text-emerald-200/80'
-                        }`}
-                      >
-                        0{idx + 1}
-                      </span>
-                      <span className="font-sans text-xs sm:text-[13px] font-medium truncate">
-                        {prod.name}
-                      </span>
-                    </div>
-                    <span
-                      className={`font-mono text-xs tabular-nums shrink-0 ${
-                        isActive ? 'text-[#0a2319] font-bold' : 'text-[#849e90]'
+              <div className="relative z-10 space-y-1.5">
+                {products.map((prod, idx) => {
+                  const isActive = idx === activeIndex;
+                  return (
+                    <button
+                      key={prod.id}
+                      onClick={() => selectIndex(idx)}
+                      className={`w-full text-left px-3 py-2.5 rounded-xl transition-colors duration-150 flex items-center justify-between gap-3 cursor-pointer ${
+                        isActive
+                          ? 'bg-white text-[#050806] shadow-md font-semibold'
+                          : 'text-[#b8ccc2] hover:text-white hover:bg-white/10'
                       }`}
                     >
-                      {formatCurrency(prod.priceUSD, currency)}
-                    </span>
-                  </button>
-                );
-              })}
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`w-6 h-6 rounded-lg flex items-center justify-center font-mono text-[11px] shrink-0 transition-colors tabular-nums ${
+                            isActive
+                              ? 'bg-[#0a2319] text-white'
+                              : 'bg-white/10 text-emerald-200/80'
+                          }`}
+                        >
+                          0{idx + 1}
+                        </span>
+                        <span className="font-sans text-xs sm:text-[13px] font-medium truncate">
+                          {prod.name}
+                        </span>
+                      </div>
+                      <span
+                        className={`font-mono text-xs tabular-nums shrink-0 ${
+                          isActive ? 'text-[#0a2319] font-bold' : 'text-[#849e90]'
+                        }`}
+                      >
+                        {formatCurrency(prod.priceUSD, currency)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
@@ -260,7 +262,7 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
                       }}
                       whileHover={{ opacity: 1, scale: isActive ? 1.16 : 1.05 }}
                       transition={{ duration: 0.18 }}
-                      className={`pointer-events-auto absolute w-14 h-16 sm:w-16 sm:h-20 overflow-hidden border will-change-transform cursor-pointer ${
+                      className={`pointer-events-auto absolute w-14 h-16 sm:w-16 sm:h-20 rounded-xl overflow-hidden border will-change-transform cursor-pointer ${
                         isActive
                           ? 'border-white shadow-[0_0_20px_rgba(64,145,108,0.45)] z-20'
                           : 'border-white/25 hover:border-emerald-300'
@@ -288,9 +290,9 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative z-20 w-44 sm:w-60 bg-[#0b0d0c]/95 border border-white/15 rounded-xl p-3 sm:p-4 text-center flex flex-col items-center space-y-2 sm:space-y-2.5 shadow-2xl"
+                  className="relative z-20 w-44 sm:w-60 bg-[#07090b]/96 bg-[linear-gradient(168deg,rgba(255,255,255,0.12)_0%,rgba(255,255,255,0.03)_28%,rgba(0,0,0,0.38)_100%)] border border-white/18 rounded-2xl p-3 sm:p-4 text-center flex flex-col items-center space-y-2 sm:space-y-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_20px_50px_rgba(0,0,0,0.85)]"
                 >
-                  <div className="relative w-20 h-20 sm:w-32 sm:h-32 overflow-hidden border border-white/20 bg-black">
+                  <div className="relative w-20 h-20 sm:w-32 sm:h-32 rounded-xl overflow-hidden border border-white/20 bg-black">
                     <SafeImage
                       src={activeProduct.image}
                       alt={activeProduct.name}
@@ -317,7 +319,7 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
                         playTactileClick();
                         onSelectProduct(activeProduct);
                       }}
-                      className="btn-frosted-light flex-1 h-9 px-3 text-[11px] font-mono font-bold uppercase tracking-wider cursor-pointer whitespace-nowrap"
+                      className="btn-frosted-light rounded-xl flex-1 h-9 px-3 text-[11px] font-mono font-bold uppercase tracking-wider cursor-pointer whitespace-nowrap"
                     >
                       <span>Inspect</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
@@ -327,7 +329,7 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
                         playAddedToCartTone();
                         onQuickAdd(activeProduct);
                       }}
-                      className="btn-frosted h-9 w-9 text-white cursor-pointer"
+                      className="btn-frosted rounded-xl h-9 w-9 text-white cursor-pointer"
                       aria-label={`Add ${activeProduct.name} to cart`}
                       title="Quick Add to Cart"
                     >

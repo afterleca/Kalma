@@ -59,17 +59,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Floating Element 1: Coordinates Chip (Flies Top-Left) */}
         <motion.div
           style={{ y: fly1Y, x: fly1X, opacity: fly1Opacity, rotate: fly1Rotate }}
-          className="hidden sm:inline-flex items-center gap-2 py-1 px-3 rounded-sm border border-[#23332a] bg-[#060a08]/90 backdrop-blur-md text-[10px] font-mono text-[#7ea88f] shadow-[0_4px_24px_rgba(0,0,0,0.6)] absolute top-4 left-6"
+          className="hidden sm:inline-flex items-center gap-2 py-1.5 px-3.5 rounded-xl glossy-obsidian-card text-[10px] font-mono text-[#9bb8a7] absolute top-4 left-6"
         >
           <span>23.8103° N · 90.4125° E</span>
-          <span className="text-[#3b4b42]">·</span>
+          <span className="text-white/25">·</span>
           <span className="text-white font-medium">Dhaka, Bangladesh</span>
         </motion.div>
 
         {/* Floating Element 2: Pattern Spec Token (Flies Top-Right) */}
         <motion.div
           style={{ y: fly2Y, x: fly2X, opacity: fly2Opacity, rotate: fly2Rotate }}
-          className="hidden lg:inline-flex items-center gap-2 py-1.5 px-3.5 border border-white/20 bg-black/90 backdrop-blur-md text-[10px] font-mono text-[#d6dfda] shadow-[0_8px_32px_rgba(0,0,0,0.7)] absolute top-6 right-1/3"
+          className="hidden lg:inline-flex items-center gap-2 py-1.5 px-3.5 rounded-xl glossy-obsidian-card text-[10px] font-mono text-[#d6dfda] absolute top-6 right-1/3"
         >
           <span>Pattern 04</span>
           <span className="text-white/30">·</span>
@@ -79,17 +79,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Floating Element 3: Seam Caliper Spec (Flies Down-Left) */}
         <motion.div
           style={{ y: fly3Y, x: fly3X, opacity: fly3Opacity, scale: fly3Scale }}
-          className="hidden md:inline-flex items-center gap-2 text-[10px] font-mono text-[#74877e] pl-3 py-1 absolute bottom-6 left-8"
+          className="hidden md:inline-flex items-center gap-2 text-[10px] font-mono text-[#8da397] py-1.5 px-3.5 rounded-xl glossy-obsidian-card absolute bottom-6 left-8"
         >
           <span>64-Zilla Cash on Delivery</span>
-          <span className="text-[#36423c]">·</span>
-          <span className="text-[#c1ccc6]">bKash · Nagad · Rocket</span>
+          <span className="text-white/25">·</span>
+          <span className="text-[#dce5e0]">bKash · Nagad · Rocket</span>
         </motion.div>
 
         {/* Floating Element 4: Bangladesh Origin Tag (Flies Up-Right) */}
         <motion.div
           style={{ y: fly4Y, x: fly4X, opacity: fly4Opacity, rotate: fly4Rotate }}
-          className="hidden lg:inline-flex items-center gap-2 py-1 px-3 bg-[#070b09]/95 border border-emerald-500/40 text-[10px] font-mono text-emerald-300 shadow-[0_6px_28px_rgba(116,198,157,0.15)] absolute top-2 right-12"
+          className="hidden lg:inline-flex items-center gap-2 py-1.5 px-3.5 rounded-xl glossy-obsidian-card border-emerald-400/35 text-[10px] font-mono text-emerald-300 absolute top-2 right-12"
         >
           <span>Based in Bangladesh · Free &gt; ৳30k</span>
         </motion.div>
@@ -132,7 +132,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   playTactileClick(340);
                   onShopDrop();
                 }}
-                className="btn-frosted-light h-11 px-6 font-mono text-xs uppercase tracking-[0.16em] font-bold group cursor-pointer whitespace-nowrap"
+                className="btn-frosted-light rounded-xl h-11 px-6 font-mono text-xs uppercase tracking-[0.16em] font-bold group cursor-pointer whitespace-nowrap"
               >
                 <span>Shop Drop 04</span>
                 <ArrowDownRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
@@ -143,7 +143,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   playTactileClick();
                   onViewLookbook();
                 }}
-                className="btn-frosted h-11 px-5 font-mono text-xs uppercase tracking-[0.16em] group cursor-pointer whitespace-nowrap"
+                className="btn-frosted rounded-xl h-11 px-5 font-mono text-xs uppercase tracking-[0.16em] group cursor-pointer whitespace-nowrap"
               >
                 <span>View Lookbook</span>
                 <span className="text-[11px] text-emerald-300 font-mono transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
@@ -189,17 +189,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
           </div>
 
-          {/* Right Column: Calibrated Pattern-Plate Hero Showcase */}
+          {/* Right Column: Glossy Obsidian Pattern-Plate Hero Showcase */}
           <div className="lg:col-span-6">
-            <div className="relative mx-auto max-w-md lg:max-w-[500px] border border-[#242424] bg-[#060707]/95 p-2 group hover:border-emerald-400/45 transition-colors">
-              {/* Corner Calibration Accents */}
-              <div className="absolute -top-1 -left-1 w-2.5 h-2.5 border-t border-l border-white/40 pointer-events-none" />
-              <div className="absolute -top-1 -right-1 w-2.5 h-2.5 border-t border-r border-white/40 pointer-events-none" />
-              <div className="absolute -bottom-1 -left-1 w-2.5 h-2.5 border-b border-l border-white/40 pointer-events-none" />
-              <div className="absolute -bottom-1 -right-1 w-2.5 h-2.5 border-b border-r border-white/40 pointer-events-none" />
-
+            <div className="relative mx-auto max-w-md lg:max-w-[500px] glossy-obsidian-card rounded-2xl p-2.5 group">
               {/* Top Calibrated Garment Pattern Ruler */}
-              <div className="flex items-center justify-between px-2 pb-1.5 text-[9px] font-mono text-[#6a756f] tracking-widest select-none">
+              <div className="flex items-center justify-between px-2.5 pb-2 text-[9px] font-mono text-[#7c8c84] tracking-widest select-none">
                 <span>SCALE 1:10</span>
                 <span className="hidden sm:inline tracking-[0.35em]">| · | · | · | · |</span>
                 <button
@@ -207,14 +201,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     playTactileClick(460);
                     setMonochromeView((prev) => !prev);
                   }}
-                  className="text-[#9bb0a5] hover:text-white transition-colors cursor-pointer uppercase"
+                  className="text-[#a5bab0] hover:text-white transition-colors cursor-pointer uppercase"
                   title="Toggle pigment inspection view"
                 >
                   {monochromeView ? 'DYE: MONO' : 'DYE: TRUE'}
                 </button>
               </div>
 
-              <div className="relative overflow-hidden bg-black aspect-[4/4] max-h-[500px] laser-scanner">
+              <div className="relative overflow-hidden rounded-xl bg-black aspect-[4/4] max-h-[500px] laser-scanner border border-white/10">
                 <SafeImage
                   src={HERO_IMAGE}
                   alt="Kalma Collection 04 Campaign Model wearing the Vortex Modular Storm Parka"
@@ -228,18 +222,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 {/* Initializing Laser Sweep on Mount */}
                 <div className="absolute inset-x-0 h-0.5 bg-white/90 shadow-[0_0_12px_#fff] animate-modal-scan pointer-events-none" />
 
-                {/* Top quiet label */}
-                <div className="absolute top-3.5 left-3.5 bg-black/85 border border-white/15 px-3 py-1 font-mono text-[11px] text-[#e5e5e5] tracking-wider uppercase">
+                {/* Top quiet glossy label */}
+                <div className="absolute top-3.5 left-3.5 bg-black/60 backdrop-blur-md border border-white/20 rounded-lg px-3 py-1 font-mono text-[11px] text-[#eef2ef] tracking-wider uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
                   Drop 04 · Featured Piece
                 </div>
 
-                {/* Crisp solid scrim caption bar */}
-                <div className="absolute bottom-0 inset-x-0 bg-black/90 border-t border-white/10 py-3.5 px-4 flex items-end justify-between gap-4">
+                {/* Smoked obsidian glass caption bar */}
+                <div className="absolute bottom-0 inset-x-0 bg-black/68 backdrop-blur-xl border-t border-white/15 py-3.5 px-4 flex items-end justify-between gap-4">
                   <div className="min-w-0">
                     <span className="block font-display font-semibold text-white text-sm sm:text-base truncate">
                       Vortex Modular Storm Parka
                     </span>
-                    <span className="text-xs text-[#a8b3ad] font-sans block truncate">
+                    <span className="text-xs text-[#b5c2bb] font-sans block truncate">
                       Dhaka Studio · 3-Layer Schoeller Ripstop
                     </span>
                   </div>

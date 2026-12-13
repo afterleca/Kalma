@@ -16,9 +16,9 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenTracker,
 }) => {
   return (
-    <footer className="relative z-10 bg-black/90 backdrop-blur-md border-t border-[#1a1a1a] text-[#888888] py-12 lg:py-14 text-xs">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#181818]">
+    <footer className="relative z-10 glossy-obsidian-header border-t border-white/14 border-b-0 bg-black/58 text-[#888888] py-12 lg:py-14 text-xs">
+      <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/10">
           {/* Brand Col */}
           <div className="md:col-span-5 space-y-3.5">
             <div className="flex items-center gap-3">
@@ -26,7 +26,7 @@ export const Footer: React.FC<FooterProps> = ({
                 src="/assets/aistudio/1797133209992_7581f070.png"
                 alt="Kalma KA monogram"
                 referrerPolicy="no-referrer"
-                className="h-10 w-10 object-contain shrink-0"
+                className="h-10 w-10 object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]"
               />
               <span className="font-display text-xl font-semibold tracking-[0.22em] text-white">
                 KALMA

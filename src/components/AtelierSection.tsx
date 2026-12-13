@@ -89,7 +89,7 @@ export const AtelierSection: React.FC = () => {
   ];
 
   return (
-    <section id="atelier" className="py-14 lg:py-16 bg-[#050505]/75 border-b border-[#1a1a1a]">
+    <section id="atelier" className="py-14 lg:py-16 bg-transparent border-b border-white/10">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-8">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
@@ -113,7 +113,7 @@ export const AtelierSection: React.FC = () => {
             return (
               <div
                 key={pillar.number}
-                className="group relative p-5 sm:p-6 bg-[#080909]/90 border border-[#1f1f1f] hover:border-emerald-400/45 transition-colors flex flex-col justify-between gap-5"
+                className="group relative p-5 sm:p-6 glossy-obsidian-card rounded-2xl flex flex-col justify-between gap-5"
               >
                 <div>
                   <div className="flex items-center justify-between text-xs font-mono text-[#777777] mb-3">
@@ -122,7 +122,7 @@ export const AtelierSection: React.FC = () => {
                   </div>
 
                   {/* Bespoke Technical Diagram */}
-                  <div className="mb-4 p-2.5 bg-black/70 border border-[#171918]">
+                  <div className="mb-4 p-2.5 glossy-obsidian-well rounded-xl">
                     <Diagram />
                   </div>
 
@@ -139,7 +139,7 @@ export const AtelierSection: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-[#161616] text-[11px] font-mono text-[#828c87] flex items-center justify-between">
+                <div className="pt-3 border-t border-white/10 text-[11px] font-mono text-[#828c87] flex items-center justify-between">
                   <span>{pillar.provenance}</span>
                 </div>
               </div>

@@ -30,19 +30,19 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 h-dvh max-h-dvh overflow-hidden bg-black/62 backdrop-blur-xl overscroll-none touch-none animate-fade-in font-mono"
+      className="fixed inset-0 z-50 h-dvh max-h-dvh overflow-hidden bg-black/48 backdrop-blur-2xl overscroll-none touch-none animate-fade-in font-mono"
       onClick={onClose}
     >
       <div className="absolute inset-y-0 right-0 h-full max-w-full flex pl-6 sm:pl-10">
-        <div 
+        <div
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-md h-full max-h-dvh frosted-emerald-dock border-l border-emerald-400/20 shadow-2xl flex flex-col overflow-hidden"
+          className="w-full max-w-md h-full max-h-dvh glossy-obsidian-panel rounded-l-2xl border-r-0 flex flex-col overflow-hidden"
           role="dialog"
           aria-modal="true"
           aria-labelledby="wishlist-title"
         >
           {/* Header */}
-          <div className="p-5 sm:p-6 border-b border-white/10 flex items-center justify-between shrink-0">
+          <div className="relative z-10 p-5 sm:p-6 border-b border-white/12 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
               <Heart className="w-4 h-4 text-emerald-300 fill-current" />
               <h2 id="wishlist-title" className="font-display font-medium text-lg text-white uppercase tracking-wider">
@@ -54,7 +54,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                 playTactileClick();
                 onClose();
               }}
-              className="btn-frosted !p-1.5 text-[#9bb0a5] hover:text-white cursor-pointer"
+              className="btn-frosted rounded-xl !p-1.5 text-[#9bb0a5] hover:text-white cursor-pointer"
               aria-label="Close wishlist"
             >
               <X className="w-4 h-4" />
@@ -62,10 +62,10 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
           </div>
 
           {/* List */}
-          <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain touch-pan-y flex-1 min-h-0 divide-y divide-white/10 space-y-4">
+          <div className="relative z-10 p-5 sm:p-6 overflow-y-auto overscroll-contain touch-pan-y flex-1 min-h-0 divide-y divide-white/10 space-y-4">
             {wishlist.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-16">
-                <div className="w-14 h-14 frosted-emerald-dock flex items-center justify-center text-emerald-300/70">
+                <div className="w-14 h-14 glossy-obsidian-well rounded-2xl flex items-center justify-center text-emerald-300/70">
                   <Heart className="w-6 h-6" />
                 </div>
                 <div>
@@ -80,7 +80,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                     onClose();
                     onExploreProducts();
                   }}
-                  className="btn-frosted-light px-6 py-2.5 text-xs font-mono uppercase tracking-wider font-bold cursor-pointer"
+                  className="btn-frosted-light rounded-xl px-6 py-2.5 text-xs font-mono uppercase tracking-wider font-bold cursor-pointer"
                 >
                   EXPLORE DROP 04
                 </button>
@@ -94,7 +94,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                       onOpenProduct(prod);
                       onClose();
                     }}
-                    className="w-18 aspect-[3/4] border border-white/15 bg-black shrink-0 cursor-pointer overflow-hidden"
+                    className="w-18 aspect-[3/4] rounded-xl border border-white/15 bg-black shrink-0 cursor-pointer overflow-hidden"
                   >
                     <SafeImage
                       src={prod.image}
@@ -105,7 +105,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
 
                   <div className="flex-1 min-w-0 space-y-1">
                     <div className="flex items-start justify-between gap-2">
-                      <h4 
+                      <h4
                         onClick={() => {
                           playTactileClick();
                           onOpenProduct(prod);
@@ -141,7 +141,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                           playAddedToCartTone();
                           onMoveToBag(prod);
                         }}
-                        className="btn-frosted-light w-full py-2 px-3 text-xs uppercase font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="btn-frosted-light rounded-xl w-full py-2 px-3 text-xs uppercase font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <ShoppingCart className="w-3 h-3 text-black" />
                         <span>MOVE TO CART</span>
@@ -155,7 +155,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
 
           {/* Footer */}
           {wishlist.length > 0 && (
-            <div className="p-4 bg-black/60 border-t border-white/10 text-[10px] text-[#7d9187] text-center uppercase">
+            <div className="relative z-10 p-4 bg-black/50 backdrop-blur-xl border-t border-white/12 text-[10px] text-[#7d9187] text-center uppercase">
               LOCAL ARCHIVE SESSION SYNCHRONIZED
             </div>
           )}

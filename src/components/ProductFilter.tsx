@@ -26,7 +26,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
   return (
     <div className="space-y-3 mb-8">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        {/* Category Tabs: Uniform 40px Frosted Controls */}
+        {/* Category Tabs: Uniform 40px Glossy Glass Controls */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
           {categories.map(cat => {
             const isActive = selectedCategory === cat;
@@ -37,7 +37,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
                   playTactileClick();
                   onSelectCategory(cat);
                 }}
-                className={`h-10 px-4 text-xs font-mono uppercase tracking-wider transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`h-10 px-4 rounded-xl text-xs font-mono uppercase tracking-wider transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
                     ? 'btn-frosted-light font-bold'
                     : 'btn-frosted text-[#b8ccc2]'
@@ -49,21 +49,21 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
           })}
         </div>
 
-        {/* Search & Sort Controls: Uniform 40px Alignment */}
+        {/* Search & Sort Controls: Uniform 40px Glossy Obsidian Glass Alignment */}
         <div className="flex items-center gap-2.5 shrink-0">
           <div className="relative flex-1 sm:w-56">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#666666]" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#77847d]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Filter archive..."
-              className="w-full h-10 bg-[#080808] border border-[#222222] pl-9 pr-8 text-xs font-mono text-white placeholder-[#666666] focus:outline-none focus:border-white transition-colors"
+              className="w-full h-10 glossy-obsidian-input rounded-xl pl-9 pr-8 text-xs font-mono text-white placeholder-[#68756e] focus:outline-none transition-all"
             />
             {searchQuery && (
               <button
                 onClick={() => onSearchChange('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#777777] hover:text-white cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#808e87] hover:text-white cursor-pointer"
                 aria-label="Clear filter"
               >
                 <X className="w-3.5 h-3.5" />
@@ -77,18 +77,18 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
               playTactileClick();
               onSortChange(e.target.value as 'featured' | 'price-asc' | 'price-desc' | 'newest');
             }}
-            className="h-10 bg-[#080808] border border-[#222222] hover:border-[#444444] text-[#cccccc] px-3 text-xs font-mono uppercase focus:outline-none focus:border-white cursor-pointer"
+            className="h-10 glossy-obsidian-input rounded-xl text-[#d6e0db] px-3.5 text-xs font-mono uppercase focus:outline-none cursor-pointer"
           >
-            <option value="featured">Sort: Featured</option>
-            <option value="newest">Sort: Newest</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
+            <option value="featured" className="bg-[#090b0c]">Sort: Featured</option>
+            <option value="newest" className="bg-[#090b0c]">Sort: Newest</option>
+            <option value="price-asc" className="bg-[#090b0c]">Price: Low to High</option>
+            <option value="price-desc" className="bg-[#090b0c]">Price: High to Low</option>
           </select>
         </div>
       </div>
 
       {/* Subtle status row */}
-      <div className="flex items-center justify-between text-xs text-[#7a7a7a] font-mono border-t border-[#181818] pt-2.5">
+      <div className="flex items-center justify-between text-xs text-[#7a7a7a] font-mono border-t border-white/10 pt-2.5">
         <span className="tabular-nums">
           {resultCount} {resultCount === 1 ? 'garment' : 'garments'} available
         </span>

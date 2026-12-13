@@ -112,6 +112,28 @@ export const KineticBackground: React.FC = () => {
 
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+      {/* Subtle deep obsidian & emerald ambient light pools for smoked-glass refraction */}
+      <div
+        className="absolute -top-32 left-1/4 w-[620px] h-[420px] rounded-full opacity-45"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(64, 145, 108, 0.16) 0%, rgba(16, 42, 31, 0.05) 48%, transparent 72%)',
+        }}
+      />
+      <div
+        className="absolute top-1/2 -right-32 w-[540px] h-[540px] rounded-full opacity-40"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(255, 255, 255, 0.07) 0%, rgba(116, 198, 157, 0.06) 40%, transparent 70%)',
+        }}
+      />
+      <div
+        className="absolute -bottom-32 left-10 w-[520px] h-[420px] rounded-full opacity-35"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(45, 106, 79, 0.15) 0%, transparent 72%)',
+        }}
+      />
       {/* GPU-composited drifting 32px architectural grid (runs strictly on compositor thread) */}
       <div className="absolute inset-0 kalma-kinetic-grid" />
       {/* Lightweight tension threads canvas */}

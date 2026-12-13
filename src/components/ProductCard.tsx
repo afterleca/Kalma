@@ -37,16 +37,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   return (
     <motion.article
       whileTap={{ scale: 0.985 }}
-      className={`group relative flex flex-col bg-[#070707] border transition-all duration-200 overflow-hidden ${
+      className={`group relative flex flex-col glossy-obsidian-card rounded-2xl transition-all duration-200 overflow-hidden ${
         isTargeting
-          ? 'border-white shadow-[0_0_24px_rgba(255,255,255,0.2)]'
-          : 'border-[#1d1d1d] hover:border-emerald-400/50 hover:-translate-y-0.5'
+          ? '!border-white shadow-[0_0_28px_rgba(255,255,255,0.22)]'
+          : 'hover:-translate-y-0.5'
       }`}
     >
       {/* Balanced 1:1 Garment Showcase Image */}
       <div
         onClick={handleProductClick}
-        className="relative aspect-[4/4] w-full bg-[#050505] overflow-hidden laser-scanner cursor-pointer"
+        className="relative aspect-[4/4] w-full bg-black/75 overflow-hidden laser-scanner cursor-pointer"
       >
         <SafeImage
           src={product.image}
@@ -59,15 +59,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         />
 
         {isTargeting && (
-          <div className="absolute inset-0 z-20 pointer-events-none border border-white/90 flex items-center justify-center bg-black/35">
-            <div className="px-3 py-1 bg-black/95 border border-white/80 font-mono text-[11px] uppercase tracking-[0.2em] text-white">
+          <div className="absolute inset-0 z-20 pointer-events-none border border-white/90 flex items-center justify-center bg-black/35 backdrop-blur-sm">
+            <div className="px-3.5 py-1.5 rounded-lg bg-black/80 backdrop-blur-md border border-white/80 font-mono text-[11px] uppercase tracking-[0.2em] text-white">
               Opening
             </div>
           </div>
         )}
 
         {/* Quiet Single Top Category Tag */}
-        <div className="absolute top-3 left-3 bg-black/85 border border-white/15 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#d4ddd8] z-10">
+        <div className="absolute top-3 left-3 bg-black/58 backdrop-blur-md border border-white/18 rounded-lg px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#edf2ee] z-10 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
           {product.category}
         </div>
 
@@ -78,10 +78,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             playTactileClick();
             onToggleWishlist(product);
           }}
-          className={`absolute top-3 right-3 h-9 w-9 transition-colors cursor-pointer z-10 ${
+          className={`absolute top-3 right-3 h-9 w-9 rounded-xl transition-colors cursor-pointer z-10 ${
             isWishlisted
               ? 'btn-frosted-light'
-              : 'btn-frosted text-[#b8ccc2] hover:text-white'
+              : 'btn-frosted text-[#c2d4ca] hover:text-white'
           }`}
           aria-label={isWishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
         >
@@ -95,7 +95,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               e.stopPropagation();
               handleProductClick();
             }}
-            className="flex-1 btn-frosted h-9 px-3 flex items-center justify-center gap-1.5 cursor-pointer font-mono whitespace-nowrap"
+            className="flex-1 btn-frosted rounded-xl h-9 px-3 flex items-center justify-center gap-1.5 cursor-pointer font-mono whitespace-nowrap"
           >
             <Eye className="w-3.5 h-3.5 text-emerald-300" />
             <span className="text-[11px] uppercase tracking-wider">Quick View</span>
@@ -109,7 +109,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               onQuickAdd(product);
             }}
             disabled={!product.inStock}
-            className="btn-frosted-light h-9 w-9 cursor-pointer disabled:opacity-40"
+            className="btn-frosted-light rounded-xl h-9 w-9 cursor-pointer disabled:opacity-40"
             aria-label={`Quick add ${product.name} to cart`}
             title={product.inStock ? 'Quick add to cart' : 'Out of stock'}
           >
@@ -119,11 +119,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       {/* Uniform Card Body */}
-      <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between gap-3 border-t border-[#181818] bg-[#070707]">
+      <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between gap-3 border-t border-white/12">
         <div>
-          <div className="flex items-center justify-between text-[11px] text-[#7a7a7a] font-mono mb-1.5">
+          <div className="flex items-center justify-between text-[11px] text-[#84928b] font-mono mb-1.5">
             <span>{product.origin}</span>
-            <span className="text-[#d4d4d4] tabular-nums">{product.gsm} GSM</span>
+            <span className="text-[#dce4e0] tabular-nums">{product.gsm} GSM</span>
           </div>
 
           <h3
@@ -133,13 +133,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             {product.name}
           </h3>
 
-          <p className="text-xs text-[#919191] line-clamp-1 mt-1 font-sans font-normal">
+          <p className="text-xs text-[#9ca8a1] line-clamp-1 mt-1 font-sans font-normal">
             {product.tagline}
           </p>
         </div>
 
         {/* Baseline Price & Swatches Row */}
-        <div className="pt-3 border-t border-[#141414] flex items-center justify-between">
+        <div className="pt-3 border-t border-white/10 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <span className="font-mono text-sm sm:text-base font-bold text-white tabular-nums">
               {formatCurrency(product.priceUSD, currency)}
@@ -156,7 +156,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               <span
                 key={color.name}
                 title={color.name}
-                className="w-2.5 h-2.5 border border-[#3a3a3a]"
+                className="w-2.5 h-2.5 rounded-xs border border-white/30"
                 style={{ backgroundColor: color.hex }}
               />
             ))}
