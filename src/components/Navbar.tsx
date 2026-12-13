@@ -104,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {currencyDropdownOpen && (
               <div className="absolute right-0 mt-1.5 w-28 frosted-emerald-dock py-1 z-50 font-mono text-xs">
-                {(['USD', 'EUR', 'GBP', 'JPY'] as Currency[]).map(curr => (
+                {(['BDT', 'USD', 'EUR', 'GBP', 'JPY'] as Currency[]).map(curr => (
                   <button
                     key={curr}
                     onClick={() => {

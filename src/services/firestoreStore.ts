@@ -13,7 +13,7 @@ import {
   Unsubscribe,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
-import { CartItem, Currency, Order, Product } from '../types';
+import { CartItem, Currency, Order, PaymentMethod, Product } from '../types';
 import { normalizeImageUrl } from '../components/SafeImage';
 
 export interface CloudOrderTrackingDoc {
@@ -25,6 +25,12 @@ export interface CloudOrderTrackingDoc {
   destinationZone: string;
   totalUSD: number;
   items: CartItem[];
+  paymentMethod?: PaymentMethod;
+  paymentLabel?: string;
+  paymentStatus?: string;
+  paymentTxId?: string;
+  paymentAccountMasked?: string;
+  shippingMethod?: string;
 }
 
 function clampMoney(val: number, max = 100000): number {
@@ -92,13 +98,26 @@ export async function createCloudOrder(order: Order, catalog: Product[]): Promis
   const safeCustomer = {
     fullName: (order.customer.fullName || 'Guest Client').trim().slice(0, 120),
     email: (order.customer.email || 'client@kalma.archive').trim().slice(0, 160),
+    phone: (order.customer.phone || '').trim().slice(0, 32),
     address: (order.customer.address || 'Archive Delivery').trim().slice(0, 240),
-    city: (order.customer.city || 'Unknown').trim().slice(0, 100),
-    postalCode: (order.customer.postalCode || '00000').trim().slice(0, 32),
-    country: (order.customer.country || 'United States').trim().slice(0, 80),
+    city: (order.customer.city || 'Dhaka').trim().slice(0, 100),
+    zilla: (order.customer.zilla || order.customer.city || 'Dhaka').trim().slice(0, 60),
+    postalCode: (order.customer.postalCode || '1200').trim().slice(0, 32),
+    country: (order.customer.country || 'Bangladesh').trim().slice(0, 80),
   };
 
-  const destinationZone = `${safeCustomer.city}, ${safeCustomer.country}`.slice(0, 120);
+  const destinationZone =
+    safeCustomer.country === 'Bangladesh'
+      ? `${safeCustomer.city}, ${safeCustomer.zilla} Zilla, Bangladesh`.slice(0, 120)
+      : `${safeCustomer.city}, ${safeCustomer.country}`.slice(0, 120);
+
+  const paymentMethod: PaymentMethod = order.paymentMethod || 'cod';
+  const paymentLabel = (order.paymentLabel || 'Cash on Delivery (COD)').slice(0, 60);
+  const paymentStatus = (order.paymentStatus || 'COD · Pay on Delivery').slice(0, 60);
+  const paymentPhone = (order.paymentPhone || safeCustomer.phone || '').slice(0, 32);
+  const paymentTxId = (order.paymentTxId || '').slice(0, 40);
+  const paymentAccountMasked = (order.paymentAccountMasked || '').slice(0, 32);
+  const shippingMethod = (order.shippingMethod || 'Bangladesh Courier').slice(0, 80);
 
   const batch = writeBatch(db);
   const orderRef = doc(db, 'orders', orderId);
@@ -117,6 +136,13 @@ export async function createCloudOrder(order: Order, catalog: Product[]): Promis
     totalUSD: clampMoney(order.totalUSD),
     customer: safeCustomer,
     items: safeItems,
+    paymentMethod,
+    paymentLabel,
+    paymentStatus,
+    paymentPhone,
+    paymentTxId,
+    paymentAccountMasked,
+    shippingMethod,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
@@ -130,6 +156,12 @@ export async function createCloudOrder(order: Order, catalog: Product[]): Promis
     destinationZone,
     totalUSD: clampMoney(order.totalUSD),
     items: safeItems,
+    paymentMethod,
+    paymentLabel,
+    paymentStatus,
+    paymentTxId,
+    paymentAccountMasked,
+    shippingMethod,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
@@ -167,7 +199,7 @@ export function subscribeToAdminOrders(
           orderId: data.orderId || d.id,
           trackingNumber: data.trackingNumber || '',
           status: data.status || 'Confirmed',
-          currency: data.currency || 'USD',
+          currency: data.currency || 'BDT',
           date: data.date || '',
           subtotalUSD: Number(data.subtotalUSD || 0),
           discountUSD: Number(data.discountUSD || 0),
@@ -175,6 +207,13 @@ export function subscribeToAdminOrders(
           totalUSD: Number(data.totalUSD || 0),
           customer: data.customer,
           items: hydrateItemsWithCatalog(data.items, catalog),
+          paymentMethod: data.paymentMethod,
+          paymentLabel: data.paymentLabel,
+          paymentStatus: data.paymentStatus,
+          paymentPhone: data.paymentPhone,
+          paymentTxId: data.paymentTxId,
+          paymentAccountMasked: data.paymentAccountMasked,
+          shippingMethod: data.shippingMethod,
           isCloudOrder: true,
         } as Order & { isCloudOrder?: boolean };
       });
@@ -255,26 +294,33 @@ export async function lookupCloudOrderTracking(
     const data = trackingSnap.data() as CloudOrderTrackingDoc;
     const zoneParts = (data.destinationZone || '').split(',').map((s) => s.trim());
 
-    return {
-      orderId: data.orderId,
-      trackingNumber: data.trackingNumber,
-      status: data.status,
-      currency: data.currency || 'USD',
-      date: data.date || '',
-      subtotalUSD: Number(data.totalUSD || 0),
-      discountUSD: 0,
-      shippingUSD: 0,
-      totalUSD: Number(data.totalUSD || 0),
-      customer: {
-        fullName: 'VERIFIED CLIENT',
-        email: '',
-        address: 'ENCRYPTED ARCHIVE COORDINATES',
-        city: zoneParts[0] || data.destinationZone || 'GLOBAL',
-        postalCode: '',
-        country: zoneParts[1] || '',
-      },
-      items: hydrateItemsWithCatalog(data.items, catalog),
-    };
+      return {
+        orderId: data.orderId,
+        trackingNumber: data.trackingNumber,
+        status: data.status,
+        currency: data.currency || 'BDT',
+        date: data.date || '',
+        subtotalUSD: Number(data.totalUSD || 0),
+        discountUSD: 0,
+        shippingUSD: 0,
+        totalUSD: Number(data.totalUSD || 0),
+        paymentMethod: data.paymentMethod,
+        paymentLabel: data.paymentLabel,
+        paymentStatus: data.paymentStatus,
+        paymentTxId: data.paymentTxId,
+        paymentAccountMasked: data.paymentAccountMasked,
+        shippingMethod: data.shippingMethod,
+        customer: {
+          fullName: 'VERIFIED CLIENT',
+          email: '',
+          address: 'ENCRYPTED ARCHIVE COORDINATES',
+          city: zoneParts[0] || data.destinationZone || 'BANGLADESH',
+          zilla: zoneParts[1]?.replace(' Zilla', '') || '',
+          postalCode: '',
+          country: zoneParts[zoneParts.length - 1] || 'Bangladesh',
+        },
+        items: hydrateItemsWithCatalog(data.items, catalog),
+      };
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, trackingPath);
   }
@@ -305,19 +351,26 @@ export function subscribeToOrderTrackingDoc(
         orderId: data.orderId,
         trackingNumber: data.trackingNumber,
         status: data.status,
-        currency: data.currency || 'USD',
+        currency: data.currency || 'BDT',
         date: data.date || '',
         subtotalUSD: Number(data.totalUSD || 0),
         discountUSD: 0,
         shippingUSD: 0,
         totalUSD: Number(data.totalUSD || 0),
+        paymentMethod: data.paymentMethod,
+        paymentLabel: data.paymentLabel,
+        paymentStatus: data.paymentStatus,
+        paymentTxId: data.paymentTxId,
+        paymentAccountMasked: data.paymentAccountMasked,
+        shippingMethod: data.shippingMethod,
         customer: {
           fullName: 'VERIFIED CLIENT',
           email: '',
           address: 'ENCRYPTED ARCHIVE COORDINATES',
-          city: zoneParts[0] || data.destinationZone || 'GLOBAL',
+          city: zoneParts[0] || data.destinationZone || 'BANGLADESH',
+          zilla: zoneParts[1]?.replace(' Zilla', '') || '',
           postalCode: '',
-          country: zoneParts[1] || '',
+          country: zoneParts[zoneParts.length - 1] || 'Bangladesh',
         },
         items: hydrateItemsWithCatalog(data.items, catalog),
       });

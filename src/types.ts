@@ -1,4 +1,6 @@
-export type Currency = 'USD' | 'EUR' | 'GBP' | 'JPY';
+export type Currency = 'BDT' | 'USD' | 'EUR' | 'GBP' | 'JPY';
+
+export type PaymentMethod = 'cod' | 'bkash' | 'nagad' | 'rocket' | 'upay' | 'card';
 
 export interface Product {
   id: string;
@@ -31,8 +33,10 @@ export interface CartItem {
 export interface OrderCustomer {
   fullName: string;
   email: string;
+  phone?: string;
   address: string;
   city: string;
+  zilla?: string;
   postalCode: string;
   country: string;
 }
@@ -49,5 +53,12 @@ export interface Order {
   date: string;
   status: 'Confirmed' | 'In Production' | 'Dispatched' | 'Delivered' | 'Cancelled';
   trackingNumber: string;
+  paymentMethod?: PaymentMethod;
+  paymentLabel?: string;
+  paymentStatus?: string;
+  paymentPhone?: string;
+  paymentTxId?: string;
+  paymentAccountMasked?: string;
+  shippingMethod?: string;
   isCloudOrder?: boolean;
 }

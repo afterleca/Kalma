@@ -56,11 +56,13 @@ service cloud.firestore {
     function isValidCustomerMap(c) {
       return c is map
         && c.keys().hasAll(['fullName', 'email', 'address', 'city', 'postalCode', 'country'])
-        && c.keys().hasOnly(['fullName', 'email', 'address', 'city', 'postalCode', 'country'])
+        && c.keys().hasOnly(['fullName', 'email', 'phone', 'address', 'city', 'zilla', 'postalCode', 'country'])
         && c.fullName is string && c.fullName.size() >= 1 && c.fullName.size() <= 120
         && c.email is string && c.email.size() >= 3 && c.email.size() <= 160
+        && (!('phone' in c) || (c.phone is string && c.phone.size() <= 32))
         && c.address is string && c.address.size() >= 1 && c.address.size() <= 240
         && c.city is string && c.city.size() >= 1 && c.city.size() <= 100
+        && (!('zilla' in c) || (c.zilla is string && c.zilla.size() <= 60))
         && c.postalCode is string && c.postalCode.size() >= 1 && c.postalCode.size() <= 32
         && c.country is string && c.country.size() >= 1 && c.country.size() <= 80;
     }
@@ -83,6 +85,15 @@ service cloud.firestore {
         && items[0].quantity is int && items[0].quantity >= 1 && items[0].quantity <= 99;
     }
 
+    function isValidPaymentMeta(data) {
+      return (!('paymentMethod' in data) || data.paymentMethod in ['cod', 'bkash', 'nagad', 'rocket', 'upay', 'card'])
+        && (!('paymentLabel' in data) || (data.paymentLabel is string && data.paymentLabel.size() <= 60))
+        && (!('paymentStatus' in data) || (data.paymentStatus is string && data.paymentStatus.size() <= 60))
+        && (!('paymentTxId' in data) || (data.paymentTxId is string && data.paymentTxId.size() <= 40))
+        && (!('paymentAccountMasked' in data) || (data.paymentAccountMasked is string && data.paymentAccountMasked.size() <= 32))
+        && (!('shippingMethod' in data) || (data.shippingMethod is string && data.shippingMethod.size() <= 80));
+    }
+
     function isValidOrder(data) {
       return data.keys().hasAll([
           'orderId', 'trackingNumber', 'status', 'currency', 'date',
@@ -92,17 +103,21 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'orderId', 'trackingNumber', 'status', 'currency', 'date',
           'subtotalUSD', 'discountUSD', 'shippingUSD', 'totalUSD',
-          'customer', 'items', 'createdAt', 'updatedAt'
+          'customer', 'items', 'createdAt', 'updatedAt',
+          'paymentMethod', 'paymentLabel', 'paymentStatus', 'paymentPhone',
+          'paymentTxId', 'paymentAccountMasked', 'shippingMethod'
         ])
         && isValidOrderId(data.orderId)
         && isValidTrackingNumber(data.trackingNumber)
         && data.status in ['Confirmed', 'In Production', 'Dispatched', 'Delivered', 'Cancelled']
-        && data.currency in ['USD', 'EUR', 'GBP', 'JPY']
+        && data.currency in ['BDT', 'USD', 'EUR', 'GBP', 'JPY']
         && data.date is string && data.date.size() >= 4 && data.date.size() <= 32
         && data.subtotalUSD is number && data.subtotalUSD >= 0 && data.subtotalUSD <= 100000
         && data.discountUSD is number && data.discountUSD >= 0 && data.discountUSD <= 100000
         && data.shippingUSD is number && data.shippingUSD >= 0 && data.shippingUSD <= 10000
         && data.totalUSD is number && data.totalUSD >= 0 && data.totalUSD <= 100000
+        && (!('paymentPhone' in data) || (data.paymentPhone is string && data.paymentPhone.size() <= 32))
+        && isValidPaymentMeta(data)
         && isValidCustomerMap(data.customer)
         && isValidOrderItems(data.items)
         && data.createdAt is timestamp
@@ -116,15 +131,18 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'orderId', 'trackingNumber', 'status', 'currency', 'date',
-          'destinationZone', 'totalUSD', 'items', 'createdAt', 'updatedAt'
+          'destinationZone', 'totalUSD', 'items', 'createdAt', 'updatedAt',
+          'paymentMethod', 'paymentLabel', 'paymentStatus',
+          'paymentTxId', 'paymentAccountMasked', 'shippingMethod'
         ])
         && isValidOrderId(data.orderId)
         && isValidTrackingNumber(data.trackingNumber)
         && data.status in ['Confirmed', 'In Production', 'Dispatched', 'Delivered', 'Cancelled']
-        && data.currency in ['USD', 'EUR', 'GBP', 'JPY']
+        && data.currency in ['BDT', 'USD', 'EUR', 'GBP', 'JPY']
         && data.date is string && data.date.size() >= 4 && data.date.size() <= 32
         && data.destinationZone is string && data.destinationZone.size() >= 2 && data.destinationZone.size() <= 120
         && data.totalUSD is number && data.totalUSD >= 0 && data.totalUSD <= 100000
+        && isValidPaymentMeta(data)
         && isValidOrderItems(data.items)
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;

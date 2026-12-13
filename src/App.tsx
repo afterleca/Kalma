@@ -41,6 +41,7 @@ import {
   subscribeToProductInventory,
   updateCloudOrderStatus,
 } from './services/firestoreStore';
+import { notifyDiscordOrder } from './services/discordNotify';
 
 function normalizeProductImages(p: Product): Product {
   return {
@@ -222,7 +223,7 @@ export default function App() {
     firebaseUser?.email === OWNER_ADMIN_EMAIL && firebaseUser?.emailVerified
   );
 
-  const [currency, setCurrency] = useState<Currency>('USD');
+  const [currency, setCurrency] = useState<Currency>('BDT');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'newest'>('featured');
@@ -459,6 +460,7 @@ export default function App() {
 
   const handleOrderSuccess = async (order: Order) => {
     await createCloudOrder(order, products);
+    notifyDiscordOrder(order.orderId);
     setCart([]);
     setLocalOrders(prev => [order, ...prev]);
     showToast('info', 'Order Confirmed', `Order ${order.orderId} synced to archive`);

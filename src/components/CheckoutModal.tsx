@@ -1,8 +1,30 @@
 import React, { useState, useEffect } from 'react';
-import { X, CheckCircle, ArrowRight, ArrowLeft, Lock, Copy, Check, Package } from 'lucide-react';
+import {
+  X,
+  CheckCircle,
+  ArrowRight,
+  ArrowLeft,
+  Lock,
+  Copy,
+  Check,
+  Package,
+  Banknote,
+  Smartphone,
+  CreditCard,
+  MapPin,
+} from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { CartItem, Currency, Order } from '../types';
-import { formatCurrency, calculateCartTotals } from '../utils/shopLogic';
+import { CartItem, Currency, Order, PaymentMethod } from '../types';
+import {
+  formatCurrency,
+  calculateCartTotals,
+  calculateBangladeshShippingUSD,
+  PAYMENT_METHODS,
+  isValidBangladeshPhone,
+  normalizeBangladeshPhone,
+  maskAccountForTracking,
+} from '../utils/shopLogic';
+import { BANGLADESH_DIVISIONS } from '../data/bangladeshLocations';
 import { playTactileClick, playAddedToCartTone } from '../utils/audio';
 
 interface CheckoutModalProps {
@@ -16,12 +38,17 @@ interface CheckoutModalProps {
 
 const EMPTY_FORM = {
   fullName: '',
+  phone: '',
   email: '',
   address: '',
-  city: '',
+  area: '',
+  zilla: '',
   postalCode: '',
-  country: '',
-  shippingMethod: 'dhl-express',
+  country: 'Bangladesh',
+  shippingMethod: 'bd-standard',
+  paymentMethod: 'cod' as PaymentMethod,
+  mfsPhone: '',
+  mfsTxId: '',
   cardNumber: '',
   cardExpiry: '',
   cardCvc: '',
@@ -68,10 +95,18 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   }, [isOpen, isSubmitting, onClose]);
 
   const totals = calculateCartTotals(items);
-  const shippingSurcharge = formData.shippingMethod === 'priority-courier' ? 15 : 0;
-  const finalTotalUSD = totals.totalUSD + shippingSurcharge;
+  const effectiveShippingUSD = calculateBangladeshShippingUSD(
+    formData.zilla,
+    formData.shippingMethod,
+    totals.subtotalUSD - totals.discountUSD,
+    formData.country
+  );
+  const finalTotalUSD = Math.max(0, totals.subtotalUSD - totals.discountUSD + effectiveShippingUSD);
 
-  const updateField = (field: keyof typeof EMPTY_FORM, value: string) => {
+  const selectedPaymentMeta =
+    PAYMENT_METHODS.find((m) => m.id === formData.paymentMethod) || PAYMENT_METHODS[0];
+
+  const updateField = <K extends keyof typeof EMPTY_FORM>(field: K, value: (typeof EMPTY_FORM)[K]) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (formErrors[field]) {
       setFormErrors((prev) => {
@@ -82,31 +117,59 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     }
   };
 
+  const handleSelectPaymentMethod = (method: PaymentMethod) => {
+    playTactileClick();
+    setFormData((prev) => ({
+      ...prev,
+      paymentMethod: method,
+    }));
+    setFormErrors((prev) => {
+      const next = { ...prev };
+      delete next.mfsPhone;
+      delete next.mfsTxId;
+      delete next.cardNumber;
+      delete next.cardExpiry;
+      delete next.cardCvc;
+      return next;
+    });
+  };
+
   const validateStep1 = () => {
     const errors: Record<string, string> = {};
     const name = formData.fullName.trim();
+    const phone = formData.phone.trim();
     const email = formData.email.trim();
     const address = formData.address.trim();
-    const city = formData.city.trim();
-    const postal = formData.postalCode.trim();
+    const area = formData.area.trim();
+    const zilla = formData.zilla.trim();
 
-    if (name.length < 2 || !/[a-zA-Z\u00C0-\u024F]/.test(name)) {
-      errors.fullName = 'Please enter a valid full name';
+    if (name.length < 2) {
+      errors.fullName = 'Please enter your full name';
     }
+    if (formData.country === 'Bangladesh') {
+      if (!isValidBangladeshPhone(phone)) {
+        errors.phone = 'Enter a valid Bangladesh number (e.g. 01712345678)';
+      }
+      if (!zilla) {
+        errors.zilla = 'Please select your Zilla (District)';
+      }
+      if (area.length < 2) {
+        errors.area = 'Please enter your area or thana (e.g. Banani)';
+      }
+    } else {
+      if (phone.replace(/\D/g, '').length < 7) {
+        errors.phone = 'Enter a valid contact phone number';
+      }
+      if (area.length < 2) {
+        errors.area = 'Please enter your city';
+      }
+    }
+
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       errors.email = 'Please enter a valid email address';
     }
     if (address.length < 5) {
-      errors.address = 'Please enter a complete street address';
-    }
-    if (city.length < 2) {
-      errors.city = 'Please enter your city';
-    }
-    if (postal.length < 3) {
-      errors.postalCode = 'Please enter a valid postal code';
-    }
-    if (!formData.country) {
-      errors.country = 'Please select a country';
+      errors.address = 'Please enter your house, road & street details';
     }
 
     setFormErrors(errors);
@@ -115,18 +178,32 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   const validateStep3 = () => {
     const errors: Record<string, string> = {};
-    const digitsOnly = formData.cardNumber.replace(/\D/g, '');
-    const expiry = formData.cardExpiry.trim();
-    const cvc = formData.cardCvc.trim();
 
-    if (digitsOnly.length < 13 || digitsOnly.length > 19) {
-      errors.cardNumber = 'Enter a valid 13–19 digit card number';
-    }
-    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) {
-      errors.cardExpiry = 'Use MM/YY format';
-    }
-    if (!/^\d{3,4}$/.test(cvc)) {
-      errors.cardCvc = 'Enter 3 or 4 digits';
+    if (selectedPaymentMeta.requiresMfs) {
+      const mfsPhone = formData.mfsPhone.trim();
+      const txId = formData.mfsTxId.trim();
+
+      if (!isValidBangladeshPhone(mfsPhone)) {
+        errors.mfsPhone = `Enter a valid ${selectedPaymentMeta.shortLabel} sender number (01XXXXXXXXX)`;
+      }
+      if (!/^[A-Za-z0-9]{6,20}$/.test(txId)) {
+        errors.mfsTxId = 'Enter the valid Transaction ID (TrxID, 6–20 letters/numbers)';
+      }
+    } else if (selectedPaymentMeta.requiresCard) {
+      // Card fields are ONLY required if user selected Credit / Debit Card
+      const digitsOnly = formData.cardNumber.replace(/\D/g, '');
+      const expiry = formData.cardExpiry.trim();
+      const cvc = formData.cardCvc.trim();
+
+      if (digitsOnly.length < 13 || digitsOnly.length > 19) {
+        errors.cardNumber = 'Enter a valid 13–19 digit card number';
+      }
+      if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) {
+        errors.cardExpiry = 'Use MM/YY format';
+      }
+      if (!/^\d{3,4}$/.test(cvc)) {
+        errors.cardCvc = 'Enter 3 or 4 digits';
+      }
     }
 
     setFormErrors(errors);
@@ -152,31 +229,74 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           const elapsed = Date.now() - Number(lastOrderRaw);
           if (!Number.isNaN(elapsed) && elapsed < ORDER_COOLDOWN_MS) {
             const waitSec = Math.ceil((ORDER_COOLDOWN_MS - elapsed) / 1000);
-            setSubmitError(`Order rate limit active. Please wait ${waitSec}s before placing another order.`);
+            setSubmitError(`Please wait ${waitSec}s before placing another order.`);
             return;
           }
         }
       } catch {}
+
+      const cleanZilla =
+        formData.country === 'Bangladesh' ? formData.zilla.trim() : formData.area.trim();
+      const cleanPhone = normalizeBangladeshPhone(formData.phone.trim());
+      const cleanMfsPhone = selectedPaymentMeta.requiresMfs
+        ? normalizeBangladeshPhone(formData.mfsPhone.trim())
+        : '';
+      const cleanTxId = selectedPaymentMeta.requiresMfs ? formData.mfsTxId.trim().toUpperCase() : '';
+      const cardDigits = formData.cardNumber.replace(/\D/g, '');
+      const maskedAccount = selectedPaymentMeta.requiresCard
+        ? maskAccountForTracking(cardDigits)
+        : selectedPaymentMeta.requiresMfs
+        ? maskAccountForTracking(cleanMfsPhone)
+        : maskAccountForTracking(cleanPhone);
+
+      const paymentStatus =
+        formData.paymentMethod === 'cod'
+          ? 'COD · Pay on Delivery'
+          : selectedPaymentMeta.requiresMfs
+          ? 'MFS TrxID Pending Verify'
+          : 'Card Authorized';
+
+      const shippingLabel =
+        formData.country !== 'Bangladesh'
+          ? 'DHL International Express'
+          : formData.shippingMethod === 'priority-courier'
+          ? 'Priority Same-Day / Air Express'
+          : cleanZilla === 'Dhaka'
+          ? 'Dhaka Metro Courier (Steadfast / Pathao)'
+          : 'Nationwide 64-Zilla Courier (Steadfast)';
 
       const newOrder: Order = {
         orderId: `KLM-${Math.floor(100000 + Math.random() * 900000)}`,
         customer: {
           fullName: formData.fullName.trim(),
           email: formData.email.trim(),
+          phone: cleanPhone,
           address: formData.address.trim(),
-          city: formData.city.trim(),
-          postalCode: formData.postalCode.trim(),
+          city: formData.area.trim() || cleanZilla,
+          zilla: cleanZilla,
+          postalCode: formData.postalCode.trim() || '1200',
           country: formData.country.trim(),
         },
         items: [...items],
         subtotalUSD: totals.subtotalUSD,
         discountUSD: totals.discountUSD,
-        shippingUSD: totals.shippingUSD + shippingSurcharge,
+        shippingUSD: effectiveShippingUSD,
         totalUSD: finalTotalUSD,
         currency,
-        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        date: new Date().toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        }),
         status: 'Confirmed',
         trackingNumber: `DHL-EXP-${Math.floor(10000000 + Math.random() * 90000000)}`,
+        paymentMethod: formData.paymentMethod,
+        paymentLabel: selectedPaymentMeta.label,
+        paymentStatus,
+        paymentPhone: cleanMfsPhone || cleanPhone,
+        paymentTxId: cleanTxId,
+        paymentAccountMasked: maskedAccount,
+        shippingMethod: shippingLabel,
         isCloudOrder: true,
       };
 
@@ -210,13 +330,30 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   };
 
   const stepLabels = [
-    { num: 1, title: 'Shipping' },
-    { num: 2, title: 'Delivery' },
+    { num: 1, title: 'Location' },
+    { num: 2, title: 'Courier' },
     { num: 3, title: 'Payment' },
   ];
 
   const inputClass =
-    'w-full rounded-lg bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-emerald-400/70 transition-colors';
+    'w-full rounded-lg bg-black/45 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-emerald-400/70 transition-colors';
+
+  const payButtonLabel = () => {
+    if (isSubmitting) return 'Confirming...';
+    if (step < 3) return 'Continue';
+    if (formData.paymentMethod === 'cod') return 'Confirm COD Order';
+    if (selectedPaymentMeta.requiresMfs) return `Confirm ${selectedPaymentMeta.shortLabel}`;
+    return `Pay ${formatCurrency(finalTotalUSD, currency)}`;
+  };
+
+  const standardDeliveryRateUSD =
+    formData.country !== 'Bangladesh'
+      ? 25
+      : totals.subtotalUSD - totals.discountUSD >= 250
+      ? 0
+      : formData.zilla === 'Dhaka'
+      ? 0.67
+      : 1.25;
 
   return (
     <AnimatePresence>
@@ -246,11 +383,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-white/10 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-[#9bb0a5]">
-                  {step === 4 ? <Package className="w-4 h-4 text-emerald-300" /> : <Lock className="w-4 h-4" />}
+                  {step === 4 ? (
+                    <Package className="w-4 h-4 text-emerald-300" />
+                  ) : (
+                    <Lock className="w-4 h-4" />
+                  )}
                 </div>
                 <div>
                   <h2 id="checkout-title" className="font-display text-lg font-semibold text-white tracking-tight">
-                    {step === 4 ? 'Order Confirmed' : 'Checkout'}
+                    {step === 4 ? 'Order Confirmed' : 'Bangladesh Checkout'}
                   </h2>
                   <p className="text-xs font-sans text-[#8d9c94]">
                     {step === 4 ? 'Your dispatch has been scheduled' : `Step ${step} of 3`}
@@ -271,7 +412,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </button>
             </div>
 
-            {/* Scrollable Body (min-h-0 ensures scrolling engages reliably in Chrome) */}
+            {/* Scrollable Body (min-h-0 ensures smooth scroll in Chrome) */}
             <div className="p-5 sm:p-7 flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y">
               {/* Calm Step Progress Header */}
               {step < 4 && (
@@ -320,114 +461,234 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </div>
               )}
 
-              {/* STEP 1: Shipping Address */}
+              {/* STEP 1: Shipping Address & All 64 Zillas of Bangladesh */}
               {step === 1 && (
                 <div className="space-y-4">
-                  <div className="space-y-0.5">
-                    <h3 className="font-display text-base font-semibold text-white">Shipping Information</h3>
-                    <p className="text-xs text-[#8d9c94]">Enter your delivery details to schedule dispatch.</p>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="space-y-0.5">
+                      <h3 className="font-display text-base font-semibold text-white">
+                        Delivery Location &amp; Contact
+                      </h3>
+                      <p className="text-xs text-[#8d9c94]">
+                        Nationwide dispatch across all 64 Zillas of Bangladesh.
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-950/50 border border-emerald-400/30 text-[10px] font-mono text-emerald-300 shrink-0">
+                      <MapPin className="w-3 h-3" />
+                      <span>64 Zillas</span>
+                    </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">Full Name</label>
+                      <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">
+                        Full Name
+                      </label>
                       <input
                         type="text"
                         value={formData.fullName}
                         onChange={(e) => updateField('fullName', e.target.value)}
-                        placeholder="e.g. Alexander Vance"
+                        placeholder="e.g. Tariqul Islam"
                         className={inputClass}
                       />
-                      {formErrors.fullName && <p className="text-xs text-red-400 mt-1">{formErrors.fullName}</p>}
+                      {formErrors.fullName && (
+                        <p className="text-xs text-red-400 mt-1">{formErrors.fullName}</p>
+                      )}
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">Email Address</label>
+                      <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">
+                        Phone Number
+                      </label>
                       <input
-                        type="email"
-                        value={formData.email}
-                        onChange={(e) => updateField('email', e.target.value)}
-                        placeholder="e.g. name@domain.com"
-                        className={inputClass}
+                        type="tel"
+                        inputMode="tel"
+                        value={formData.phone}
+                        onChange={(e) => updateField('phone', e.target.value)}
+                        placeholder="e.g. 01712345678"
+                        className={`${inputClass} font-mono tabular-nums`}
                       />
-                      {formErrors.email && <p className="text-xs text-red-400 mt-1">{formErrors.email}</p>}
+                      {formErrors.phone && (
+                        <p className="text-xs text-red-400 mt-1">{formErrors.phone}</p>
+                      )}
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">Street Address</label>
+                    <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">
+                      Email Address
+                    </label>
+                    <input
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => updateField('email', e.target.value)}
+                      placeholder="e.g. name@domain.com"
+                      className={inputClass}
+                    />
+                    {formErrors.email && (
+                      <p className="text-xs text-red-400 mt-1">{formErrors.email}</p>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">
+                        Region / Country
+                      </label>
+                      <select
+                        value={formData.country}
+                        onChange={(e) => updateField('country', e.target.value)}
+                        className="w-full rounded-lg bg-black/45 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400/70 transition-colors cursor-pointer"
+                      >
+                        <option value="Bangladesh" className="bg-[#0a0f0d] text-white">
+                          Bangladesh (All 64 Zillas)
+                        </option>
+                        <option value="United States" className="bg-[#0a0f0d] text-white">
+                          United States (Intl)
+                        </option>
+                        <option value="United Kingdom" className="bg-[#0a0f0d] text-white">
+                          United Kingdom (Intl)
+                        </option>
+                        <option value="Japan" className="bg-[#0a0f0d] text-white">
+                          Japan (Intl)
+                        </option>
+                        <option value="United Arab Emirates" className="bg-[#0a0f0d] text-white">
+                          UAE (Intl)
+                        </option>
+                        <option value="Canada" className="bg-[#0a0f0d] text-white">
+                          Canada (Intl)
+                        </option>
+                      </select>
+                    </div>
+
+                    {formData.country === 'Bangladesh' ? (
+                      <div>
+                        <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">
+                          Select Zilla (District)
+                        </label>
+                        <select
+                          value={formData.zilla}
+                          onChange={(e) => updateField('zilla', e.target.value)}
+                          className={`w-full rounded-lg bg-black/45 border border-white/15 px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400/70 transition-colors cursor-pointer ${
+                            formData.zilla ? 'text-white' : 'text-white/35'
+                          }`}
+                        >
+                          <option value="" disabled className="bg-[#0a0f0d] text-white/50">
+                            Select Zilla (64 districts)
+                          </option>
+                          {BANGLADESH_DIVISIONS.map((group) => (
+                            <optgroup
+                              key={group.division}
+                              label={group.division}
+                              className="bg-[#0a0f0d] text-emerald-300 font-semibold"
+                            >
+                              {group.zillas.map((z) => (
+                                <option
+                                  key={z}
+                                  value={z}
+                                  className="bg-[#0a0f0d] text-white font-normal"
+                                >
+                                  {z}
+                                </option>
+                              ))}
+                            </optgroup>
+                          ))}
+                        </select>
+                        {formErrors.zilla && (
+                          <p className="text-xs text-red-400 mt-1">{formErrors.zilla}</p>
+                        )}
+                      </div>
+                    ) : (
+                      <div>
+                        <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">
+                          City
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.area}
+                          onChange={(e) => updateField('area', e.target.value)}
+                          placeholder="e.g. London"
+                          className={inputClass}
+                        />
+                        {formErrors.area && (
+                          <p className="text-xs text-red-400 mt-1">{formErrors.area}</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">
+                      House / Road / Flat Address
+                    </label>
                     <input
                       type="text"
                       value={formData.address}
                       onChange={(e) => updateField('address', e.target.value)}
-                      placeholder="e.g. 448 Minimalist Blvd, Apt 4B"
+                      placeholder="e.g. House 14, Road 7, Block F, Banani"
                       className={inputClass}
                     />
-                    {formErrors.address && <p className="text-xs text-red-400 mt-1">{formErrors.address}</p>}
+                    {formErrors.address && (
+                      <p className="text-xs text-red-400 mt-1">{formErrors.address}</p>
+                    )}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                    <div>
-                      <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">City</label>
-                      <input
-                        type="text"
-                        value={formData.city}
-                        onChange={(e) => updateField('city', e.target.value)}
-                        placeholder="e.g. Seattle"
-                        className={inputClass}
-                      />
-                      {formErrors.city && <p className="text-xs text-red-400 mt-1">{formErrors.city}</p>}
-                    </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    {formData.country === 'Bangladesh' && (
+                      <div>
+                        <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">
+                          Area / Thana
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.area}
+                          onChange={(e) => updateField('area', e.target.value)}
+                          placeholder="e.g. Banani / Dhanmondi / Agrabad"
+                          className={inputClass}
+                        />
+                        {formErrors.area && (
+                          <p className="text-xs text-red-400 mt-1">{formErrors.area}</p>
+                        )}
+                      </div>
+                    )}
 
-                    <div>
-                      <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">Postal Code</label>
+                    <div className={formData.country === 'Bangladesh' ? '' : 'sm:col-span-2'}>
+                      <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">
+                        Postal Code <span className="text-[#6f7f77] font-normal">(Optional)</span>
+                      </label>
                       <input
                         type="text"
                         value={formData.postalCode}
                         onChange={(e) => updateField('postalCode', e.target.value)}
-                        placeholder="e.g. 98101"
+                        placeholder="e.g. 1213"
                         className={`${inputClass} font-mono tabular-nums`}
                       />
-                      {formErrors.postalCode && <p className="text-xs text-red-400 mt-1">{formErrors.postalCode}</p>}
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">Country</label>
-                      <select
-                        value={formData.country}
-                        onChange={(e) => updateField('country', e.target.value)}
-                        className={`w-full rounded-lg bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400/70 transition-colors cursor-pointer ${
-                          formData.country ? 'text-white' : 'text-white/35'
-                        }`}
-                      >
-                        <option value="" disabled className="bg-[#0a0f0d] text-white/50">
-                          Select country
-                        </option>
-                        <option value="United States" className="bg-[#0a0f0d] text-white">United States</option>
-                        <option value="United Kingdom" className="bg-[#0a0f0d] text-white">United Kingdom</option>
-                        <option value="Japan" className="bg-[#0a0f0d] text-white">Japan</option>
-                        <option value="Germany" className="bg-[#0a0f0d] text-white">Germany</option>
-                        <option value="France" className="bg-[#0a0f0d] text-white">France</option>
-                        <option value="Canada" className="bg-[#0a0f0d] text-white">Canada</option>
-                      </select>
-                      {formErrors.country && <p className="text-xs text-red-400 mt-1">{formErrors.country}</p>}
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* STEP 2: Delivery Method */}
+              {/* STEP 2: Bangladesh Courier Method */}
               {step === 2 && (
                 <div className="space-y-4">
                   <div className="space-y-0.5">
-                    <h3 className="font-display text-base font-semibold text-white">Delivery Method</h3>
-                    <p className="text-xs text-[#8d9c94]">Select your preferred courier speed.</p>
+                    <h3 className="font-display text-base font-semibold text-white">
+                      Courier Selection
+                    </h3>
+                    <p className="text-xs text-[#8d9c94]">
+                      Dispatch destination:{' '}
+                      <span className="text-white font-medium">
+                        {formData.country === 'Bangladesh'
+                          ? `${formData.area}, ${formData.zilla} Zilla`
+                          : `${formData.area}, ${formData.country}`}
+                      </span>
+                    </p>
                   </div>
 
                   <div className="space-y-3">
                     <label
                       className={`flex items-center justify-between gap-4 p-4 rounded-xl border cursor-pointer transition-all ${
-                        formData.shippingMethod === 'dhl-express'
+                        formData.shippingMethod === 'bd-standard'
                           ? 'border-emerald-400/70 bg-white/[0.06]'
                           : 'border-white/12 bg-black/40 hover:border-white/25'
                       }`}
@@ -436,17 +697,31 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         <input
                           type="radio"
                           name="shipping"
-                          checked={formData.shippingMethod === 'dhl-express'}
-                          onChange={() => updateField('shippingMethod', 'dhl-express')}
+                          checked={formData.shippingMethod === 'bd-standard'}
+                          onChange={() => updateField('shippingMethod', 'bd-standard')}
                           className="accent-emerald-400 mt-1"
                         />
                         <div className="space-y-1">
-                          <span className="font-medium text-white text-sm block">DHL Air Express Global</span>
-                          <span className="text-xs text-[#8d9c94] block">3–5 business days · Signature required</span>
+                          <span className="font-medium text-white text-sm block">
+                            {formData.country !== 'Bangladesh'
+                              ? 'DHL International Express'
+                              : formData.zilla === 'Dhaka'
+                              ? 'Dhaka Metro Courier (Steadfast / Pathao)'
+                              : `Nationwide Zilla Express — ${formData.zilla} (Steadfast / RedX)`}
+                          </span>
+                          <span className="text-xs text-[#8d9c94] block">
+                            {formData.country !== 'Bangladesh'
+                              ? '3–5 business days · Global tracked air cargo'
+                              : formData.zilla === 'Dhaka'
+                              ? '24–48 hours inside Dhaka · Cash on Delivery eligible'
+                              : '2–4 days to all 64 Zillas · Cash on Delivery eligible'}
+                          </span>
                         </div>
                       </div>
                       <span className="text-sm font-mono font-semibold text-white shrink-0 tabular-nums">
-                        {totals.shippingUSD === 0 ? 'Free' : formatCurrency(25, currency)}
+                        {standardDeliveryRateUSD === 0
+                          ? 'Free'
+                          : formatCurrency(standardDeliveryRateUSD, currency)}
                       </span>
                     </label>
 
@@ -466,96 +741,247 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           className="accent-emerald-400 mt-1"
                         />
                         <div className="space-y-1">
-                          <span className="font-medium text-white text-sm block">Priority Direct Courier</span>
-                          <span className="text-xs text-[#8d9c94] block">1–2 business days · Insured dispatch</span>
+                          <span className="font-medium text-white text-sm block">
+                            Priority Casket Express
+                          </span>
+                          <span className="text-xs text-[#8d9c94] block">
+                            {formData.country === 'Bangladesh'
+                              ? 'Same-day Dhaka · Priority 24–48h Nationwide'
+                              : '1–2 business days · Insured air dispatch'}
+                          </span>
                         </div>
                       </div>
                       <span className="text-sm font-mono font-semibold text-white shrink-0 tabular-nums">
-                        +{formatCurrency(15, currency)}
+                        {formatCurrency(formData.country === 'Bangladesh' ? 2.5 : 15, currency)}
                       </span>
                     </label>
                   </div>
                 </div>
               )}
 
-              {/* STEP 3: Payment */}
+              {/* STEP 3: Payment Options (COD, bKash, Nagad, Rocket, Upay, Optional Card) */}
               {step === 3 && (
                 <div className="space-y-4">
                   <div className="space-y-0.5">
-                    <h3 className="font-display text-base font-semibold text-white">Payment Details</h3>
-                    <p className="text-xs text-[#8d9c94]">Enter your card information to complete the order.</p>
+                    <h3 className="font-display text-base font-semibold text-white">
+                      Select Payment Method
+                    </h3>
+                    <p className="text-xs text-[#8d9c94]">
+                      Pay with Cash on Delivery, bKash, Nagad, Rocket, Upay, or optional Card.
+                    </p>
                   </div>
 
-                  <div className="p-4 sm:p-5 rounded-xl bg-black/45 border border-white/12 space-y-3.5">
-                    <div className="flex items-center justify-between text-xs text-[#8d9c94]">
-                      <span>Card Information</span>
-                      <span className="font-mono text-white/80">Visa · Mastercard</span>
-                    </div>
+                  {/* Method Picker Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {PAYMENT_METHODS.map((method) => {
+                      const isSelected = formData.paymentMethod === method.id;
+                      const Icon =
+                        method.id === 'cod'
+                          ? Banknote
+                          : method.requiresCard
+                          ? CreditCard
+                          : Smartphone;
 
-                    <div>
-                      <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">Card Number</label>
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        value={formData.cardNumber}
-                        onChange={(e) => updateField('cardNumber', e.target.value)}
-                        placeholder="e.g. 4242 4242 4242 4242"
-                        className={`${inputClass} bg-black/65 font-mono tabular-nums`}
-                      />
-                      {formErrors.cardNumber && <p className="text-xs text-red-400 mt-1">{formErrors.cardNumber}</p>}
-                    </div>
+                      return (
+                        <button
+                          key={method.id}
+                          type="button"
+                          onClick={() => handleSelectPaymentMethod(method.id)}
+                          className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${
+                            isSelected
+                              ? 'border-emerald-400/80 bg-white/[0.08] shadow-[0_0_20px_rgba(64,145,108,0.18)]'
+                              : 'border-white/12 bg-black/40 hover:border-white/25'
+                          }`}
+                        >
+                          <div
+                            className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 ${
+                              isSelected ? method.accentClass : 'border-white/15 bg-black/50 text-[#8d9c94]'
+                            }`}
+                          >
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-sm font-semibold text-white truncate">
+                                {method.label}
+                              </span>
+                            </div>
+                            <span className="text-[11px] text-[#8d9c94] line-clamp-2 leading-snug block mt-0.5">
+                              {method.description}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                    <div className="grid grid-cols-2 gap-3.5">
+                  {/* Dynamic Section Based on Selected Payment Method */}
+                  {formData.paymentMethod === 'cod' && (
+                    <div className="p-4 rounded-xl bg-emerald-950/30 border border-emerald-400/35 space-y-1.5">
+                      <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-300 font-semibold">
+                        <Banknote className="w-4 h-4" />
+                        <span>Cash on Delivery Active</span>
+                      </div>
+                      <p className="text-xs text-[#c5d4cc] leading-relaxed">
+                        No card or advance payment needed. Pay{' '}
+                        <strong className="text-white font-mono">
+                          {formatCurrency(finalTotalUSD, currency)}
+                        </strong>{' '}
+                        directly to the delivery courier when inspecting your parcel in{' '}
+                        <strong className="text-white">{formData.zilla || formData.country}</strong>.
+                      </p>
+                    </div>
+                  )}
+
+                  {selectedPaymentMeta.requiresMfs && (
+                    <div className="p-4 sm:p-5 rounded-xl bg-black/50 border border-white/15 space-y-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-white">
+                          {selectedPaymentMeta.label} Transfer Verification
+                        </span>
+                        <span className="font-mono text-emerald-300 text-[11px]">
+                          Payable: {formatCurrency(finalTotalUSD, currency)}
+                        </span>
+                      </div>
+
+                      {selectedPaymentMeta.merchantHint && (
+                        <div className="p-2.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs font-mono text-[#d0ddd6]">
+                          {selectedPaymentMeta.merchantHint}
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                          <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">
+                            Your {selectedPaymentMeta.shortLabel} Number
+                          </label>
+                          <input
+                            type="tel"
+                            inputMode="tel"
+                            value={formData.mfsPhone}
+                            onChange={(e) => updateField('mfsPhone', e.target.value)}
+                            placeholder="e.g. 01712345678"
+                            className={`${inputClass} bg-black/65 font-mono tabular-nums`}
+                          />
+                          {formErrors.mfsPhone && (
+                            <p className="text-xs text-red-400 mt-1">{formErrors.mfsPhone}</p>
+                          )}
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">
+                            Transaction ID (TrxID)
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.mfsTxId}
+                            onChange={(e) => updateField('mfsTxId', e.target.value.toUpperCase())}
+                            placeholder="e.g. 9G7A4K2M1P"
+                            className={`${inputClass} bg-black/65 font-mono uppercase`}
+                          />
+                          {formErrors.mfsTxId && (
+                            <p className="text-xs text-red-400 mt-1">{formErrors.mfsTxId}</p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedPaymentMeta.requiresCard && (
+                    <div className="p-4 sm:p-5 rounded-xl bg-black/45 border border-white/15 space-y-3.5">
+                      <div className="flex items-center justify-between text-xs text-[#8d9c94]">
+                        <span className="font-medium text-white">Card Information</span>
+                        <span className="font-mono text-white/80">Visa · Mastercard · AMEX</span>
+                      </div>
+
                       <div>
-                        <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">Expiry (MM/YY)</label>
+                        <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">
+                          Card Number
+                        </label>
                         <input
                           type="text"
-                          value={formData.cardExpiry}
-                          onChange={(e) => updateField('cardExpiry', e.target.value)}
-                          placeholder="e.g. 12/28"
-                          maxLength={5}
-                          className={`${inputClass} bg-black/65 font-mono tabular-nums`}
-                        />
-                        {formErrors.cardExpiry && <p className="text-xs text-red-400 mt-1">{formErrors.cardExpiry}</p>}
-                      </div>
-                      <div>
-                        <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">Security Code</label>
-                        <input
-                          type="password"
                           inputMode="numeric"
-                          value={formData.cardCvc}
-                          onChange={(e) => updateField('cardCvc', e.target.value)}
-                          placeholder="e.g. 842"
-                          maxLength={4}
+                          value={formData.cardNumber}
+                          onChange={(e) => updateField('cardNumber', e.target.value)}
+                          placeholder="e.g. 4242 4242 4242 4242"
                           className={`${inputClass} bg-black/65 font-mono tabular-nums`}
                         />
-                        {formErrors.cardCvc && <p className="text-xs text-red-400 mt-1">{formErrors.cardCvc}</p>}
+                        {formErrors.cardNumber && (
+                          <p className="text-xs text-red-400 mt-1">{formErrors.cardNumber}</p>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3.5">
+                        <div>
+                          <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">
+                            Expiry (MM/YY)
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.cardExpiry}
+                            onChange={(e) => updateField('cardExpiry', e.target.value)}
+                            placeholder="e.g. 12/28"
+                            maxLength={5}
+                            className={`${inputClass} bg-black/65 font-mono tabular-nums`}
+                          />
+                          {formErrors.cardExpiry && (
+                            <p className="text-xs text-red-400 mt-1">{formErrors.cardExpiry}</p>
+                          )}
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">
+                            Security Code
+                          </label>
+                          <input
+                            type="password"
+                            inputMode="numeric"
+                            value={formData.cardCvc}
+                            onChange={(e) => updateField('cardCvc', e.target.value)}
+                            placeholder="e.g. 842"
+                            maxLength={4}
+                            className={`${inputClass} bg-black/65 font-mono tabular-nums`}
+                          />
+                          {formErrors.cardCvc && (
+                            <p className="text-xs text-red-400 mt-1">{formErrors.cardCvc}</p>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  )}
 
+                  {/* Order Summary Box */}
                   <div className="p-4 rounded-xl bg-black/45 border border-white/12 space-y-2 text-sm">
                     <div className="flex items-center justify-between text-[#8d9c94]">
                       <span>Subtotal</span>
-                      <span className="font-mono tabular-nums text-white">{formatCurrency(totals.subtotalUSD, currency)}</span>
+                      <span className="font-mono tabular-nums text-white">
+                        {formatCurrency(totals.subtotalUSD, currency)}
+                      </span>
                     </div>
                     {totals.discountUSD > 0 && (
                       <div className="flex items-center justify-between text-emerald-300">
-                        <span>Archive Discount (10%)</span>
-                        <span className="font-mono tabular-nums">-{formatCurrency(totals.discountUSD, currency)}</span>
+                        <span>Archive Discount</span>
+                        <span className="font-mono tabular-nums">
+                          -{formatCurrency(totals.discountUSD, currency)}
+                        </span>
                       </div>
                     )}
                     <div className="flex items-center justify-between text-[#8d9c94]">
-                      <span>Delivery</span>
+                      <span>
+                        Delivery ({formData.zilla ? `${formData.zilla} Zilla` : formData.country})
+                      </span>
                       <span className="font-mono tabular-nums text-white">
-                        {totals.shippingUSD + shippingSurcharge === 0
+                        {effectiveShippingUSD === 0
                           ? 'Free'
-                          : formatCurrency(totals.shippingUSD + shippingSurcharge, currency)}
+                          : formatCurrency(effectiveShippingUSD, currency)}
                       </span>
                     </div>
                     <div className="pt-2 border-t border-white/10 flex items-center justify-between font-semibold">
-                      <span className="text-white">Total Due</span>
-                      <span className="font-mono text-base sm:text-lg text-white tabular-nums">{formatCurrency(finalTotalUSD, currency)}</span>
+                      <span className="text-white">
+                        {formData.paymentMethod === 'cod' ? 'Payable on Delivery' : 'Total Due'}
+                      </span>
+                      <span className="font-mono text-base sm:text-lg text-white tabular-nums">
+                        {formatCurrency(finalTotalUSD, currency)}
+                      </span>
                     </div>
                   </div>
 
@@ -570,7 +996,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               {/* STEP 4: Spacious, Serene Order Confirmation */}
               {step === 4 && confirmedOrder && (
                 <div className="py-2 sm:py-4 space-y-6 animate-fade-in">
-                  {/* Top Confirmation Crest */}
                   <div className="text-center space-y-2.5">
                     <div className="w-11 h-11 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 flex items-center justify-center mx-auto">
                       <CheckCircle className="w-5 h-5" />
@@ -583,7 +1008,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         Order {confirmedOrder.orderId}
                       </h3>
                       <p className="text-sm text-[#9bb0a5] max-w-sm mx-auto leading-relaxed">
-                        A receipt and dispatch updates have been sent to{' '}
+                        Dispatch registered for{' '}
+                        <span className="text-white font-medium">
+                          {confirmedOrder.customer.zilla
+                            ? `${confirmedOrder.customer.zilla} Zilla`
+                            : confirmedOrder.customer.country}
+                        </span>
+                        . Updates sent to{' '}
                         <span className="text-white font-medium">{confirmedOrder.customer.email}</span>.
                       </p>
                     </div>
@@ -602,7 +1033,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         onClick={copyTracking}
                         className="btn-frosted rounded-lg px-3 py-1.5 text-xs font-mono shrink-0 cursor-pointer"
                       >
-                        {copiedTracking ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
+                        {copiedTracking ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-300" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
                         <span>{copiedTracking ? 'Copied' : 'Copy'}</span>
                       </button>
                     </div>
@@ -610,19 +1045,34 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     <div className="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                       <div className="space-y-1">
                         <span className="text-xs text-[#8d9c94] block">Shipping To</span>
-                        <p className="text-white font-medium leading-snug">{confirmedOrder.customer.fullName}</p>
+                        <p className="text-white font-medium leading-snug">
+                          {confirmedOrder.customer.fullName}
+                        </p>
+                        {confirmedOrder.customer.phone && (
+                          <p className="text-xs font-mono text-emerald-300">
+                            {confirmedOrder.customer.phone}
+                          </p>
+                        )}
                         <p className="text-xs text-[#9bb0a5] leading-relaxed">
-                          {confirmedOrder.customer.address}, {confirmedOrder.customer.city}, {confirmedOrder.customer.country}
+                          {confirmedOrder.customer.address}, {confirmedOrder.customer.city},{' '}
+                          {confirmedOrder.customer.zilla
+                            ? `${confirmedOrder.customer.zilla} Zilla, `
+                            : ''}
+                          {confirmedOrder.customer.country}
                         </p>
                       </div>
                       <div className="sm:text-right space-y-1">
-                        <span className="text-xs text-[#8d9c94] block">Total Paid</span>
+                        <span className="text-xs text-[#8d9c94] block">
+                          {confirmedOrder.paymentMethod === 'cod'
+                            ? 'Cash Due on Delivery'
+                            : 'Total Amount'}
+                        </span>
                         <p className="font-mono text-base font-semibold text-white tabular-nums">
                           {formatCurrency(confirmedOrder.totalUSD, currency)}
                         </p>
-                        <p className="text-xs text-[#9bb0a5]">
-                          {confirmedOrder.items.reduce((acc, item) => acc + item.quantity, 0)}{' '}
-                          {confirmedOrder.items.reduce((acc, item) => acc + item.quantity, 0) === 1 ? 'piece' : 'pieces'}
+                        <p className="text-xs text-emerald-300 font-mono">
+                          {confirmedOrder.paymentLabel || 'Cash on Delivery'}
+                          {confirmedOrder.paymentTxId ? ` · ${confirmedOrder.paymentTxId}` : ''}
                         </p>
                       </div>
                     </div>
@@ -677,7 +1127,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </button>
                 ) : (
                   <span className="text-xs text-[#7d8d84] font-mono tabular-nums">
-                    Total · {formatCurrency(finalTotalUSD, currency)}
+                    Subtotal · {formatCurrency(totals.subtotalUSD - totals.discountUSD, currency)}
                   </span>
                 )}
 
@@ -686,13 +1136,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   disabled={isSubmitting}
                   className="btn-frosted-light px-6 py-2.5 font-mono text-xs uppercase tracking-wider font-bold cursor-pointer disabled:opacity-60"
                 >
-                  <span>
-                    {isSubmitting
-                      ? 'Confirming...'
-                      : step === 3
-                      ? `Pay ${formatCurrency(finalTotalUSD, currency)}`
-                      : 'Continue'}
-                  </span>
+                  <span>{payButtonLabel()}</span>
                   {!isSubmitting && <ArrowRight className="w-4 h-4 text-black" />}
                 </button>
               </div>

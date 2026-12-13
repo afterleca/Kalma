@@ -11,19 +11,19 @@ export const AnnouncementBanner: React.FC = () => {
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
         <span className="text-[#c2cec7] font-medium">DROP 04 LIVE</span>
         <span className="text-[#404b46] hidden sm:inline">·</span>
-        <span className="hidden sm:inline text-[#7a8c83]">TOKYO ATELIER ARCHIVE</span>
+        <span className="hidden sm:inline text-[#7a8c83]">DHAKA ATELIER · BANGLADESH</span>
       </div>
 
-      {/* Center: Material Specification */}
+      {/* Center: Payment & Dispatch */}
       <div className="hidden md:flex items-center gap-2 text-[#9daea4]">
-        <span>500 GSM WAKAYAMA FLEECE</span>
+        <span>64-ZILLA CASH ON DELIVERY</span>
         <span className="text-[#404b46]">·</span>
-        <span>SCHOELLER 3-LAYER DWR</span>
+        <span>BKASH · NAGAD · ROCKET</span>
       </div>
 
       {/* Right: Promotion & Courier */}
       <div className="flex items-center gap-2">
-        <span className="text-[#c2cec7]">COMPLIMENTARY SHIPPING OVER $250</span>
+        <span className="text-[#c2cec7]">FREE DELIVERY OVER ৳30,000</span>
         <span className="text-[#404b46] hidden sm:inline">·</span>
         <span className="text-emerald-400 font-bold hidden sm:inline">CODE: KALMA10</span>
       </div>

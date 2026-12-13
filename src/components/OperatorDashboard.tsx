@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
-import { X, Package, ShieldCheck, TrendingUp, Check, Copy, Tag, RefreshCw, AlertCircle, ArrowUpRight, Lock, LogOut } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Package, ShieldCheck, TrendingUp, Check, Copy, Tag, RefreshCw, AlertCircle, ArrowUpRight, Lock, LogOut, Bell, Send } from 'lucide-react';
 import { Order, Product, Currency } from '../types';
 import { formatCurrency, calculateDashboardStats } from '../utils/shopLogic';
 import { playTactileClick, playAddedToCartTone } from '../utils/audio';
 import { SafeImage } from './SafeImage';
 import { OWNER_ADMIN_EMAIL } from '../firebase';
+import { checkDiscordStatus, sendDiscordTestAlert } from '../services/discordNotify';
 
 interface OperatorDashboardProps {
   isOpen: boolean;
@@ -39,10 +40,48 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
   onAdminGoogleSignIn,
   onAdminSignOut,
 }) => {
-  const [activeTab, setActiveTab] = useState<'orders' | 'inventory' | 'vouchers'>('orders');
+  const [activeTab, setActiveTab] = useState<'orders' | 'inventory' | 'vouchers' | 'alerts'>('orders');
   const [orderFilter, setOrderFilter] = useState<string>('All');
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [copiedTracking, setCopiedTracking] = useState<string | null>(null);
+
+  // Discord Webhook Notification Status & Test State
+  const [discordConfigured, setDiscordConfigured] = useState<boolean | null>(null);
+  const [discordTesting, setDiscordTesting] = useState(false);
+  const [discordFeedback, setDiscordFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    checkDiscordStatus().then((res) => {
+      if (active) setDiscordConfigured(res.configured);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, activeTab]);
+
+  const handleTestDiscordAlert = async () => {
+    if (discordTesting) return;
+    playTactileClick();
+    setDiscordTesting(true);
+    setDiscordFeedback(null);
+    const res = await sendDiscordTestAlert();
+    setDiscordTesting(false);
+    if (res.ok) {
+      playAddedToCartTone();
+      setDiscordConfigured(true);
+      setDiscordFeedback({
+        ok: true,
+        text: 'Test message delivered! Check your Discord channel.',
+      });
+    } else {
+      setDiscordFeedback({
+        ok: false,
+        text: res.error || 'Failed to deliver test alert.',
+      });
+    }
+  };
 
   // Custom Promo Codes state in dashboard
   const [customCodes, setCustomCodes] = useState<Array<{ code: string; percent: number; uses: number }>>([
@@ -237,13 +276,13 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-[#1f1f1f] text-xs">
+        <div className="flex border-b border-[#1f1f1f] text-xs overflow-x-auto whitespace-nowrap gap-6 sm:gap-8">
           <button
             onClick={() => {
               playTactileClick();
               setActiveTab('orders');
             }}
-            className={`btn-bullet pb-3 mr-8 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-colors ${
+            className={`btn-bullet pb-3 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-colors shrink-0 ${
               activeTab === 'orders'
                 ? 'border-white text-white'
                 : 'border-transparent text-[#666666] hover:text-white'
@@ -258,7 +297,7 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
               playTactileClick();
               setActiveTab('inventory');
             }}
-            className={`btn-bullet pb-3 mr-8 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-colors ${
+            className={`btn-bullet pb-3 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-colors shrink-0 ${
               activeTab === 'inventory'
                 ? 'border-white text-white'
                 : 'border-transparent text-[#666666] hover:text-white'
@@ -273,7 +312,7 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
               playTactileClick();
               setActiveTab('vouchers');
             }}
-            className={`btn-bullet pb-3 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-colors ${
+            className={`btn-bullet pb-3 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-colors shrink-0 ${
               activeTab === 'vouchers'
                 ? 'border-white text-white'
                 : 'border-transparent text-[#666666] hover:text-white'
@@ -281,6 +320,23 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
           >
             <span className="bullet-icon">▪</span>
             <span>VOUCHER PROMO ENGINE</span>
+          </button>
+
+          <button
+            onClick={() => {
+              playTactileClick();
+              setActiveTab('alerts');
+            }}
+            className={`btn-bullet pb-3 uppercase font-bold tracking-wider cursor-pointer border-b-2 transition-colors shrink-0 ${
+              activeTab === 'alerts'
+                ? 'border-white text-white'
+                : 'border-transparent text-[#666666] hover:text-white'
+            }`}
+          >
+            <span className="bullet-icon">▪</span>
+            <span>
+              DISCORD ALERTS {discordConfigured === true ? '[ ACTIVE ]' : discordConfigured === false ? '[ SETUP ]' : ''}
+            </span>
           </button>
         </div>
 
@@ -361,7 +417,12 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
 
                         <td className="py-3 px-4">
                           <div className="font-bold text-white">{order.customer.fullName}</div>
-                          <div className="text-[10px] text-[#666666]">{order.customer.city}, {order.customer.country}</div>
+                          <div className="text-[10px] text-[#666666]">
+                            {order.customer.zilla ? `${order.customer.zilla} Zilla` : order.customer.city}, {order.customer.country}
+                          </div>
+                          {order.customer.phone && (
+                            <div className="text-[10px] text-[#74c69d] font-mono">{order.customer.phone}</div>
+                          )}
                         </td>
 
                         <td className="py-3 px-4">
@@ -378,8 +439,14 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                           )}
                         </td>
 
-                        <td className="py-3 px-4 font-bold text-white tabular-nums">
-                          {formatCurrency(order.totalUSD, currency)}
+                        <td className="py-3 px-4">
+                          <div className="font-bold text-white tabular-nums">
+                            {formatCurrency(order.totalUSD, currency)}
+                          </div>
+                          <div className="text-[10px] text-[#888888] uppercase mt-0.5">
+                            {order.paymentLabel || 'Card'}
+                            {order.paymentTxId ? ` · ${order.paymentTxId}` : ''}
+                          </div>
                         </td>
 
                         <td className="py-3 px-4">
@@ -586,6 +653,128 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
           </div>
         )}
 
+        {/* TAB 4: DISCORD ALERTS */}
+        {activeTab === 'alerts' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-7 p-6 bg-[#080808] border border-[#222222] space-y-5">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h3 className="font-display text-base font-normal uppercase text-white tracking-wider flex items-center gap-2">
+                    <Bell className="w-4 h-4 text-[#74c69d]" />
+                    <span>Instant Discord Order Notifications</span>
+                  </h3>
+                  <p className="text-xs text-[#888888] font-sans mt-1 leading-relaxed">
+                    Every completed customer order is verified against Firestore and automatically posted to your Discord channel with the order ID, items, total paid, and destination.
+                  </p>
+                </div>
+
+                <span
+                  className={`px-2.5 py-1 text-[10px] font-bold uppercase border shrink-0 ${
+                    discordConfigured
+                      ? 'border-[#40916c] text-[#74c69d] bg-[#0c1a13]'
+                      : 'border-[#c9a227]/60 text-[#e0b84c] bg-[#1a1608]'
+                  }`}
+                >
+                  {discordConfigured === null
+                    ? 'CHECKING...'
+                    : discordConfigured
+                    ? 'WEBHOOK READY'
+                    : 'ENV VAR NEEDED'}
+                </span>
+              </div>
+
+              <div className="p-4 bg-black border border-[#1c1c1c] space-y-3 text-xs font-sans text-[#b5b5b5]">
+                <div className="font-mono text-[11px] uppercase text-white font-bold">
+                  How to connect your Discord server (30 seconds)
+                </div>
+                <ol className="list-decimal list-inside space-y-2 leading-relaxed">
+                  <li>
+                    In Discord, open your target channel → <strong className="text-white">Edit Channel → Integrations → Webhooks → New Webhook</strong>, then click <strong className="text-white">Copy Webhook URL</strong>.
+                  </li>
+                  <li>
+                    Add an environment variable named <code className="font-mono text-[#74c69d] bg-[#0c1a13] px-1.5 py-0.5">DISCORD_WEBHOOK_URL</code> with that URL in your hosting Secrets (and in <strong className="text-white">Netlify → Site configuration → Environment variables</strong>, then redeploy).
+                  </li>
+                  <li>
+                    Sign in with your Google owner account above and click <strong className="text-white">Send Test Alert</strong> below to verify delivery.
+                  </li>
+                </ol>
+              </div>
+
+              {discordFeedback && (
+                <div
+                  className={`p-3 border text-xs ${
+                    discordFeedback.ok
+                      ? 'bg-[#0c1a13] border-[#40916c]/60 text-[#74c69d]'
+                      : 'bg-[#1f0a0a] border-[#ff4444]/60 text-[#ff8888]'
+                  }`}
+                >
+                  {discordFeedback.text}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  onClick={handleTestDiscordAlert}
+                  disabled={discordTesting || !isVerifiedAdmin}
+                  className="btn-bullet px-5 py-3 bg-white text-black hover:bg-[#d8d8d8] text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{discordTesting ? 'SENDING TEST...' : '[ SEND TEST ALERT ]'}</span>
+                </button>
+
+                {!isVerifiedAdmin && (
+                  <span className="text-[11px] text-[#888888]">
+                    Connect your Google owner session ({OWNER_ADMIN_EMAIL}) above to send a test message.
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 p-6 bg-[#080808] border border-[#222222] space-y-4">
+              <div className="text-xs font-bold text-white uppercase tracking-wider">
+                Sample Discord Alert Preview
+              </div>
+              <div className="p-4 bg-[#111214] border-l-4 border-[#e2136e] rounded-r-md space-y-2 font-sans">
+                <div className="text-[11px] font-bold text-white flex items-center gap-2">
+                  <span>KALMA · Bangladesh Dispatch</span>
+                  <span className="text-[9px] px-1 py-0.5 bg-[#5865F2] text-white rounded uppercase">BOT</span>
+                </div>
+                <div className="text-xs text-[#dbdee1]">
+                  <strong>New Order KLM-482910</strong> [BKASH] — ৳14,480 BDT → Banani, Dhaka Zilla, Bangladesh
+                </div>
+                <div className="p-3 bg-[#1e1f22] rounded border-l-2 border-[#e2136e] space-y-2 text-xs">
+                  <div className="font-semibold text-white">Order KLM-482910 · bKash</div>
+                  <div className="grid grid-cols-2 gap-2 text-[11px]">
+                    <div>
+                      <span className="text-[#949ba4] block">Amount Paid</span>
+                      <span className="text-white">৳14,480 BDT</span>
+                    </div>
+                    <div>
+                      <span className="text-[#949ba4] block">MFS Verification (TrxID)</span>
+                      <span className="text-white font-mono">TrxID: 9G7A4K2M1P</span>
+                    </div>
+                    <div>
+                      <span className="text-[#949ba4] block">Location (Zilla)</span>
+                      <span className="text-white">Dhaka Zilla, Bangladesh</span>
+                    </div>
+                    <div>
+                      <span className="text-[#949ba4] block">Also Supported</span>
+                      <span className="text-[#74c69d]">COD · Nagad · Rocket · Upay · Card</span>
+                    </div>
+                  </div>
+                  <div className="text-[11px]">
+                    <span className="text-[#949ba4] block">Items Ordered</span>
+                    <span className="text-[#dbdee1]">1x Vortex Modular Storm Parka (Obsidian · L)</span>
+                  </div>
+                </div>
+              </div>
+              <p className="text-[11px] text-[#777777] font-sans leading-relaxed">
+                Color-coded embeds automatically highlight Cash on Delivery collection amounts, bKash/Nagad/Rocket/Upay TrxIDs, card authorizations, and the customer&apos;s Bangladesh Zilla.
+              </p>
+            </div>
+          </div>
+        )}
+
       </main>
 
       {/* Selected Order Detail Drawer */}
@@ -603,12 +792,33 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
             </div>
 
             <div className="space-y-1.5 min-w-0">
-              <div className="text-[#777777] uppercase text-[10px]">Recipient & Address</div>
+              <div className="text-[#777777] uppercase text-[10px]">Recipient &amp; Address</div>
               <div className="text-white font-bold truncate">{selectedOrder.customer.fullName}</div>
+              {selectedOrder.customer.phone && (
+                <div className="text-[#74c69d] font-bold">{selectedOrder.customer.phone}</div>
+              )}
               <div className="text-[#aaaaaa] truncate">{selectedOrder.customer.email}</div>
               <div className="text-[#aaaaaa] break-words">
-                {selectedOrder.customer.address}, {selectedOrder.customer.city}, {selectedOrder.customer.postalCode}, {selectedOrder.customer.country}
+                {selectedOrder.customer.address}, {selectedOrder.customer.city},{' '}
+                {selectedOrder.customer.zilla ? `${selectedOrder.customer.zilla} Zilla, ` : ''}
+                {selectedOrder.customer.postalCode}, {selectedOrder.customer.country}
               </div>
+            </div>
+
+            <div className="space-y-1.5 border-t border-[#1c1c1c] pt-3 min-w-0">
+              <div className="text-[#777777] uppercase text-[10px]">Payment Verification</div>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-white font-bold">
+                <span>{selectedOrder.paymentLabel || 'Card Payment'}</span>
+                <span className="text-[#74c69d] text-[11px]">
+                  {selectedOrder.paymentStatus || 'Paid'}
+                </span>
+              </div>
+              {selectedOrder.paymentTxId && (
+                <div className="text-[#cccccc]">
+                  TrxID: <span className="text-white font-bold">{selectedOrder.paymentTxId}</span>
+                  {selectedOrder.paymentPhone ? ` · Sender: ${selectedOrder.paymentPhone}` : ''}
+                </div>
+              )}
             </div>
 
             <div className="space-y-2 border-t border-[#1c1c1c] pt-3 min-w-0">

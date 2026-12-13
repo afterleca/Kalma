@@ -1,0 +1,26 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+
+[[redirects]]
+  from = "/api/discord/status"
+  to = "/.netlify/functions/discord-status"
+  status = 200
+
+[[redirects]]
+  from = "/api/discord/notify-order"
+  to = "/.netlify/functions/discord-notify-order"
+  status = 200
+
+[[redirects]]
+  from = "/api/discord/test"
+  to = "/.netlify/functions/discord-test"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

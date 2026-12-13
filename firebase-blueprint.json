@@ -59,7 +59,42 @@
         "currency": {
           "type": "string",
           "description": "Checkout display currency.",
-          "enum": ["USD", "EUR", "GBP", "JPY"]
+          "enum": ["BDT", "USD", "EUR", "GBP", "JPY"]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Payment channel used for checkout.",
+          "enum": ["cod", "bkash", "nagad", "rocket", "upay", "card"]
+        },
+        "paymentLabel": {
+          "type": "string",
+          "description": "Human-readable payment method name.",
+          "maxLength": 60
+        },
+        "paymentStatus": {
+          "type": "string",
+          "description": "Collection or verification state of the payment.",
+          "maxLength": 60
+        },
+        "paymentPhone": {
+          "type": "string",
+          "description": "Customer/MFS sender mobile number (Admin-only PII).",
+          "maxLength": 32
+        },
+        "paymentTxId": {
+          "type": "string",
+          "description": "Mobile banking Transaction ID (TrxID) for bKash/Nagad/Rocket/Upay.",
+          "maxLength": 40
+        },
+        "paymentAccountMasked": {
+          "type": "string",
+          "description": "Masked sender account or card last-4 digits.",
+          "maxLength": 32
+        },
+        "shippingMethod": {
+          "type": "string",
+          "description": "Selected courier speed / tier.",
+          "maxLength": 80
         },
         "date": {
           "type": "string",
@@ -85,7 +120,7 @@
         },
         "customer": {
           "type": "object",
-          "description": "Protected customer shipping & contact PII map."
+          "description": "Protected customer shipping & contact PII map (fullName, email, phone, address, city, zilla, postalCode, country)."
         },
         "items": {
           "type": "array",
@@ -145,7 +180,37 @@
         "currency": {
           "type": "string",
           "description": "Order currency.",
-          "enum": ["USD", "EUR", "GBP", "JPY"]
+          "enum": ["BDT", "USD", "EUR", "GBP", "JPY"]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Payment channel identifier.",
+          "enum": ["cod", "bkash", "nagad", "rocket", "upay", "card"]
+        },
+        "paymentLabel": {
+          "type": "string",
+          "description": "Human-readable payment method.",
+          "maxLength": 60
+        },
+        "paymentStatus": {
+          "type": "string",
+          "description": "Payment collection or verification state.",
+          "maxLength": 60
+        },
+        "paymentTxId": {
+          "type": "string",
+          "description": "MFS Transaction ID (for bKash/Nagad/Rocket/Upay).",
+          "maxLength": 40
+        },
+        "paymentAccountMasked": {
+          "type": "string",
+          "description": "Masked sender account tail (no raw phone/card PII).",
+          "maxLength": 32
+        },
+        "shippingMethod": {
+          "type": "string",
+          "description": "Courier method label.",
+          "maxLength": 80
         },
         "date": {
           "type": "string",
@@ -155,7 +220,7 @@
         },
         "destinationZone": {
           "type": "string",
-          "description": "Non-PII city/country destination label.",
+          "description": "Non-PII Zilla/city/country destination label.",
           "minLength": 2,
           "maxLength": 120
         },

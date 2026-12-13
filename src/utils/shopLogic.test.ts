@@ -4,6 +4,8 @@ import {
   formatCurrency,
   convertPrice,
   calculateCartTotals,
+  calculateBangladeshShippingUSD,
+  isValidBangladeshPhone,
   validatePromoCode,
   filterProducts,
   validateOperatorPasscode,
@@ -12,6 +14,7 @@ import {
   getOrderProgressStage,
   FREE_SHIPPING_THRESHOLD_USD,
 } from './shopLogic';
+import { ALL_BANGLADESH_ZILLAS } from '../data/bangladeshLocations';
 import { Product, CartItem, Order } from '../types';
 
 const mockProduct: Product = {
@@ -54,11 +57,23 @@ const mockProduct2: Product = {
   isNewDrop: false,
 };
 
-test('formatCurrency formats USD, EUR, GBP and JPY correctly', () => {
+test('formatCurrency formats BDT, USD, EUR, GBP and JPY correctly', () => {
+  assert.equal(formatCurrency(100, 'BDT'), '৳12,000');
   assert.equal(formatCurrency(100, 'USD'), '$100.00');
   assert.equal(formatCurrency(100, 'EUR'), '€92.00');
   assert.equal(formatCurrency(100, 'GBP'), '£79.00');
   assert.equal(formatCurrency(100, 'JPY'), '¥15,400');
+});
+
+test('Bangladesh catalog includes all 64 unique Zillas and valid BD phone/shipping rules', () => {
+  assert.equal(ALL_BANGLADESH_ZILLAS.length, 64);
+  assert.equal(new Set(ALL_BANGLADESH_ZILLAS).size, 64);
+  assert.equal(isValidBangladeshPhone('01712345678'), true);
+  assert.equal(isValidBangladeshPhone('+8801812345678'), true);
+  assert.equal(isValidBangladeshPhone('12345'), false);
+  assert.equal(formatCurrency(calculateBangladeshShippingUSD('Dhaka', 'steadfast-standard', 100), 'BDT'), '৳80');
+  assert.equal(formatCurrency(calculateBangladeshShippingUSD('Chattogram', 'steadfast-standard', 100), 'BDT'), '৳150');
+  assert.equal(formatCurrency(calculateBangladeshShippingUSD('Sylhet', 'priority-courier', 100), 'BDT'), '৳300');
 });
 
 test('calculateCartTotals handles empty cart', () => {

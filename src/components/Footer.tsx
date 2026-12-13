@@ -28,11 +28,11 @@ export const Footer: React.FC<FooterProps> = ({
               Architectural garments constructed from 500 GSM loopwheel terry and 3-layer weatherproof textiles. Built for silence, movement, and permanence.
             </p>
             <div className="flex items-center gap-2.5 text-xs font-mono text-[#a3a3a3]">
-              <span>Tokyo</span>
+              <span>Dhaka</span>
               <span className="text-[#3a3a3a]" aria-hidden="true">·</span>
-              <span>Zürich</span>
+              <span>Chattogram</span>
               <span className="text-[#3a3a3a]" aria-hidden="true">·</span>
-              <span>New York</span>
+              <span>Sylhet</span>
             </div>
           </div>
 
@@ -120,10 +120,10 @@ export const Footer: React.FC<FooterProps> = ({
                 </button>
               </li>
               <li>
-                <span className="text-[#777777]">DHL Global Express</span>
+                <span className="text-[#777777]">64-Zilla BD Courier</span>
               </li>
               <li>
-                <span className="text-[#777777]">Lifetime Seam Care</span>
+                <span className="text-[#777777]">COD · bKash · Nagad</span>
               </li>
             </ul>
           </div>

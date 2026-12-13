@@ -316,13 +316,16 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
 
                   <div className="space-y-1 min-w-0">
                     <div className="text-[#76857d] font-mono uppercase text-[10px] sm:text-[11px]">
-                      Destination
+                      Destination &amp; Payment
                     </div>
                     <div className="font-sans text-xs sm:text-sm font-medium text-white truncate">
-                      {activeOrder.customer.fullName}
+                      {activeOrder.customer.zilla
+                        ? `${activeOrder.customer.city}, ${activeOrder.customer.zilla} Zilla`
+                        : `${activeOrder.customer.city}, ${activeOrder.customer.country}`}
                     </div>
-                    <div className="font-sans text-xs text-[#8d9c94] truncate">
-                      {activeOrder.customer.city}, {activeOrder.customer.country}
+                    <div className="font-mono text-xs text-emerald-300 truncate">
+                      {activeOrder.paymentLabel || 'Confirmed Payment'}
+                      {activeOrder.paymentTxId ? ` · TrxID ${activeOrder.paymentTxId}` : ''}
                     </div>
                   </div>
                 </div>

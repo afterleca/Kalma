@@ -1,15 +1,131 @@
-import { Currency, CartItem, Product, Order } from '../types';
+import { Currency, CartItem, Product, Order, PaymentMethod } from '../types';
 
 export const CURRENCY_RATES: Record<Currency, { rate: number; symbol: string; prefix: boolean }> = {
+  BDT: { rate: 120.0, symbol: '৳', prefix: true },
   USD: { rate: 1.0, symbol: '$', prefix: true },
   EUR: { rate: 0.92, symbol: '€', prefix: true },
   GBP: { rate: 0.79, symbol: '£', prefix: true },
   JPY: { rate: 154.0, symbol: '¥', prefix: true },
 };
 
+export interface PaymentMethodMeta {
+  id: PaymentMethod;
+  label: string;
+  shortLabel: string;
+  description: string;
+  requiresMfs: boolean;
+  requiresCard: boolean;
+  merchantHint?: string;
+  accentClass: string;
+}
+
+export const PAYMENT_METHODS: PaymentMethodMeta[] = [
+  {
+    id: 'cod',
+    label: 'Cash on Delivery (COD)',
+    shortLabel: 'Cash on Delivery',
+    description: 'Pay in cash when our rider delivers to your doorstep anywhere in Bangladesh.',
+    requiresMfs: false,
+    requiresCard: false,
+    accentClass: 'text-emerald-300 border-emerald-400/50 bg-emerald-950/40',
+  },
+  {
+    id: 'bkash',
+    label: 'bKash',
+    shortLabel: 'bKash MFS',
+    description: 'Send Money or Merchant Pay via bKash app & enter your TrxID.',
+    requiresMfs: true,
+    requiresCard: false,
+    merchantHint: 'bKash Personal / Merchant: 01700-000804 · Reference: KALMA',
+    accentClass: 'text-pink-300 border-pink-400/50 bg-pink-950/35',
+  },
+  {
+    id: 'nagad',
+    label: 'Nagad (নগদ)',
+    shortLabel: 'Nagad MFS',
+    description: 'Instant payment via Nagad mobile wallet with TrxID verification.',
+    requiresMfs: true,
+    requiresCard: false,
+    merchantHint: 'Nagad Personal / Merchant: 01700-000804 · Reference: KALMA',
+    accentClass: 'text-orange-300 border-orange-400/50 bg-orange-950/35',
+  },
+  {
+    id: 'rocket',
+    label: 'Rocket (DBBL)',
+    shortLabel: 'Rocket MFS',
+    description: 'Dutch-Bangla Bank Rocket mobile wallet transfer.',
+    requiresMfs: true,
+    requiresCard: false,
+    merchantHint: 'Rocket Account: 01700-000804-9 · Reference: KALMA',
+    accentClass: 'text-purple-300 border-purple-400/50 bg-purple-950/35',
+  },
+  {
+    id: 'upay',
+    label: 'Upay',
+    shortLabel: 'Upay MFS',
+    description: 'UCB Fintech Upay instant wallet transfer.',
+    requiresMfs: true,
+    requiresCard: false,
+    merchantHint: 'Upay Wallet: 01700-000804 · Reference: KALMA',
+    accentClass: 'text-sky-300 border-sky-400/50 bg-sky-950/35',
+  },
+  {
+    id: 'card',
+    label: 'Credit / Debit Card (Optional)',
+    shortLabel: 'Card Payment',
+    description: 'Visa · Mastercard · AMEX · NexusPay',
+    requiresMfs: false,
+    requiresCard: true,
+    accentClass: 'text-white border-white/40 bg-white/10',
+  },
+];
+
+export function isValidBangladeshPhone(phone: string): boolean {
+  const cleaned = phone.replace(/[\s\-()]/g, '').replace(/^\+?880/, '0');
+  return /^01[3-9]\d{8,9}$/.test(cleaned);
+}
+
+export function normalizeBangladeshPhone(phone: string): string {
+  return phone.replace(/[\s\-()]/g, '').replace(/^\+?880/, '0');
+}
+
+export function maskAccountForTracking(raw: string): string {
+  const clean = raw.replace(/\s+/g, '');
+  if (!clean) return '';
+  if (clean.length <= 4) return `•••• ${clean}`;
+  if (clean.startsWith('01') && clean.length >= 10) {
+    return `${clean.slice(0, 3)}••••${clean.slice(-4)}`;
+  }
+  return `•••• ${clean.slice(-4)}`;
+}
+
+export function calculateBangladeshShippingUSD(
+  zilla: string,
+  shippingMethod: string,
+  subtotalUSD: number,
+  country: string = 'Bangladesh'
+): number {
+  if (subtotalUSD <= 0) return 0;
+  // Complimentary shipping above $250 (~৳30,000) unless priority express chosen
+  if (shippingMethod === 'priority-courier') {
+    return country === 'Bangladesh' ? 2.5 : 15; // ৳300 inside BD
+  }
+  if (subtotalUSD >= FREE_SHIPPING_THRESHOLD_USD) {
+    return 0;
+  }
+  if (country !== 'Bangladesh') {
+    return STANDARD_SHIPPING_FEE_USD;
+  }
+  const cleanZilla = zilla.trim();
+  if (cleanZilla === 'Dhaka') {
+    return 0.67; // ৳80 inside Dhaka
+  }
+  return 1.25; // ৳150 nationwide (all 63 other Zillas)
+}
+
 export function convertPrice(amountUSD: number, currency: Currency): number {
   const rate = CURRENCY_RATES[currency].rate;
-  if (currency === 'JPY') {
+  if (currency === 'JPY' || currency === 'BDT') {
     return Math.round(amountUSD * rate);
   }
   return Math.round(amountUSD * rate * 100) / 100;
@@ -18,9 +134,9 @@ export function convertPrice(amountUSD: number, currency: Currency): number {
 export function formatCurrency(amountUSD: number, currency: Currency): string {
   const config = CURRENCY_RATES[currency];
   const converted = convertPrice(amountUSD, currency);
-  
-  if (currency === 'JPY') {
-    return `${config.symbol}${converted.toLocaleString()}`;
+
+  if (currency === 'JPY' || currency === 'BDT') {
+    return `${config.symbol}${converted.toLocaleString('en-US')}`;
   }
   return `${config.symbol}${converted.toFixed(2)}`;
 }

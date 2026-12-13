@@ -118,10 +118,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <div className="flex justify-between mb-1.5 uppercase">
                   <span className="text-[#9bb0a5]">
                     {totals.subtotalUSD >= FREE_SHIPPING_THRESHOLD_USD ? (
-                      <span className="text-emerald-300 font-bold">Complimentary Global Freight Unlocked</span>
+                      <span className="text-emerald-300 font-bold">Complimentary Bangladesh Courier Unlocked</span>
                     ) : (
                       <span>
-                        Add <strong className="text-white">{formatCurrency(totals.amountToFreeShippingUSD, currency)}</strong> for Free Freight
+                        Add <strong className="text-white">{formatCurrency(totals.amountToFreeShippingUSD, currency)}</strong> for Free Delivery
                       </span>
                     )}
                   </span>
@@ -397,14 +397,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       </div>
                     )}
                     <div className="flex justify-between text-[#8da397]">
-                      <span>DHL Global Freight</span>
+                      <span>Estimated BD Courier</span>
                       <span className="text-white tabular-nums">
-                        {totals.shippingUSD === 0 ? 'Complimentary' : formatCurrency(totals.shippingUSD, currency)}
+                        {totals.shippingUSD === 0
+                          ? 'Complimentary'
+                          : `${formatCurrency(0.67, currency)} – ${formatCurrency(1.25, currency)}`}
                       </span>
                     </div>
                     <div className="flex justify-between text-sm sm:text-base font-bold text-white border-t border-white/10 pt-2">
-                      <span>Total</span>
-                      <span className="tabular-nums">{formatCurrency(totals.totalUSD, currency)}</span>
+                      <span>Subtotal Total</span>
+                      <span className="tabular-nums">{formatCurrency(totals.subtotalUSD - totals.discountUSD, currency)}</span>
                     </div>
                   </div>
 
@@ -423,7 +425,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                   <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono text-[#7d9187]">
                     <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                    <span>256-Bit Encrypted · Express Dispatch</span>
+                    <span>Cash on Delivery · bKash · Nagad · Card</span>
                   </div>
                 </div>
               )}
