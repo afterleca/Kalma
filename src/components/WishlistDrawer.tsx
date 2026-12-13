@@ -43,10 +43,10 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
         >
           {/* Header */}
           <div className="relative z-10 p-5 sm:p-6 border-b border-white/12 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <Heart className="w-4 h-4 text-emerald-300 fill-current" />
-              <h2 id="wishlist-title" className="font-display font-medium text-lg text-white uppercase tracking-wider">
-                Saved Archive [ {wishlist.length} ]
+              <h2 id="wishlist-title" className="font-display font-semibold text-lg text-white tracking-tight">
+                Saved Archive ({wishlist.length})
               </h2>
             </div>
             <button
@@ -68,10 +68,10 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                 <div className="w-14 h-14 glossy-obsidian-well rounded-2xl flex items-center justify-center text-emerald-300/70">
                   <Heart className="w-6 h-6" />
                 </div>
-                <div>
-                  <h3 className="font-display font-medium text-white text-base uppercase">Archive Empty</h3>
-                  <p className="text-xs text-[#8da397] mt-1 max-w-xs">
-                    Bookmark your coveted garments to track batch inventory.
+                <div className="space-y-1.5">
+                  <h3 className="font-display font-semibold text-white text-lg">Saved Archive Empty</h3>
+                  <p className="text-sm font-sans text-[#95a89e] max-w-xs">
+                    Bookmark pieces from Drop 04 to keep track of them here.
                   </p>
                 </div>
                 <button
@@ -80,9 +80,9 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                     onClose();
                     onExploreProducts();
                   }}
-                  className="btn-frosted-light rounded-xl px-6 py-2.5 text-xs font-mono uppercase tracking-wider font-bold cursor-pointer"
+                  className="btn-frosted-light rounded-xl px-6 py-2.5 text-xs font-mono uppercase tracking-[0.08em] font-bold cursor-pointer"
                 >
-                  EXPLORE DROP 04
+                  Explore Drop 04
                 </button>
               </div>
             ) : (
@@ -94,7 +94,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                       onOpenProduct(prod);
                       onClose();
                     }}
-                    className="w-18 aspect-[3/4] rounded-xl border border-white/15 bg-black shrink-0 cursor-pointer overflow-hidden"
+                    className="w-20 aspect-square rounded-xl border border-white/15 bg-black shrink-0 cursor-pointer overflow-hidden"
                   >
                     <SafeImage
                       src={prod.image}
@@ -111,7 +111,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                           onOpenProduct(prod);
                           onClose();
                         }}
-                        className="font-display text-sm font-medium text-white line-clamp-1 hover:underline cursor-pointer uppercase"
+                        className="font-display text-[15px] font-semibold text-white line-clamp-1 hover:underline cursor-pointer"
                       >
                         {prod.name}
                       </h4>
@@ -120,18 +120,18 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                           playTactileClick();
                           onRemoveWishlist(prod);
                         }}
-                        className="text-[#8da397] hover:text-white p-1 transition-colors cursor-pointer"
+                        className="text-[#8da397] hover:text-white p-1 transition-colors cursor-pointer shrink-0"
                         aria-label={`Remove ${prod.name} from wishlist`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
-                    <div className="text-[10px] text-[#8da397] uppercase">
+                    <div className="text-xs font-mono text-[#8da397]">
                       {prod.category} · {prod.gsm} GSM
                     </div>
 
-                    <div className="text-xs font-bold text-white pt-1 tabular-nums">
+                    <div className="text-sm font-mono font-semibold text-white pt-1 tabular-nums">
                       {formatCurrency(prod.priceUSD, currency)}
                     </div>
 
@@ -141,10 +141,10 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                           playAddedToCartTone();
                           onMoveToBag(prod);
                         }}
-                        className="btn-frosted-light rounded-xl w-full py-2 px-3 text-xs uppercase font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="btn-frosted-light rounded-xl w-full py-2 px-3 text-xs font-mono uppercase tracking-[0.06em] font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                       >
-                        <ShoppingCart className="w-3 h-3 text-black" />
-                        <span>MOVE TO CART</span>
+                        <ShoppingCart className="w-3.5 h-3.5 text-black" />
+                        <span>Move to Cart</span>
                       </button>
                     </div>
                   </div>
@@ -155,8 +155,8 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
 
           {/* Footer */}
           {wishlist.length > 0 && (
-            <div className="relative z-10 p-4 bg-black/72 border-t border-white/12 text-[10px] text-[#7d9187] text-center uppercase">
-              LOCAL ARCHIVE SESSION SYNCHRONIZED
+            <div className="relative z-10 p-4 bg-black/72 border-t border-white/12 text-xs font-mono text-[#889990] text-center">
+              Saved locally for this browser session
             </div>
           )}
 

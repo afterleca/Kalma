@@ -24,8 +24,8 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
   resultCount,
 }) => {
   return (
-    <div className="space-y-3 mb-8">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <div className="space-y-4 mb-9">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
         {/* Category Tabs: Uniform 40px Glossy Glass Controls */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
           {categories.map(cat => {
@@ -37,9 +37,9 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
                   playTactileClick();
                   onSelectCategory(cat);
                 }}
-                className={`h-10 px-4 rounded-xl text-xs font-mono uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`h-10 px-4 rounded-xl text-xs font-mono uppercase tracking-[0.08em] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
-                    ? 'btn-frosted-light font-bold'
+                    ? 'btn-frosted-light font-semibold'
                     : 'btn-frosted text-[#b8ccc2]'
                 }`}
               >
@@ -58,7 +58,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Filter archive..."
-              className="w-full h-10 glossy-obsidian-input rounded-xl pl-9 pr-8 text-xs font-mono text-white placeholder-[#68756e] focus:outline-none transition-colors"
+              className="w-full h-10 glossy-obsidian-input rounded-xl pl-9 pr-8 text-[13px] font-sans text-white placeholder-[#76857d] focus:outline-none transition-colors"
             />
             {searchQuery && (
               <button
@@ -77,7 +77,7 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
               playTactileClick();
               onSortChange(e.target.value as 'featured' | 'price-asc' | 'price-desc' | 'newest');
             }}
-            className="h-10 glossy-obsidian-input rounded-xl text-[#d6e0db] px-3.5 text-xs font-mono uppercase focus:outline-none cursor-pointer"
+            className="h-10 glossy-obsidian-input rounded-xl text-[#d6e0db] px-3.5 text-xs font-mono uppercase tracking-[0.06em] focus:outline-none cursor-pointer"
           >
             <option value="featured" className="bg-[#090b0c]">Sort: Featured</option>
             <option value="newest" className="bg-[#090b0c]">Sort: Newest</option>
@@ -88,9 +88,9 @@ export const ProductFilter: React.FC<ProductFilterProps> = ({
       </div>
 
       {/* Subtle status row */}
-      <div className="flex items-center justify-between text-xs text-[#7a7a7a] font-mono border-t border-white/10 pt-2.5">
+      <div className="flex items-center justify-between text-xs text-[#839089] font-mono border-t border-white/10 pt-3">
         <span className="tabular-nums">
-          {resultCount} {resultCount === 1 ? 'garment' : 'garments'} available
+          {resultCount} {resultCount === 1 ? 'piece' : 'pieces'} in archive
         </span>
         {searchQuery && (
           <span className="text-white">

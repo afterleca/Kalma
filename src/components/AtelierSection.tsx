@@ -89,19 +89,19 @@ export const AtelierSection: React.FC = () => {
   ];
 
   return (
-    <section id="atelier" className="py-14 lg:py-16 bg-transparent border-b border-white/10">
+    <section id="atelier" className="py-16 lg:py-20 bg-transparent border-b border-white/10">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-8">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 lg:gap-12 mb-10">
           <div>
-            <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#7ea88f] mb-1.5">
+            <div className="text-xs font-mono uppercase tracking-[0.16em] text-[#7ea88f] mb-2">
               04 · Material Atelier
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold text-white tracking-tight text-balance">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-white tracking-[-0.02em] leading-[1.12] text-balance">
               Engineered for Extremes. Constructed for Permanence.
             </h2>
           </div>
-          <p className="text-[15px] sm:text-base text-[#aaaaaa] max-w-md font-sans leading-relaxed">
+          <p className="text-[15px] text-[#9ea8a3] max-w-md font-sans leading-[1.6]">
             Every garment is built as an architectural piece using technical fabrics milled across Japan, Switzerland, and Italy.
           </p>
         </div>
@@ -115,31 +115,30 @@ export const AtelierSection: React.FC = () => {
                 key={pillar.number}
                 className="group relative p-5 sm:p-6 glossy-obsidian-card rounded-3xl flex flex-col justify-between gap-5"
               >
-                <div>
-                  <div className="flex items-center justify-between text-xs font-mono text-[#777777] mb-3">
-                    <span className="text-sm font-bold text-white tabular-nums">{pillar.number}</span>
-                    <span className="text-[10px] uppercase tracking-wider text-[#6f7d75]">Spec Sheet</span>
+                <div className="flex flex-col flex-1">
+                  <div className="text-xs font-mono text-[#7ea88f] tabular-nums tracking-[0.14em] mb-3">
+                    {pillar.number}
                   </div>
 
                   {/* Bespoke Technical Diagram */}
-                  <div className="mb-4 p-2.5 glossy-obsidian-well rounded-xl">
+                  <div className="mb-5 p-3 glossy-obsidian-well rounded-xl">
                     <Diagram />
                   </div>
 
-                  <h3 className="font-display text-lg font-semibold text-white group-hover:text-[#e5e5e5] transition-colors leading-snug tracking-tight">
+                  <h3 className="font-display text-lg font-semibold text-white group-hover:text-[#e5e5e5] transition-colors leading-snug tracking-[-0.015em]">
                     {pillar.title}
                   </h3>
 
-                  <div className="text-xs font-mono text-[#7ea88f] mt-1.5 mb-3">
+                  <div className="text-xs font-mono text-[#7ea88f] mt-1.5 mb-3 leading-snug">
                     {pillar.spec}
                   </div>
 
-                  <p className="text-[15px] text-[#aeaeae] leading-relaxed font-sans font-normal">
+                  <p className="text-sm sm:text-[14.5px] text-[#a6b2ac] leading-[1.65] font-sans font-normal">
                     {pillar.description}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-white/10 text-xs font-mono text-[#8e9893] flex items-center justify-between">
+                <div className="pt-3.5 border-t border-white/10 text-xs font-mono text-[#8e9893] flex items-center justify-between">
                   <span>{pillar.provenance}</span>
                 </div>
               </div>

@@ -706,19 +706,19 @@ export default function App() {
         />
 
         {/* Product Catalog Section */}
-        <section id="catalog" className="py-14 lg:py-16 max-w-[1200px] mx-auto px-4 sm:px-8 border-b border-[#1a1a1a]">
+        <section id="catalog" className="py-16 lg:py-20 max-w-[1200px] mx-auto px-4 sm:px-8 border-b border-[#1a1a1a]">
           
           {/* Section Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 lg:mb-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 lg:gap-12 mb-10">
             <div>
-              <div className="text-xs sm:text-sm font-mono uppercase tracking-[0.18em] text-[#7ea88f] mb-2">
+              <div className="text-xs font-mono uppercase tracking-[0.16em] text-[#7ea88f] mb-2">
                 01 · Technical Archive
               </div>
-              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold text-white tracking-tight text-balance">
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-white tracking-[-0.02em] leading-[1.12] text-balance">
                 Drop 04: The Uniform
               </h2>
             </div>
-            <p className="text-[15px] sm:text-base text-[#aaaaaa] max-w-md font-sans leading-relaxed">
+            <p className="text-[15px] text-[#9ea8a3] max-w-md font-sans leading-[1.6]">
               Every silhouette is engineered with zero-compromise textile geometry. Limited batch run of 300 pieces globally.
             </p>
           </div>

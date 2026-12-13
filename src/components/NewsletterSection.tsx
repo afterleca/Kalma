@@ -22,18 +22,18 @@ export const NewsletterSection: React.FC = () => {
   };
 
   return (
-    <section id="manifesto" className="py-14 lg:py-16 bg-transparent border-b border-white/10">
+    <section id="manifesto" className="py-16 lg:py-20 bg-transparent border-b border-white/10">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-8">
-        <div className="glossy-obsidian-panel rounded-2xl p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="glossy-obsidian-panel rounded-3xl p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Column: Clear Copy */}
           <div className="relative z-10 lg:col-span-6 space-y-3">
-            <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#7ea88f]">
+            <div className="text-xs font-mono uppercase tracking-[0.16em] text-[#7ea88f]">
               05 · Priority Allocation
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-white tracking-tight text-balance">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-white tracking-[-0.02em] leading-[1.12] text-balance">
               Enter the Syndicate
             </h2>
-            <p className="text-sm sm:text-[15px] text-[#b2c2b9] leading-relaxed font-sans max-w-lg">
+            <p className="text-[15px] text-[#aebbb4] leading-[1.65] font-sans max-w-[46ch]">
               Production runs are strictly capped at 300 pieces globally. Join the dispatch list for private drop access 24 hours before public release.
             </p>
           </div>

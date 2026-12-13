@@ -1,11 +1,11 @@
 import { Product } from '../types';
 
-export const HERO_IMAGE = '/assets/images/hero_campaign_editorial_1793127809053.jpg';
-export const LOOKBOOK_IMAGE = '/assets/images/lookbook_campaign_model_1793127811192.jpg';
-export const HOODIE_IMAGE = '/assets/images/product_hoodie_emerald_1793127810211.jpg';
-export const PARKA_IMAGE = '/assets/images/product_parka_obsidian_1793127810620.jpg';
-export const CARGO_IMAGE = '/assets/images/product_cargo_pants_1793127811241.jpg';
-export const LATINA_BADDIE_TOP_IMAGE = '/assets/images/latina_baddie_top_1797171913310.jpg';
+export const HERO_IMAGE = '/assets/images/crop_mihawk.jpg';
+export const LOOKBOOK_IMAGE = '/assets/images/crop_marco.jpg';
+export const HOODIE_IMAGE = '/assets/images/crop_nami_wig.jpg';
+export const PARKA_IMAGE = '/assets/images/crop_kizaru_nami.jpg';
+export const CARGO_IMAGE = '/assets/images/crop_luffy_jaw.jpg';
+export const LATINA_BADDIE_TOP_IMAGE = '/assets/images/crop_robin.jpg';
 
 
 export const PRODUCTS: Product[] = [
@@ -16,7 +16,7 @@ export const PRODUCTS: Product[] = [
     tagline: 'Sculpted technical rib-knit cropped silhouette with emerald contour piping',
     priceUSD: 140,
     image: LATINA_BADDIE_TOP_IMAGE,
-    gallery: [LATINA_BADDIE_TOP_IMAGE, LOOKBOOK_IMAGE],
+    gallery: [LATINA_BADDIE_TOP_IMAGE, HERO_IMAGE],
     colors: [
       { name: 'Obsidian Night', hex: '#0c0d0d' },
       { name: 'Emerald Seam', hex: '#173a2c' },
@@ -110,8 +110,8 @@ export const PRODUCTS: Product[] = [
     category: 'Bottoms',
     tagline: 'Ergonomic 8-pocket tactical trouser with custom brushed hardware',
     priceUSD: 260,
-    image: CARGO_IMAGE,
-    gallery: [CARGO_IMAGE, LOOKBOOK_IMAGE],
+    image: LOOKBOOK_IMAGE,
+    gallery: [LOOKBOOK_IMAGE, CARGO_IMAGE],
     colors: [
       { name: 'Moss Pine', hex: '#354d3e' },
       { name: 'Obsidian Black', hex: '#111312' },
@@ -134,8 +134,8 @@ export const PRODUCTS: Product[] = [
     category: 'Tops',
     tagline: 'Heavyweight organic combed cotton with structured ribbed collar',
     priceUSD: 110,
-    image: HOODIE_IMAGE,
-    gallery: [HOODIE_IMAGE],
+    image: CARGO_IMAGE,
+    gallery: [CARGO_IMAGE, LOOKBOOK_IMAGE],
     colors: [
       { name: 'Deep Spruce', hex: '#18382c' },
       { name: 'Pitch Obsidian', hex: '#0a0a0a' },
@@ -159,7 +159,7 @@ export const PRODUCTS: Product[] = [
     tagline: 'Double-woven technical wool blend overshirt with gunmetal snaps',
     priceUSD: 310,
     image: HERO_IMAGE,
-    gallery: [HERO_IMAGE, CARGO_IMAGE],
+    gallery: [HERO_IMAGE, LATINA_BADDIE_TOP_IMAGE],
     colors: [
       { name: 'Deep Pine Twill', hex: '#1a3327' },
       { name: 'Carbon Black', hex: '#121212' },
@@ -181,8 +181,8 @@ export const PRODUCTS: Product[] = [
     category: 'Accessories',
     tagline: 'Waterproof modular crossbody bag with Cobra buckle',
     priceUSD: 145,
-    image: LOOKBOOK_IMAGE,
-    gallery: [LOOKBOOK_IMAGE, CARGO_IMAGE],
+    image: LATINA_BADDIE_TOP_IMAGE,
+    gallery: [LATINA_BADDIE_TOP_IMAGE, LOOKBOOK_IMAGE],
     colors: [
       { name: 'Obsidian Black', hex: '#0f1110' },
       { name: 'Forest Emerald', hex: '#153629' },
@@ -204,8 +204,8 @@ export const PRODUCTS: Product[] = [
     category: 'Tops',
     tagline: 'Extra-fine merino wool mock neck with zoned waffle ventilation',
     priceUSD: 220,
-    image: HOODIE_IMAGE,
-    gallery: [HOODIE_IMAGE, HERO_IMAGE],
+    image: PARKA_IMAGE,
+    gallery: [PARKA_IMAGE, HOODIE_IMAGE],
     colors: [
       { name: 'Mineral Olive', hex: '#2b3f33' },
       { name: 'Obsidian Night', hex: '#0d0f0e' },

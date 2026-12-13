@@ -106,11 +106,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       {/* Layout spacer matching resting header height */}
-      <div className="h-16 w-full shrink-0" aria-hidden="true" />
+      <div className="h-14 sm:h-16 w-full shrink-0" aria-hidden="true" />
 
       <header
         className={`fixed top-0 inset-x-0 z-40 pointer-events-none ${
-          isScrolled ? 'px-2 sm:px-6 pt-2.5' : ''
+          isScrolled ? 'px-2.5 sm:px-6 pt-2.5' : ''
         }`}
       >
         <div
@@ -120,30 +120,30 @@ export const Navbar: React.FC<NavbarProps> = ({
               : 'w-full'
           }`}
         >
-          <div className="relative z-10 w-full max-w-[1200px] mx-auto px-2.5 sm:px-4 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-1 sm:gap-2 lg:gap-6 min-w-0">
+          <div className="relative z-10 w-full max-w-[1200px] mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3 lg:gap-8 min-w-0">
             {/* Zone 1: Brand Emblem & Wordmark */}
             <button
               onClick={() => handleNavClick('hero')}
-              className="text-left focus:outline-none cursor-pointer shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 group"
+              className="text-left focus:outline-none cursor-pointer shrink-0 whitespace-nowrap flex items-center gap-2 sm:gap-2.5 group"
             >
               <img
                 src="/assets/aistudio/1797133209992_7581f070.png"
                 alt="Kalma KA monogram"
                 referrerPolicy="no-referrer"
-                className="h-7 w-7 sm:h-8 sm:w-8 lg:h-10 lg:w-10 object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.3,1)] group-hover:scale-105"
+                className="h-7 w-7 sm:h-8 sm:w-8 lg:h-9 lg:w-9 object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.3,1)] group-hover:scale-105"
               />
-              <span className="font-display text-base sm:text-lg lg:text-2xl font-semibold tracking-[0.08em] sm:tracking-[0.14em] lg:tracking-[0.22em] text-white group-hover:text-[#cfe0d7] transition-colors duration-200 whitespace-nowrap drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)]">
+              <span className="font-display text-lg sm:text-xl lg:text-[22px] font-semibold tracking-[0.18em] leading-none text-white group-hover:text-[#cfe0d7] transition-colors duration-200 whitespace-nowrap">
                 KALMA
               </span>
             </button>
 
             {/* Zone 2: Clean Single-Line Nav Links */}
-            <nav className="hidden md:flex items-center gap-3 lg:gap-7 text-[11px] lg:text-xs font-mono uppercase tracking-[0.06em] lg:tracking-[0.14em] text-[#999999] min-w-0">
+            <nav className="hidden md:flex items-center gap-5 lg:gap-7 text-xs font-mono uppercase tracking-[0.11em] leading-none text-[#9aa8a0] min-w-0">
               {navLinks.map(link => (
                 <button
                   key={link.id}
                   onClick={() => handleNavClick(link.id)}
-                  className="hover:text-white transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer py-1 border-b border-transparent hover:border-white/70"
+                  className="hover:text-white transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer py-1.5 border-b border-transparent hover:border-white/70"
                 >
                   {link.label}
                 </button>
@@ -153,7 +153,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   playTactileClick();
                   onOpenTracker();
                 }}
-                className="text-[#c8d8cf] hover:text-white transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer py-1 border-b border-transparent hover:border-emerald-400/70"
+                className="text-[#c8d8cf] hover:text-white transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer py-1.5 border-b border-transparent hover:border-emerald-400/70"
                 title="Track active shipment status"
               >
                 Track Order
@@ -161,7 +161,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </nav>
 
             {/* Zone 3: Aligned Frosted Controls */}
-            <div className="flex items-center gap-1 lg:gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {/* Currency Switcher */}
               <div ref={currencyRef} className="relative">
                 <button

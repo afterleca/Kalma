@@ -150,200 +150,200 @@ const ProductModalInner: React.FC<{
         </div>
 
         {/* Purchase Module Right */}
-        <div className="md:col-span-6 space-y-6">
+        <div className="md:col-span-6 space-y-5">
           <div>
-            <div className="flex items-center justify-between text-xs text-[#95ab9f] font-mono uppercase tracking-wider mb-1.5">
+            <div className="flex items-center justify-between text-xs text-[#95ab9f] font-mono uppercase tracking-[0.1em] mb-2">
               <span>{product.origin}</span>
-              <span className="text-white font-bold tabular-nums">{product.gsm} GSM Spec</span>
+              <span className="text-white font-semibold tabular-nums">{product.gsm} GSM Spec</span>
             </div>
 
-                  <h2 id="product-title" className="font-display text-2xl sm:text-[32px] font-semibold text-white tracking-tight leading-tight">
-                    {product.name}
-                  </h2>
+            <h2 id="product-title" className="font-display text-2xl sm:text-[32px] font-semibold text-white tracking-[-0.02em] leading-[1.12] text-balance">
+              {product.name}
+            </h2>
 
-                  <p className="font-mono text-xl sm:text-2xl font-bold text-white mt-2 tabular-nums">
-                    {formatCurrency(product.priceUSD, currency)}
-                  </p>
+            <p className="font-mono text-xl sm:text-2xl font-semibold text-white mt-2.5 tabular-nums">
+              {formatCurrency(product.priceUSD, currency)}
+            </p>
+          </div>
+
+          <p className="text-[15px] text-[#c2d1c9] leading-[1.68] font-sans max-w-[52ch]">
+            {product.description}
+          </p>
+
+          {/* Color Selector */}
+          <div>
+            <div className="flex items-center justify-between text-xs font-mono mb-2.5">
+              <span className="text-[#95ab9f] uppercase tracking-[0.08em]">Colorway</span>
+              <span className="text-white font-semibold uppercase">{selectedColor}</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {product.colors.map(color => (
+                <button
+                  key={color.name}
+                  onClick={() => {
+                    playTactileClick();
+                    setSelectedColor(color.name);
+                  }}
+                  className={`flex items-center gap-2 rounded-xl h-10 px-3.5 text-xs font-mono uppercase tracking-[0.04em] transition-colors cursor-pointer whitespace-nowrap ${
+                    selectedColor === color.name
+                      ? 'btn-frosted-light font-semibold'
+                      : 'btn-frosted text-[#b8ccc2]'
+                  }`}
+                >
+                  <span
+                    className="w-2.5 h-2.5 rounded-sm border border-black/40"
+                    style={{ backgroundColor: color.hex }}
+                  />
+                  <span>{color.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Size Selector */}
+          <div>
+            <div className="flex items-center justify-between text-xs font-mono mb-2.5">
+              <span className="text-[#95ab9f] uppercase tracking-[0.08em]">Select Size</span>
+              <button
+                onClick={() => {
+                  playTactileClick();
+                  onOpenSizeGuide();
+                }}
+                className="flex items-center gap-1.5 text-emerald-300 hover:text-white hover:underline cursor-pointer uppercase tracking-[0.06em]"
+              >
+                <Ruler className="w-3.5 h-3.5" />
+                <span>Size Guide</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-5 gap-2">
+              {product.sizes.map(size => (
+                <button
+                  key={size}
+                  onClick={() => {
+                    playTactileClick();
+                    setSelectedSize(size);
+                  }}
+                  className={`h-10 rounded-xl text-xs font-mono font-semibold uppercase transition-colors cursor-pointer tabular-nums ${
+                    selectedSize === size
+                      ? 'btn-frosted-light'
+                      : 'btn-frosted text-[#b8ccc2]'
+                  }`}
+                >
+                  {size}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Quantity Stepper & Frosted Add to Cart CTA */}
+          <div className="flex items-center gap-2.5 pt-2">
+            <div className="flex items-center glossy-obsidian-well rounded-xl h-11 font-mono text-xs overflow-hidden shrink-0">
+              <button
+                onClick={() => {
+                  playTactileClick();
+                  setQuantity(Math.max(1, quantity - 1));
+                }}
+                className="w-9 h-full flex items-center justify-center text-[#9bb0a5] hover:text-white transition-colors cursor-pointer"
+                aria-label="Decrease quantity"
+              >
+                -
+              </button>
+              <span className="w-8 text-center text-white font-semibold tabular-nums">{quantity}</span>
+              <button
+                onClick={() => {
+                  playTactileClick();
+                  setQuantity(quantity + 1);
+                }}
+                className="w-9 h-full flex items-center justify-center text-[#9bb0a5] hover:text-white transition-colors cursor-pointer"
+                aria-label="Increase quantity"
+              >
+                +
+              </button>
+            </div>
+
+            <button
+              onClick={handleAdd}
+              className="btn-frosted-light rounded-xl flex-1 h-11 px-5 font-mono text-xs uppercase tracking-[0.08em] font-bold cursor-pointer whitespace-nowrap"
+            >
+              <ShoppingCart className="w-3.5 h-3.5 text-black" />
+              <span className="tabular-nums">Add to Cart · {formatCurrency(product.priceUSD * quantity, currency)}</span>
+            </button>
+
+            <button
+              onClick={() => {
+                playTactileClick();
+                onToggleWishlist(product);
+              }}
+              className={`h-11 w-11 shrink-0 rounded-xl transition-colors cursor-pointer ${
+                isWishlisted
+                  ? 'btn-frosted-light'
+                  : 'btn-frosted text-[#b8ccc2]'
+              }`}
+              aria-label="Toggle wishlist"
+            >
+              <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
+            </button>
+          </div>
+
+          {/* Spec Tabs */}
+          <div className="pt-4 border-t border-white/10">
+            <div className="flex border-b border-white/10 text-xs font-mono">
+              <button
+                onClick={() => setActiveTab('details')}
+                className={`pb-2.5 mr-6 uppercase tracking-[0.06em] transition-colors border-b-2 cursor-pointer ${
+                  activeTab === 'details'
+                    ? 'border-emerald-400 text-white font-semibold'
+                    : 'border-transparent text-[#85998f] hover:text-white'
+                }`}
+              >
+                Architecture
+              </button>
+              <button
+                onClick={() => setActiveTab('fabric')}
+                className={`pb-2.5 mr-6 uppercase tracking-[0.06em] transition-colors border-b-2 cursor-pointer ${
+                  activeTab === 'fabric'
+                    ? 'border-emerald-400 text-white font-semibold'
+                    : 'border-transparent text-[#85998f] hover:text-white'
+                }`}
+              >
+                Textiles
+              </button>
+              <button
+                onClick={() => setActiveTab('care')}
+                className={`pb-2.5 uppercase tracking-[0.06em] transition-colors border-b-2 cursor-pointer ${
+                  activeTab === 'care'
+                    ? 'border-emerald-400 text-white font-semibold'
+                    : 'border-transparent text-[#85998f] hover:text-white'
+                }`}
+              >
+                Care Protocol
+              </button>
+            </div>
+
+            <div className="py-3.5 text-sm text-[#a2b3aa] leading-[1.65] font-sans">
+              {activeTab === 'details' && (
+                <div className="space-y-1.5">
+                  <p><strong className="text-white font-medium">Profile:</strong> {product.silhouette}</p>
+                  <p><strong className="text-white font-medium">Provenance:</strong> Constructed in {product.origin}</p>
+                  <p><strong className="text-white font-medium">Hardware:</strong> CNC Milled Anodized Alloy</p>
                 </div>
-
-                <p className="text-[15px] sm:text-base text-[#c2d1c9] leading-[1.7] font-sans">
-                  {product.description}
-                </p>
-
-                {/* Color Selector */}
-                <div>
-                  <div className="flex items-center justify-between text-[13px] font-mono mb-2.5">
-                    <span className="text-[#95ab9f] uppercase">Colorway:</span>
-                    <span className="text-white font-bold uppercase">{selectedColor}</span>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {product.colors.map(color => (
-                      <button
-                        key={color.name}
-                        onClick={() => {
-                          playTactileClick();
-                          setSelectedColor(color.name);
-                        }}
-                        className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-mono uppercase transition-colors cursor-pointer ${
-                          selectedColor === color.name
-                            ? 'btn-frosted-light font-bold'
-                            : 'btn-frosted text-[#b8ccc2]'
-                        }`}
-                      >
-                        <span
-                          className="w-2.5 h-2.5 rounded-sm border border-black/40"
-                          style={{ backgroundColor: color.hex }}
-                        />
-                        <span>{color.name}</span>
-                      </button>
-                    ))}
-                  </div>
+              )}
+              {activeTab === 'fabric' && (
+                <div className="space-y-1.5">
+                  <p><strong className="text-white font-medium">Material:</strong> {product.fabric}</p>
+                  <p><strong className="text-white font-medium">Weight Density:</strong> {product.gsm} GSM</p>
                 </div>
-
-                {/* Size Selector */}
-                <div>
-                  <div className="flex items-center justify-between text-[13px] font-mono mb-2.5">
-                    <span className="text-[#95ab9f] uppercase">Select Dimension:</span>
-                    <button
-                      onClick={() => {
-                        playTactileClick();
-                        onOpenSizeGuide();
-                      }}
-                      className="flex items-center gap-1 text-emerald-300 hover:text-white hover:underline cursor-pointer"
-                    >
-                      <Ruler className="w-3.5 h-3.5" />
-                      <span>DIMENSION CHART</span>
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-5 gap-1.5">
-                    {product.sizes.map(size => (
-                      <button
-                        key={size}
-                        onClick={() => {
-                          playTactileClick();
-                          setSelectedSize(size);
-                        }}
-                        className={`py-2 rounded-xl text-xs font-mono font-bold uppercase transition-colors cursor-pointer ${
-                          selectedSize === size
-                            ? 'btn-frosted-light'
-                            : 'btn-frosted text-[#b8ccc2]'
-                        }`}
-                      >
-                        {size}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Quantity Stepper & Frosted Add to Cart CTA */}
-                <div className="flex items-center gap-2 pt-2">
-                  <div className="flex items-center glossy-obsidian-well rounded-xl font-mono text-xs overflow-hidden">
-                    <button
-                      onClick={() => {
-                        playTactileClick();
-                        setQuantity(Math.max(1, quantity - 1));
-                      }}
-                      className="px-3 py-3 text-[#9bb0a5] hover:text-white transition-colors cursor-pointer"
-                      aria-label="Decrease quantity"
-                    >
-                      -
-                    </button>
-                    <span className="px-3 py-3 text-white font-bold tabular-nums">{quantity}</span>
-                    <button
-                      onClick={() => {
-                        playTactileClick();
-                        setQuantity(quantity + 1);
-                      }}
-                      className="px-3 py-3 text-[#9bb0a5] hover:text-white transition-colors cursor-pointer"
-                      aria-label="Increase quantity"
-                    >
-                      +
-                    </button>
-                  </div>
-
-                  <button
-                    onClick={handleAdd}
-                    className="btn-frosted-light rounded-xl flex-1 py-3 px-5 font-mono text-xs uppercase tracking-wider font-bold cursor-pointer"
-                  >
-                    <ShoppingCart className="w-3.5 h-3.5 text-black" />
-                    <span>ADD TO CART · {formatCurrency(product.priceUSD * quantity, currency)}</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      playTactileClick();
-                      onToggleWishlist(product);
-                    }}
-                    className={`p-3 rounded-xl transition-colors cursor-pointer ${
-                      isWishlisted
-                        ? 'btn-frosted-light'
-                        : 'btn-frosted text-[#b8ccc2]'
-                    }`}
-                    aria-label="Toggle wishlist"
-                  >
-                    <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
-                  </button>
-                </div>
-
-                {/* Spec Tabs */}
-                <div className="pt-4 border-t border-white/10">
-                  <div className="flex border-b border-white/10 text-xs font-mono">
-                    <button
-                      onClick={() => setActiveTab('details')}
-                      className={`pb-2 mr-6 uppercase transition-colors border-b-2 cursor-pointer ${
-                        activeTab === 'details'
-                          ? 'border-emerald-400 text-white font-bold'
-                          : 'border-transparent text-[#7d9187] hover:text-white'
-                      }`}
-                    >
-                      Architecture
-                    </button>
-                    <button
-                      onClick={() => setActiveTab('fabric')}
-                      className={`pb-2 mr-6 uppercase transition-colors border-b-2 cursor-pointer ${
-                        activeTab === 'fabric'
-                          ? 'border-emerald-400 text-white font-bold'
-                          : 'border-transparent text-[#7d9187] hover:text-white'
-                      }`}
-                    >
-                      Textiles
-                    </button>
-                    <button
-                      onClick={() => setActiveTab('care')}
-                      className={`pb-2 uppercase transition-colors border-b-2 cursor-pointer ${
-                        activeTab === 'care'
-                          ? 'border-emerald-400 text-white font-bold'
-                          : 'border-transparent text-[#7d9187] hover:text-white'
-                      }`}
-                    >
-                      Care Protocol
-                    </button>
-                  </div>
-
-                  <div className="py-3 text-sm text-[#9bb0a5] leading-relaxed font-sans">
-                    {activeTab === 'details' && (
-                      <div className="space-y-1.5">
-                        <p><strong className="text-white font-medium">Profile:</strong> {product.silhouette}</p>
-                        <p><strong className="text-white font-medium">Provenance:</strong> Constructed in {product.origin}</p>
-                        <p><strong className="text-white font-medium">Hardware:</strong> CNC Milled Anodized Alloy</p>
-                      </div>
-                    )}
-                    {activeTab === 'fabric' && (
-                      <div className="space-y-1.5">
-                        <p><strong className="text-white font-medium">Material:</strong> {product.fabric}</p>
-                        <p><strong className="text-white font-medium">Weight Density:</strong> {product.gsm} GSM</p>
-                      </div>
-                    )}
-                    {activeTab === 'care' && (
-                      <ul className="list-disc list-inside space-y-1 text-[#8da397]">
-                        {product.care.map((c, i) => (
-                          <li key={i}>{c}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </div>
+              )}
+              {activeTab === 'care' && (
+                <ul className="list-disc list-inside space-y-1 text-[#95a89e]">
+                  {product.care.map((c, i) => (
+                    <li key={i}>{c}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </motion.div>

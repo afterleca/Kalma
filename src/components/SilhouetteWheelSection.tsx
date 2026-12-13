@@ -73,9 +73,7 @@ const WheelCapsule: React.FC<WheelCapsuleProps> = React.memo(
         <SafeImage
           src={product.image}
           alt={product.name}
-          className={`w-full h-full object-cover transition-[filter] duration-200 pointer-events-none ${
-            isActive ? 'grayscale-0' : 'grayscale-[70%]'
-          }`}
+          className="w-full h-full object-cover transition-transform duration-200 pointer-events-none"
         />
         <span
           className={`absolute bottom-0 inset-x-0 text-[9px] font-mono text-center py-0.5 tabular-nums transition-colors pointer-events-none ${
@@ -356,28 +354,28 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
   return (
     <section
       id="wheel"
-      className="py-14 lg:py-20 bg-transparent border-b border-white/10 relative overflow-hidden"
+      className="py-16 lg:py-20 bg-transparent border-b border-white/10 relative overflow-hidden"
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-8 relative z-10">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 lg:gap-12 mb-10">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-[#7ea88f] mb-1.5">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-[#7ea88f] mb-2">
               <Compass className="w-3.5 h-3.5 text-emerald-300" />
               <span>02 · Kinetic Wardrobe Chronometer</span>
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold text-white tracking-tight text-balance">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-white tracking-[-0.02em] leading-[1.12] text-balance">
               Silhouette Wheel
             </h2>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <span className="hidden sm:inline-block font-mono text-xs text-[#7a9084] tabular-nums mr-1">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <span className="hidden sm:inline-block font-mono text-xs text-[#8a9b92] tabular-nums mr-1">
               {String(activeAzimuth).padStart(3, '0')}°
             </span>
             <button
               onClick={() => handleStep(-1)}
-              className="btn-frosted rounded-xl h-9 px-3.5 text-xs font-mono uppercase cursor-pointer whitespace-nowrap"
+              className="btn-frosted rounded-xl h-10 px-4 text-xs font-mono uppercase tracking-[0.08em] cursor-pointer whitespace-nowrap"
               aria-label="Rotate wheel counter-clockwise"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -385,7 +383,7 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
             </button>
             <button
               onClick={() => handleStep(1)}
-              className="btn-frosted rounded-xl h-9 px-3.5 text-xs font-mono uppercase cursor-pointer whitespace-nowrap"
+              className="btn-frosted rounded-xl h-10 px-4 text-xs font-mono uppercase tracking-[0.08em] cursor-pointer whitespace-nowrap"
               aria-label="Rotate wheel clockwise"
             >
               <span>Next</span>
@@ -394,13 +392,13 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left: Glossy Obsidian Archive Index */}
           <div className="lg:col-span-5 order-2 lg:order-1">
-            <div className="glossy-obsidian-panel rounded-3xl p-3.5 sm:p-4 space-y-1.5 relative overflow-hidden">
-              <div className="relative z-10 px-3 py-2 flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.16em] text-emerald-300/85 border-b border-white/10 mb-2">
+            <div className="glossy-obsidian-panel rounded-3xl p-4 sm:p-5 space-y-1.5 relative overflow-hidden">
+              <div className="relative z-10 px-3 py-2 flex items-center justify-between text-xs font-mono uppercase tracking-[0.12em] text-emerald-300/90 border-b border-white/10 mb-2">
                 <span>Archive Index</span>
-                <span className="tabular-nums text-white font-bold">
+                <span className="tabular-nums text-white font-semibold">
                   0{activeIndex + 1} / 0{total} · {String(activeAzimuth).padStart(3, '0')}°
                 </span>
               </div>
@@ -412,10 +410,10 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
                     <button
                       key={prod.id}
                       onClick={() => selectIndex(idx)}
-                      className={`relative w-full text-left px-2.5 py-2 rounded-2xl transition-colors duration-150 flex items-center justify-between gap-3 cursor-pointer ${
+                      className={`relative w-full text-left px-3 py-2.5 rounded-2xl transition-colors duration-150 flex items-center justify-between gap-3 cursor-pointer ${
                         isActive
                           ? 'text-[#050806]'
-                          : 'text-[#b8ccc2] hover:text-white hover:bg-white/[0.06]'
+                          : 'text-[#c2d1c9] hover:text-white hover:bg-white/[0.06]'
                       }`}
                     >
                       {isActive && (
@@ -427,25 +425,25 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
                         />
                       )}
 
-                      <div className="relative z-10 flex items-center gap-2.5 min-w-0">
+                      <div className="relative z-10 flex items-center gap-3 min-w-0">
                         <div
-                          className={`w-9 h-9 rounded-xl overflow-hidden border shrink-0 transition-colors ${
+                          className={`w-10 h-10 rounded-xl overflow-hidden border shrink-0 transition-colors ${
                             isActive ? 'border-[#0a2319]/25' : 'border-white/15 bg-black/60'
                           }`}
                         >
                           <SafeImage
                             src={prod.image}
                             alt={prod.name}
-                            className={`w-full h-full object-cover ${isActive ? '' : 'grayscale opacity-80'}`}
+                            className="w-full h-full object-cover"
                           />
                         </div>
-                        <div className="min-w-0">
-                          <div className="font-sans text-xs sm:text-[13px] font-semibold truncate">
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="font-display text-[14px] font-semibold truncate leading-tight">
                             {prod.name}
                           </div>
                           <div
-                            className={`text-[10px] font-mono truncate ${
-                              isActive ? 'text-[#284737]' : 'text-[#6f8579]'
+                            className={`text-[11px] font-mono truncate leading-tight ${
+                              isActive ? 'text-[#284737]' : 'text-[#7c9085]'
                             }`}
                           >
                             0{idx + 1} · {prod.category} · {prod.gsm} GSM
@@ -454,8 +452,8 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
                       </div>
 
                       <span
-                        className={`relative z-10 font-mono text-xs tabular-nums shrink-0 ${
-                          isActive ? 'text-[#0a2319] font-bold' : 'text-[#849e90]'
+                        className={`relative z-10 font-mono text-[13px] tabular-nums shrink-0 ${
+                          isActive ? 'text-[#0a2319] font-bold' : 'text-[#9bb0a5]'
                         }`}
                       >
                         {formatCurrency(prod.priceUSD, currency)}
@@ -652,7 +650,7 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
               </motion.div>
 
               {/* Center Inspection Turret (Zero-stall live viewfinder hub) */}
-              <div className="relative z-20 w-44 sm:w-64 bg-[#07090b]/94 bg-[linear-gradient(168deg,rgba(255,255,255,0.13)_0%,rgba(255,255,255,0.03)_28%,rgba(0,0,0,0.42)_100%)] border border-white/18 rounded-3xl p-3 sm:p-4 text-center flex flex-col items-center space-y-2 sm:space-y-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.26),0_22px_56px_rgba(0,0,0,0.9)]">
+              <div className="relative z-20 w-48 sm:w-[272px] bg-[#07090b]/94 bg-[linear-gradient(168deg,rgba(255,255,255,0.13)_0%,rgba(255,255,255,0.03)_28%,rgba(0,0,0,0.42)_100%)] border border-white/18 rounded-3xl p-3.5 sm:p-5 text-center flex flex-col items-center space-y-2.5 sm:space-y-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.26),0_22px_56px_rgba(0,0,0,0.9)]">
                 {/* Circular Aperture Garment Lens */}
                 <div className="relative w-20 h-20 sm:w-28 sm:h-28 rounded-full p-1 border border-emerald-300/40 bg-black/85 shadow-[0_0_26px_rgba(64,145,108,0.24)]">
                   <motion.div
@@ -670,15 +668,15 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
                   </motion.div>
                 </div>
 
-                <div className="space-y-0.5 w-full">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-300 tabular-nums">
-                    0{activeIndex + 1} · {activeProduct.gsm} GSM · {String(activeAzimuth).padStart(3, '0')}°
+                <div className="space-y-1 w-full">
+                  <div className="text-[11px] font-mono uppercase tracking-[0.08em] text-emerald-300 tabular-nums">
+                    0{activeIndex + 1} · {activeProduct.gsm} GSM
                   </div>
-                  <h3 className="font-display text-sm sm:text-base font-semibold text-white line-clamp-1">
+                  <h3 className="font-display text-sm sm:text-base font-semibold text-white line-clamp-1 leading-tight px-1">
                     {activeProduct.name}
                   </h3>
                   <div className="flex items-center justify-center gap-2 pt-0.5">
-                    <span className="font-mono text-xs sm:text-sm font-bold text-white tabular-nums">
+                    <span className="font-mono text-sm sm:text-base font-semibold text-white tabular-nums">
                       {formatCurrency(activeProduct.priceUSD, currency)}
                     </span>
                     <div className="flex items-center gap-1">
@@ -696,7 +694,7 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
 
                 <div
                   data-wheel-interactive="true"
-                  className="flex items-center gap-1.5 w-full pt-0.5"
+                  className="flex items-center gap-2 w-full pt-0.5"
                 >
                   <button
                     type="button"
@@ -705,7 +703,7 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
                       playTactileClick();
                       onSelectProduct(activeProduct);
                     }}
-                    className="btn-frosted-light rounded-2xl flex-1 h-9 px-3 text-[11px] font-mono font-bold uppercase tracking-wider cursor-pointer whitespace-nowrap"
+                    className="btn-frosted-light rounded-2xl flex-1 h-9 px-3 text-xs font-mono font-semibold uppercase tracking-[0.08em] cursor-pointer whitespace-nowrap"
                   >
                     <span>Inspect</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -727,8 +725,8 @@ export const SilhouetteWheelSection: React.FC<SilhouetteWheelSectionProps> = ({
               </div>
             </div>
 
-            <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[#7a9084]">
-              Swipe or flick dial anywhere · Tap piece to lock
+            <p className="mt-4 font-mono text-xs tracking-[0.08em] text-[#84998d] text-center">
+              Drag or flick dial anywhere · Tap a piece to inspect
             </p>
           </div>
         </div>

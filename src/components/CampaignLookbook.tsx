@@ -26,20 +26,20 @@ export const CampaignLookbook: React.FC<CampaignLookbookProps> = ({
   const activeProduct = activeHotspot ? products.find(p => p.id === activeHotspot.productId) : null;
 
   return (
-    <section id="lookbook" className="py-14 lg:py-16 bg-transparent border-b border-white/10">
+    <section id="lookbook" className="py-16 lg:py-20 bg-transparent border-b border-white/10">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-8">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 lg:gap-12 mb-10">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-[#7ea88f] mb-1.5">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-[#7ea88f] mb-2">
               <Crosshair className="w-3.5 h-3.5 text-white animate-spin-reticle" />
               <span>03 · Campaign Dossier</span>
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold text-white tracking-tight text-balance">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-white tracking-[-0.02em] leading-[1.12] text-balance">
               Campaign 04: Silence &amp; Void
             </h2>
           </div>
-          <p className="text-sm text-[#999999] max-w-md font-sans leading-relaxed">
+          <p className="text-[15px] text-[#9ea8a3] max-w-md font-sans leading-[1.6]">
             Select coordinate markers on the campaign frame to inspect garment specifications, textile density, and pricing.
           </p>
         </div>
@@ -52,7 +52,7 @@ export const CampaignLookbook: React.FC<CampaignLookbookProps> = ({
               <SafeImage
                 src={LOOKBOOK_IMAGE}
                 alt="Kalma Campaign 04 Models in brutalist space"
-                className="w-full h-full object-cover object-center filter grayscale-[25%] contrast-[1.06]"
+                className="w-full h-full object-cover object-center filter contrast-[1.04]"
               />
 
               {/* Coordinate Target Pins */}
@@ -125,7 +125,7 @@ export const CampaignLookbook: React.FC<CampaignLookbookProps> = ({
                       <SafeImage
                         src={activeProduct.image}
                         alt={activeProduct.name}
-                        className="w-full h-full object-cover filter grayscale-[12%]"
+                        className="w-full h-full object-cover"
                       />
                       <div className="absolute bottom-2.5 right-2.5 px-2.5 py-1 bg-black/70 backdrop-blur-md border border-white/20 rounded-lg text-xs font-mono font-bold text-white tabular-nums">
                         {formatCurrency(activeProduct.priceUSD, currency)}
@@ -133,10 +133,10 @@ export const CampaignLookbook: React.FC<CampaignLookbookProps> = ({
                     </div>
 
                     <div>
-                      <h3 className="font-display text-lg sm:text-xl font-semibold text-white tracking-tight">
+                      <h3 className="font-display text-xl font-semibold text-white tracking-[-0.015em] leading-snug">
                         {activeProduct.name}
                       </h3>
-                      <p className="text-sm text-[#999999] mt-1.5 line-clamp-2 leading-relaxed font-sans">
+                      <p className="text-[15px] text-[#a2b0a9] mt-2 line-clamp-2 leading-[1.6] font-sans">
                         {activeProduct.description}
                       </p>
                     </div>

@@ -41,20 +41,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <SafeImage
           src={product.image}
           alt={product.name}
-          className="w-full h-full object-cover object-center will-change-transform transition-[transform,filter] duration-500 ease-[cubic-bezier(0.22,1,0.3,1)] filter grayscale-[15%] contrast-[1.06] group-hover:grayscale-0 group-hover:scale-[1.03]"
+          className="w-full h-full object-cover object-center will-change-transform transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.3,1)] filter contrast-[1.04] group-hover:scale-[1.03]"
         />
 
-        {/* Top Category & New Drop Tags */}
-        <div className="absolute top-3 left-3 right-14 flex items-center gap-1.5 flex-wrap z-10 pointer-events-none">
-          <div className="bg-black/62 backdrop-blur-md border border-white/18 rounded-lg px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[#edf2ee] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
-            {product.category}
+        {/* Single subtle New Drop callout when applicable (no double pill sandwich) */}
+        {product.isNewDrop && (
+          <div className="absolute top-3.5 left-3.5 z-10 pointer-events-none bg-black/70 backdrop-blur-md border border-emerald-400/40 rounded-lg px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-emerald-200">
+            New Drop
           </div>
-          {product.isNewDrop && (
-            <div className="bg-emerald-950/85 backdrop-blur-md border border-emerald-400/45 rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">
-              New Drop
-            </div>
-          )}
-        </div>
+        )}
 
         {/* Frosted Wishlist Button */}
         <button
@@ -63,7 +58,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             playTactileClick();
             onToggleWishlist(product);
           }}
-          className={`absolute top-3 right-3 h-9 w-9 rounded-xl transition-colors cursor-pointer z-10 ${
+          className={`absolute top-3.5 right-3.5 h-9 w-9 rounded-xl transition-colors cursor-pointer z-10 ${
             isWishlisted
               ? 'btn-frosted-light'
               : 'btn-frosted text-[#c2d4ca] hover:text-white'
@@ -74,7 +69,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </button>
 
         {/* Frosted Hover Action Bar */}
-        <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.3,1)] transform translate-y-1.5 group-hover:translate-y-0 z-10">
+        <div className="absolute inset-x-3.5 bottom-3.5 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.3,1)] transform translate-y-1.5 group-hover:translate-y-0 z-10">
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -103,34 +98,34 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
       </div>
 
-      {/* Uniform Card Body */}
-      <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between gap-4 border-t border-white/12">
+      {/* Uniform Card Body with Clean Vertical Axis */}
+      <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between gap-5 border-t border-white/10">
         <div>
-          <div className="flex items-center justify-between text-xs text-[#95a59d] font-mono mb-2">
-            <span>{product.origin}</span>
-            <span className="text-[#dce4e0] tabular-nums font-medium">{product.gsm} GSM</span>
+          <div className="flex items-center justify-between gap-3 text-xs text-[#8d9d94] font-mono mb-2">
+            <span className="uppercase tracking-[0.06em] truncate">{product.category}</span>
+            <span className="text-[#c8d4ce] tabular-nums shrink-0">{product.gsm} GSM</span>
           </div>
 
           <h3
             onClick={handleProductClick}
-            className="font-display font-semibold text-white text-lg sm:text-[19px] group-hover:text-emerald-300 transition-colors cursor-pointer line-clamp-1 leading-snug tracking-tight"
+            className="font-display font-semibold text-white text-lg sm:text-[19px] group-hover:text-emerald-300 transition-colors cursor-pointer line-clamp-1 leading-snug tracking-[-0.015em]"
           >
             {product.name}
           </h3>
 
-          <p className="text-sm text-[#aab8b0] line-clamp-2 mt-1.5 font-sans font-normal leading-relaxed">
+          <p className="text-sm text-[#a2b0a9] line-clamp-2 mt-1.5 font-sans font-normal leading-[1.55]">
             {product.tagline}
           </p>
         </div>
 
         {/* Baseline Price & Swatches Row */}
-        <div className="pt-3.5 border-t border-white/10 flex items-center justify-between">
+        <div className="pt-3.5 border-t border-white/10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="font-mono text-base sm:text-lg font-bold text-white tabular-nums">
+            <span className="font-mono text-base sm:text-[17px] font-semibold text-white tabular-nums leading-none">
               {formatCurrency(product.priceUSD, currency)}
             </span>
             {!product.inStock && (
-              <span className="text-xs font-mono uppercase text-[#ff7777]">
+              <span className="text-xs font-mono uppercase text-[#ff7777] leading-none">
                 Sold Out
               </span>
             )}
