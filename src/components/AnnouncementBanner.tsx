@@ -1,29 +1,31 @@
 import React from 'react';
 
 export const AnnouncementBanner: React.FC = () => {
-  const marqueeItems = [
-    'Drop 04: Archival Division',
-    'Heavyweight 500 GSM Wakayama Fleece',
-    '3-Layer Schoeller Ripstop',
-    'Complimentary Worldwide Courier Over $250',
-    'Code KALMA10 for 10% Off First Order',
-    'Lifetime Reinforced Seam Guarantee',
-  ];
-
   return (
     <aside
       aria-label="Store Announcement"
-      className="relative h-8 flex items-center bg-black text-[#9a9a9a] text-[11px] font-mono uppercase tracking-[0.16em] border-b border-[#1c1c1c] overflow-hidden select-none"
+      className="relative h-8 flex items-center justify-between px-4 sm:px-8 bg-black text-[#88978f] text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.16em] border-b border-[#1c1c1c] overflow-hidden select-none"
     >
-      <div className="animate-marquee flex items-center whitespace-nowrap">
-        {[...marqueeItems, ...marqueeItems].map((item, idx) => (
-          <div key={idx} className="flex items-center">
-            <span className="text-[#c8d1cc] hover:text-white transition-colors px-4">
-              {item}
-            </span>
-            <span className="text-[#40916c]/70" aria-hidden="true">·</span>
-          </div>
-        ))}
+      {/* Left: Atelier Status */}
+      <div className="flex items-center gap-2">
+        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+        <span className="text-[#c2cec7] font-medium">DROP 04 LIVE</span>
+        <span className="text-[#404b46] hidden sm:inline">·</span>
+        <span className="hidden sm:inline text-[#7a8c83]">TOKYO ATELIER ARCHIVE</span>
+      </div>
+
+      {/* Center: Material Specification */}
+      <div className="hidden md:flex items-center gap-2 text-[#9daea4]">
+        <span>500 GSM WAKAYAMA FLEECE</span>
+        <span className="text-[#404b46]">·</span>
+        <span>SCHOELLER 3-LAYER DWR</span>
+      </div>
+
+      {/* Right: Promotion & Courier */}
+      <div className="flex items-center gap-2">
+        <span className="text-[#c2cec7]">COMPLIMENTARY SHIPPING OVER $250</span>
+        <span className="text-[#404b46] hidden sm:inline">·</span>
+        <span className="text-emerald-400 font-bold hidden sm:inline">CODE: KALMA10</span>
       </div>
     </aside>
   );

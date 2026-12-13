@@ -85,6 +85,46 @@ export function playIntroApertureSound() {
   }
 }
 
+export function playApertureShutterReleaseSound() {
+  try {
+    const ctx = getAudioContext();
+    const now = ctx.currentTime;
+
+    // Optical shutter mechanical latch impulse (1100Hz -> 220Hz)
+    const clickOsc = ctx.createOscillator();
+    const clickGain = ctx.createGain();
+    clickOsc.type = 'triangle';
+    clickOsc.frequency.setValueAtTime(1100, now);
+    clickOsc.frequency.exponentialRampToValueAtTime(220, now + 0.045);
+
+    clickGain.gain.setValueAtTime(0.065, now);
+    clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+
+    clickOsc.connect(clickGain);
+    clickGain.connect(ctx.destination);
+    clickOsc.start(now);
+    clickOsc.stop(now + 0.055);
+
+    // Deep hydraulic aperture release breath (92Hz -> 32Hz)
+    const subOsc = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    subOsc.type = 'sine';
+    subOsc.frequency.setValueAtTime(92, now + 0.02);
+    subOsc.frequency.exponentialRampToValueAtTime(32, now + 0.5);
+
+    subGain.gain.setValueAtTime(0.001, now + 0.02);
+    subGain.gain.linearRampToValueAtTime(0.08, now + 0.06);
+    subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+
+    subOsc.connect(subGain);
+    subGain.connect(ctx.destination);
+    subOsc.start(now + 0.02);
+    subOsc.stop(now + 0.58);
+  } catch {
+    // Safe fallback
+  }
+}
+
 export function playAddedToCartTone() {
   try {
     const ctx = getAudioContext();
