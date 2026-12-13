@@ -4,6 +4,7 @@ import { formatCurrency } from '../utils/shopLogic';
 
 export interface AutoEmailStatus {
   configured: boolean;
+  reachable: boolean;
   senderHint: string | null;
 }
 
@@ -806,15 +807,16 @@ export async function checkAutoEmailStatus(): Promise<AutoEmailStatus> {
       headers: { Accept: 'application/json' },
     });
     if (!res.ok || !isJsonRes(res)) {
-      return { configured: false, senderHint: null };
+      return { configured: false, reachable: false, senderHint: null };
     }
     const data = (await res.json()) as { configured?: boolean; senderHint?: string | null };
     return {
       configured: Boolean(data.configured),
+      reachable: true,
       senderHint: data.senderHint ?? null,
     };
   } catch {
-    return { configured: false, senderHint: null };
+    return { configured: false, reachable: false, senderHint: null };
   }
 }
 

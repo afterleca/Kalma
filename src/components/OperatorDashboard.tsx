@@ -36,6 +36,7 @@ interface OperatorDashboardProps {
   gmailTokenReady: boolean;
   isGmailSigningIn: boolean;
   autoEmailConfigured: boolean;
+  autoEmailReachable: boolean | null;
   autoEmailSenderHint: string | null;
   mailedInvoices: Record<string, string>;
   mailedStatuses: Record<string, string>;
@@ -63,6 +64,7 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
   gmailTokenReady,
   isGmailSigningIn,
   autoEmailConfigured,
+  autoEmailReachable,
   autoEmailSenderHint,
   mailedInvoices,
   mailedStatuses,
@@ -468,14 +470,12 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
           >
             <span className="bullet-icon">▪</span>
             <span>
-              DISCORD ALERTS{' '}
-              {discordReachable === false
+              ALERTS &amp; SMTP{' '}
+              {discordReachable === false && autoEmailReachable === false
                 ? '[ OFFLINE ]'
-                : discordConfigured === true
+                : discordConfigured === true || autoEmailConfigured
                 ? '[ ACTIVE ]'
-                : discordConfigured === false
-                ? '[ SETUP ]'
-                : ''}
+                : '[ SETUP ]'}
             </span>
           </button>
         </div>
@@ -523,18 +523,20 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                   <span>Auto-email on status change</span>
                 </label>
 
-                {autoEmailConfigured ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playTactileClick();
-                      setActiveTab('alerts');
-                    }}
-                    className="btn-frosted rounded-xl px-3.5 py-2 text-[11px] uppercase font-bold tracking-wider text-[#74c69d] cursor-pointer"
-                  >
-                    SMTP Settings
-                  </button>
-                ) : !gmailTokenReady ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playTactileClick();
+                    setActiveTab('alerts');
+                  }}
+                  className={`btn-frosted rounded-xl px-3.5 py-2 text-[11px] uppercase font-bold tracking-wider cursor-pointer ${
+                    autoEmailConfigured ? 'text-[#74c69d]' : 'text-[#e0b84c]'
+                  }`}
+                >
+                  {autoEmailConfigured ? 'SMTP Settings' : 'Setup SMTP'}
+                </button>
+
+                {!autoEmailConfigured && (!gmailTokenReady ? (
                   <GoogleSignInButton
                     onClick={() => {
                       playTactileClick();
@@ -554,7 +556,7 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                   >
                     Switch Gmail
                   </button>
-                )}
+                ))}
               </div>
             </div>
 
@@ -1047,32 +1049,39 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
 
                 <span
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border shrink-0 ${
-                    autoEmailConfigured
+                    autoEmailReachable === false
+                      ? 'border-[#ff4444]/60 text-[#ff8888] bg-[#1f0a0a]/80'
+                      : autoEmailConfigured
                       ? 'border-[#40916c] text-[#74c69d] bg-[#0c1a13]/80'
                       : 'border-[#c9a227]/60 text-[#e0b84c] bg-[#1a1608]/80'
                   }`}
                 >
-                  {autoEmailConfigured
+                  {autoEmailReachable === false
+                    ? 'ENDPOINT UNREACHABLE (REDEPLOY REQUIRED)'
+                    : autoEmailReachable === null
+                    ? 'CHECKING...'
+                    : autoEmailConfigured
                     ? `AUTO SMTP READY (${autoEmailSenderHint || 'ACTIVE'})`
-                    : 'APP PASSWORD NEEDED'}
+                    : 'ENV VARS NEEDED'}
                 </span>
               </div>
 
               <div className="p-4 glossy-obsidian-well rounded-xl space-y-3 text-xs font-sans text-[#b5b5b5]">
                 <div className="font-mono text-[11px] uppercase text-white font-bold">
-                  How to enable 100% automatic Gmail (2 minutes)
+                  How to enable 100% automatic Gmail on AI Studio &amp; Netlify
                 </div>
                 <ol className="list-decimal list-inside space-y-2 leading-relaxed">
                   <li>
                     In your Google Account (<strong className="text-white">{OWNER_ADMIN_EMAIL}</strong>), turn on <strong className="text-white">2-Step Verification</strong>, then search <strong className="text-white">App passwords</strong> in Google Account Security and generate a 16-letter App Password for <code className="font-mono text-white">Kalma Store</code>.
                   </li>
                   <li>
-                    Open AI Studio <strong className="text-white">Settings → Secrets</strong> (or hosting environment variables) and add{' '}
+                    Add{' '}
                     <code className="font-mono text-[#74c69d] bg-[#0c1a13] px-1.5 py-0.5 rounded">GMAIL_USER</code> (your Gmail address) and{' '}
-                    <code className="font-mono text-[#74c69d] bg-[#0c1a13] px-1.5 py-0.5 rounded">GMAIL_APP_PASSWORD</code> (the 16-character App Password).
+                    <code className="font-mono text-[#74c69d] bg-[#0c1a13] px-1.5 py-0.5 rounded">GMAIL_APP_PASSWORD</code> (the 16-character App Password) in AI Studio <strong className="text-white">Settings → Secrets</strong> AND in{' '}
+                    <strong className="text-white">Netlify → Site configuration → Environment variables</strong>.
                   </li>
                   <li>
-                    Restart or refresh once, then click <strong className="text-white">Send Test Auto-Email</strong> below to verify zero-popup delivery with your Kalma logo invoice.
+                    <strong className="text-white">Redeploy your Netlify site</strong> (Netlify Deploys → Trigger deploy) after adding the variables, then click <strong className="text-white">Send Test Auto-Email</strong> below to verify zero-popup delivery with your Kalma logo invoice.
                   </li>
                 </ol>
               </div>

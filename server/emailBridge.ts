@@ -2,19 +2,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
-import type { FirebaseAppletConfig } from './discordBridge.ts';
+import {
+  checkRateLimit,
+  isValidOrderIdFormat,
+  verifyAdminFirebaseIdToken,
+  type FirebaseAppletConfig,
+} from './discordBridge.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const KALMA_LOGO_FILE = path.resolve(
-  __dirname,
-  '..',
-  'public',
-  'assets',
-  'aistudio',
-  '1797133209992_7581f070.png'
-);
+const KALMA_LOGO_CANDIDATES = [
+  path.resolve(__dirname, '..', 'public', 'assets', 'aistudio', '1797133209992_7581f070.png'),
+  path.resolve(process.cwd(), 'public', 'assets', 'aistudio', '1797133209992_7581f070.png'),
+];
 const KALMA_LOGO_CID = 'kalma-logo@kalma.archive';
 
 const ORDER_ID_PATTERN = /^KLM-[0-9]{4,8}$/;
@@ -746,12 +747,21 @@ export function buildServerStatusUpdateHtml(
   };
 }
 
-export function hasKalmaLogoFile(): boolean {
+export function resolveKalmaLogoFile(): string | null {
   try {
-    return fs.existsSync(KALMA_LOGO_FILE);
+    for (const candidate of KALMA_LOGO_CANDIDATES) {
+      if (fs.existsSync(candidate)) {
+        return candidate;
+      }
+    }
+    return null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export function hasKalmaLogoFile(): boolean {
+  return Boolean(resolveKalmaLogoFile());
 }
 
 export async function sendMailViaGmailSmtp(opts: {
@@ -773,16 +783,16 @@ export async function sendMailViaGmailSmtp(opts: {
     },
   });
 
-  const attachments =
-    opts.includeLogo && hasKalmaLogoFile()
-      ? [
-          {
-            filename: 'kalma-logo.png',
-            path: KALMA_LOGO_FILE,
-            cid: KALMA_LOGO_CID,
-          },
-        ]
-      : [];
+  const logoPath = opts.includeLogo ? resolveKalmaLogoFile() : null;
+  const attachments = logoPath
+    ? [
+        {
+          filename: 'kalma-logo.png',
+          path: logoPath,
+          cid: KALMA_LOGO_CID,
+        },
+      ]
+    : [];
 
   const info = await transporter.sendMail({
     from: `"KALMA Atelier" <${creds.user}>`,
@@ -796,4 +806,441 @@ export async function sendMailViaGmailSmtp(opts: {
     messageId: info.messageId || 'sent',
     from: creds.user,
   };
+}
+
+const ALLOWED_ORDER_STATUSES = new Set<EmailOrderPayload['status']>([
+  'Confirmed',
+  'In Production',
+  'Dispatched',
+  'Delivered',
+  'Cancelled',
+]);
+
+export function emailJsonResponse(statusCode: number, data: unknown): {
+  statusCode: number;
+  headers: Record<string, string>;
+  body: string;
+} {
+  return {
+    statusCode,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  };
+}
+
+export function getEmailStatusPayload(): { configured: boolean; senderHint: string | null } {
+  const creds = getSmtpCredentials();
+  if (!creds) {
+    return { configured: false, senderHint: null };
+  }
+  const [localPart, domainPart] = creds.user.split('@');
+  const maskedLocal =
+    localPart.length <= 2
+      ? `${localPart[0] || '*'}*`
+      : `${localPart.slice(0, 2)}***${localPart.slice(-1)}`;
+  return {
+    configured: true,
+    senderHint: `${maskedLocal}@${domainPart}`,
+  };
+}
+
+export async function executeSendInvoice(opts: {
+  clientIp: string;
+  authHeader?: string;
+  body: any;
+  firebaseConfig: FirebaseAppletConfig;
+}): Promise<{ status: number; body: Record<string, unknown> }> {
+  try {
+    if (!checkRateLimit(`email-inv:${opts.clientIp}`, 6, 60_000)) {
+      return { status: 429, body: { ok: false, error: 'Too many email requests.' } };
+    }
+
+    const creds = getSmtpCredentials();
+    if (!creds) {
+      return {
+        status: 200,
+        body: {
+          ok: false,
+          skipped: true,
+          reason: 'Automatic Gmail SMTP is not configured on the server.',
+        },
+      };
+    }
+
+    const rawOrderId = opts.body?.orderId;
+    if (!isValidOrderIdFormat(rawOrderId)) {
+      return { status: 400, body: { ok: false, error: 'Invalid orderId format.' } };
+    }
+    const orderId = rawOrderId.trim().toUpperCase();
+
+    const hasBearer = Boolean(opts.authHeader?.startsWith('Bearer '));
+    let isAdminCaller = false;
+    let bearerIdToken: string | undefined;
+
+    if (hasBearer) {
+      const authResult = await verifyAdminFirebaseIdToken(opts.authHeader, opts.firebaseConfig);
+      if (authResult.authorized) {
+        isAdminCaller = true;
+        bearerIdToken = opts.authHeader!.slice('Bearer '.length).trim();
+      }
+    }
+
+    if (!isAdminCaller && wasInvoiceAlreadySent(orderId)) {
+      return { status: 200, body: { ok: true, deduplicated: true } };
+    }
+
+    let orderPayload: EmailOrderPayload | null = null;
+
+    if (isAdminCaller && bearerIdToken) {
+      const fullDoc = await fetchOrderFromFirestoreForEmail(orderId, opts.firebaseConfig, {
+        collectionName: 'orders',
+        bearerIdToken,
+      });
+      if (fullDoc && fullDoc.customer?.email) {
+        const email = sanitizeEmailAddress(fullDoc.customer.email);
+        if (email) {
+          orderPayload = {
+            ...fullDoc,
+            customer: {
+              fullName: fullDoc.customer.fullName || 'Valued Client',
+              email,
+              phone: fullDoc.customer.phone || '',
+              address: fullDoc.customer.address || '',
+              city: fullDoc.customer.city || '',
+              zilla: fullDoc.customer.zilla || '',
+              postalCode: fullDoc.customer.postalCode || '',
+              country: fullDoc.customer.country || 'Bangladesh',
+            },
+          };
+        }
+      } else if (opts.body?.customer?.email && Array.isArray(opts.body?.items)) {
+        const fallbackEmail = sanitizeEmailAddress(opts.body.customer.email);
+        if (fallbackEmail) {
+          orderPayload = {
+            orderId,
+            trackingNumber: String(opts.body.trackingNumber || 'Pending').slice(0, 32),
+            status: ALLOWED_ORDER_STATUSES.has(opts.body.status) ? opts.body.status : 'Confirmed',
+            currency: String(opts.body.currency || 'BDT').slice(0, 8),
+            date: String(opts.body.date || new Date().toLocaleDateString('en-US')).slice(0, 32),
+            subtotalUSD: Math.max(0, Number(opts.body.subtotalUSD) || 0),
+            discountUSD: Math.max(0, Number(opts.body.discountUSD) || 0),
+            shippingUSD: Math.max(0, Number(opts.body.shippingUSD) || 0),
+            totalUSD: Math.max(0, Number(opts.body.totalUSD) || 0),
+            paymentMethod: String(opts.body.paymentMethod || 'cod').slice(0, 20),
+            paymentLabel: String(opts.body.paymentLabel || 'Cash on Delivery').slice(0, 60),
+            paymentStatus: String(opts.body.paymentStatus || 'Confirmed').slice(0, 60),
+            paymentTxId: String(opts.body.paymentTxId || '').slice(0, 40),
+            shippingMethod: String(opts.body.shippingMethod || 'KALMA Courier').slice(0, 80),
+            destinationZone: String(opts.body.customer.country || 'Bangladesh').slice(0, 120),
+            createdAtMs: Date.now(),
+            customer: {
+              fullName: String(opts.body.customer.fullName || 'Valued Client').slice(0, 120),
+              email: fallbackEmail,
+              phone: String(opts.body.customer.phone || '').slice(0, 32),
+              address: String(opts.body.customer.address || '').slice(0, 240),
+              city: String(opts.body.customer.city || '').slice(0, 100),
+              zilla: String(opts.body.customer.zilla || '').slice(0, 60),
+              postalCode: String(opts.body.customer.postalCode || '').slice(0, 32),
+              country: String(opts.body.customer.country || 'Bangladesh').slice(0, 80),
+            },
+            items: opts.body.items.slice(0, 20).map((it: any) => ({
+              name: String(it?.product?.name || 'Kalma Piece').slice(0, 120),
+              selectedColor: String(it?.selectedColor || 'Standard').slice(0, 60),
+              selectedSize: String(it?.selectedSize || 'M').slice(0, 40),
+              quantity: Math.max(1, Math.min(99, Math.round(Number(it?.quantity) || 1))),
+              unitPriceUSD: Math.max(0, Number(it?.product?.priceUSD) || 0),
+            })),
+          };
+        }
+      }
+    } else {
+      const trackingDoc = await fetchOrderFromFirestoreForEmail(orderId, opts.firebaseConfig, {
+        collectionName: 'orderTracking',
+      });
+      if (!trackingDoc) {
+        return { status: 404, body: { ok: false, error: 'Order not found in archive.' } };
+      }
+
+      const ageMs = trackingDoc.createdAtMs > 0 ? Date.now() - trackingDoc.createdAtMs : 0;
+      if (trackingDoc.createdAtMs > 0 && ageMs > 15 * 60_000) {
+        return {
+          status: 403,
+          body: {
+            ok: false,
+            error: 'Automatic checkout invoice window expired. Resend from Operator Dashboard.',
+          },
+        };
+      }
+
+      const customerBody = opts.body?.customer;
+      const recipientEmail = sanitizeEmailAddress(customerBody?.email);
+      if (!recipientEmail) {
+        return { status: 400, body: { ok: false, error: 'Valid client email is required.' } };
+      }
+
+      const subtotalUSD = Math.max(
+        0,
+        Number(opts.body?.subtotalUSD) || trackingDoc.subtotalUSD || trackingDoc.totalUSD
+      );
+      const discountUSD = Math.max(0, Number(opts.body?.discountUSD) || 0);
+      const shippingUSD = Math.max(0, Number(opts.body?.shippingUSD) || 0);
+
+      orderPayload = {
+        ...trackingDoc,
+        subtotalUSD,
+        discountUSD,
+        shippingUSD,
+        customer: {
+          fullName: String(customerBody?.fullName || 'Valued Client').slice(0, 120),
+          email: recipientEmail,
+          phone: String(customerBody?.phone || '').slice(0, 32),
+          address: String(customerBody?.address || '').slice(0, 240),
+          city: String(customerBody?.city || '').slice(0, 100),
+          zilla: String(customerBody?.zilla || '').slice(0, 60),
+          postalCode: String(customerBody?.postalCode || '').slice(0, 32),
+          country: String(customerBody?.country || 'Bangladesh').slice(0, 80),
+        },
+      };
+    }
+
+    if (!orderPayload) {
+      return {
+        status: 404,
+        body: { ok: false, error: 'Order email details could not be verified.' },
+      };
+    }
+
+    const includeLogo = hasKalmaLogoFile();
+    const { subject, html } = buildServerInvoiceHtml(orderPayload, includeLogo);
+    const sent = await sendMailViaGmailSmtp({
+      to: orderPayload.customer.email,
+      subject,
+      html,
+      includeLogo,
+    });
+
+    markInvoiceSent(orderId);
+    return { status: 200, body: { ok: true, messageId: sent.messageId, to: orderPayload.customer.email } };
+  } catch (err) {
+    console.error('Auto email invoice error:', err);
+    return {
+      status: 502,
+      body: {
+        ok: false,
+        error: 'Automatic Gmail SMTP delivery failed. Verify GMAIL_USER and GMAIL_APP_PASSWORD.',
+      },
+    };
+  }
+}
+
+export async function executeSendStatus(opts: {
+  authHeader?: string;
+  body: any;
+  firebaseConfig: FirebaseAppletConfig;
+}): Promise<{ status: number; body: Record<string, unknown> }> {
+  try {
+    const authResult = await verifyAdminFirebaseIdToken(opts.authHeader, opts.firebaseConfig);
+    if (!authResult.authorized || !authResult.email) {
+      return {
+        status: 403,
+        body: { ok: false, error: authResult.reason || 'Admin Google authentication required.' },
+      };
+    }
+
+    const creds = getSmtpCredentials();
+    if (!creds) {
+      return {
+        status: 200,
+        body: {
+          ok: false,
+          skipped: true,
+          reason: 'Automatic Gmail SMTP is not configured on the server.',
+        },
+      };
+    }
+
+    const rawOrderId = opts.body?.orderId;
+    const nextStatus = opts.body?.status as EmailOrderPayload['status'];
+    if (!isValidOrderIdFormat(rawOrderId) || !ALLOWED_ORDER_STATUSES.has(nextStatus)) {
+      return { status: 400, body: { ok: false, error: 'Invalid orderId or status.' } };
+    }
+    const orderId = rawOrderId.trim().toUpperCase();
+    const bearerIdToken = opts.authHeader!.slice('Bearer '.length).trim();
+
+    let orderPayload: EmailOrderPayload | null = null;
+    const fullDoc = await fetchOrderFromFirestoreForEmail(orderId, opts.firebaseConfig, {
+      collectionName: 'orders',
+      bearerIdToken,
+    });
+
+    if (fullDoc && fullDoc.customer?.email) {
+      const email = sanitizeEmailAddress(fullDoc.customer.email);
+      if (email) {
+        orderPayload = {
+          ...fullDoc,
+          status: nextStatus,
+          customer: {
+            fullName: fullDoc.customer.fullName || 'Valued Client',
+            email,
+            phone: fullDoc.customer.phone || '',
+            address: fullDoc.customer.address || '',
+            city: fullDoc.customer.city || '',
+            zilla: fullDoc.customer.zilla || '',
+            postalCode: fullDoc.customer.postalCode || '',
+            country: fullDoc.customer.country || 'Bangladesh',
+          },
+        };
+      }
+    } else if (opts.body?.orderFallback?.customer?.email) {
+      const fb = opts.body.orderFallback;
+      const email = sanitizeEmailAddress(fb.customer.email);
+      if (email) {
+        orderPayload = {
+          orderId,
+          trackingNumber: String(fb.trackingNumber || 'Pending').slice(0, 32),
+          status: nextStatus,
+          currency: String(fb.currency || 'BDT').slice(0, 8),
+          date: String(fb.date || new Date().toLocaleDateString('en-US')).slice(0, 32),
+          subtotalUSD: Math.max(0, Number(fb.subtotalUSD) || 0),
+          discountUSD: Math.max(0, Number(fb.discountUSD) || 0),
+          shippingUSD: Math.max(0, Number(fb.shippingUSD) || 0),
+          totalUSD: Math.max(0, Number(fb.totalUSD) || 0),
+          paymentMethod: String(fb.paymentMethod || 'cod').slice(0, 20),
+          paymentLabel: String(fb.paymentLabel || 'Cash on Delivery').slice(0, 60),
+          paymentStatus: String(fb.paymentStatus || 'Confirmed').slice(0, 60),
+          paymentTxId: String(fb.paymentTxId || '').slice(0, 40),
+          shippingMethod: String(fb.shippingMethod || 'KALMA Courier').slice(0, 80),
+          destinationZone: String(fb.customer.country || 'Bangladesh').slice(0, 120),
+          createdAtMs: Date.now(),
+          customer: {
+            fullName: String(fb.customer.fullName || 'Valued Client').slice(0, 120),
+            email,
+            phone: String(fb.customer.phone || '').slice(0, 32),
+            address: String(fb.customer.address || '').slice(0, 240),
+            city: String(fb.customer.city || '').slice(0, 100),
+            zilla: String(fb.customer.zilla || '').slice(0, 60),
+            postalCode: String(fb.customer.postalCode || '').slice(0, 32),
+            country: String(fb.customer.country || 'Bangladesh').slice(0, 80),
+          },
+          items: Array.isArray(fb.items)
+            ? fb.items.slice(0, 20).map((it: any) => ({
+                name: String(it?.product?.name || 'Kalma Piece').slice(0, 120),
+                selectedColor: String(it?.selectedColor || 'Standard').slice(0, 60),
+                selectedSize: String(it?.selectedSize || 'M').slice(0, 40),
+                quantity: Math.max(1, Math.min(99, Math.round(Number(it?.quantity) || 1))),
+                unitPriceUSD: Math.max(0, Number(it?.product?.priceUSD) || 0),
+              }))
+            : [],
+        };
+      }
+    }
+
+    if (!orderPayload) {
+      return { status: 404, body: { ok: false, error: 'Order recipient email not found.' } };
+    }
+
+    const includeLogo = hasKalmaLogoFile();
+    const { subject, html } = buildServerStatusUpdateHtml(orderPayload, nextStatus, includeLogo);
+    const sent = await sendMailViaGmailSmtp({
+      to: orderPayload.customer.email,
+      subject,
+      html,
+      includeLogo,
+    });
+
+    return { status: 200, body: { ok: true, messageId: sent.messageId, to: orderPayload.customer.email } };
+  } catch (err) {
+    console.error('Auto status email error:', err);
+    return { status: 502, body: { ok: false, error: 'Automatic Gmail SMTP delivery failed.' } };
+  }
+}
+
+export async function executeSendTestEmail(opts: {
+  authHeader?: string;
+  firebaseConfig: FirebaseAppletConfig;
+}): Promise<{ status: number; body: Record<string, unknown> }> {
+  try {
+    const authResult = await verifyAdminFirebaseIdToken(opts.authHeader, opts.firebaseConfig);
+    if (!authResult.authorized || !authResult.email) {
+      return {
+        status: 403,
+        body: { ok: false, error: authResult.reason || 'Admin Google authentication required.' },
+      };
+    }
+
+    const creds = getSmtpCredentials();
+    if (!creds) {
+      return {
+        status: 400,
+        body: {
+          ok: false,
+          error:
+            'GMAIL_USER and GMAIL_APP_PASSWORD are not configured yet. Add both in hosting Environment Variables / Secrets.',
+        },
+      };
+    }
+
+    const sampleOrder: EmailOrderPayload = {
+      orderId: 'KLM-000000',
+      trackingNumber: 'DHL-EXP-TEST0001',
+      status: 'Confirmed',
+      currency: 'BDT',
+      date: new Date().toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }),
+      subtotalUSD: 145,
+      discountUSD: 0,
+      shippingUSD: 0,
+      totalUSD: 145,
+      paymentMethod: 'cod',
+      paymentLabel: 'Cash on Delivery (COD)',
+      paymentStatus: 'Auto-Mailer Active',
+      paymentTxId: '',
+      shippingMethod: 'Dhaka Metro Courier',
+      destinationZone: 'Banani, Dhaka Zilla, Bangladesh',
+      createdAtMs: Date.now(),
+      customer: {
+        fullName: 'KALMA Store Owner',
+        email: authResult.email,
+        phone: '01700000000',
+        address: 'Atelier Verification Dispatch',
+        city: 'Banani',
+        zilla: 'Dhaka',
+        postalCode: '1213',
+        country: 'Bangladesh',
+      },
+      items: [
+        {
+          name: 'Baddie Bhabhi Ka Top',
+          selectedColor: 'Obsidian Rib',
+          selectedSize: 'S',
+          quantity: 1,
+          unitPriceUSD: 98,
+        },
+      ],
+    };
+
+    const includeLogo = hasKalmaLogoFile();
+    const { html } = buildServerInvoiceHtml(sampleOrder, includeLogo);
+    const sent = await sendMailViaGmailSmtp({
+      to: authResult.email,
+      subject: 'KALMA — Automatic Gmail SMTP Verified',
+      html,
+      includeLogo,
+    });
+
+    return { status: 200, body: { ok: true, messageId: sent.messageId, to: authResult.email } };
+  } catch (err) {
+    console.error('Email test error:', err);
+    return {
+      status: 502,
+      body: {
+        ok: false,
+        error:
+          'Gmail SMTP rejected credentials. Ensure 2-Step Verification and a valid 16-char App Password are used.',
+      },
+    };
+  }
 }

@@ -4,6 +4,7 @@
 
 [functions]
   directory = "netlify/functions"
+  included_files = ["public/assets/aistudio/1797133209992_7581f070.png"]
 
 [[redirects]]
   from = "/api/discord/status"
@@ -26,6 +27,30 @@
 [[redirects]]
   from = "/api/discord/status-update"
   to = "/.netlify/functions/discord-status-update"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/email/status"
+  to = "/.netlify/functions/email-status"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/email/send-invoice"
+  to = "/.netlify/functions/email-send-invoice"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/email/send-status"
+  to = "/.netlify/functions/email-send-status"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/email/test"
+  to = "/.netlify/functions/email-test"
   status = 200
   force = true
 

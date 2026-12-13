@@ -247,6 +247,7 @@ export default function App() {
     getMailedStatusesMap()
   );
   const [autoEmailConfigured, setAutoEmailConfigured] = useState<boolean>(false);
+  const [autoEmailReachable, setAutoEmailReachable] = useState<boolean | null>(null);
   const [autoEmailSenderHint, setAutoEmailSenderHint] = useState<string | null>(null);
 
   const isVerifiedAdmin = Boolean(
@@ -367,6 +368,7 @@ export default function App() {
     checkAutoEmailStatus().then((status) => {
       if (active) {
         setAutoEmailConfigured(status.configured);
+        setAutoEmailReachable(status.reachable);
         setAutoEmailSenderHint(status.senderHint);
       }
     });
@@ -926,6 +928,7 @@ export default function App() {
         gmailTokenReady={gmailTokenReady}
         isGmailSigningIn={isGmailSigningIn}
         autoEmailConfigured={autoEmailConfigured}
+        autoEmailReachable={autoEmailReachable}
         autoEmailSenderHint={autoEmailSenderHint}
         mailedInvoices={mailedInvoices}
         mailedStatuses={mailedStatuses}
