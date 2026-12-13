@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { playIntroApertureSound, playApertureShutterReleaseSound } from '../utils/audio';
 
@@ -7,296 +7,288 @@ interface AtelierIntroSequenceProps {
   isOpen: boolean;
 }
 
-type IntroStage = 'calibrating' | 'aligning' | 'unlocked' | 'opening' | 'complete';
+type SequencePhase = 'reveal' | 'crest' | 'parting';
 
 export const AtelierIntroSequence: React.FC<AtelierIntroSequenceProps> = ({
   onComplete,
   isOpen,
 }) => {
-  const [stage, setStage] = useState<IntroStage>('calibrating');
-  const [progress, setProgress] = useState(0);
-  const [isDismissing, setIsDismissing] = useState(false);
-  const animationFrameRef = useRef<number | null>(null);
+  const [phase, setPhase] = useState<SequencePhase>('reveal');
+  const [isFastSkip, setIsFastSkip] = useState(false);
 
-  // Smooth numeric telemetry counter
+  // Keep latest callback ref so parent state updates (e.g. Firebase auth) never reset timers
+  const onCompleteRef = useRef(onComplete);
   useEffect(() => {
-    if (!isOpen) return;
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
-    const startTime = performance.now();
-    const duration = 1600; // 1.6s to reach 100%
+  const timersRef = useRef<number[]>([]);
+  const clearAllTimers = useCallback(() => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  }, []);
 
-    const updateCounter = (currentTime: number) => {
-      const elapsed = currentTime - startTime;
-      const progressFraction = Math.min(elapsed / duration, 1);
-      // Ease out quartic for rapid ramp then precision lock
-      const eased = 1 - Math.pow(1 - progressFraction, 4);
-      const val = Math.floor(eased * 100);
-      setProgress(val);
+  const triggerSkip = useCallback(() => {
+    clearAllTimers();
+    setIsFastSkip(true);
+    setPhase('parting');
+    playApertureShutterReleaseSound();
 
-      if (progressFraction < 1) {
-        animationFrameRef.current = requestAnimationFrame(updateCounter);
-      }
-    };
-
-    animationFrameRef.current = requestAnimationFrame(updateCounter);
-
-    return () => {
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-    };
-  }, [isOpen]);
+    const finishId = window.setTimeout(() => {
+      onCompleteRef.current();
+    }, 520);
+    timersRef.current.push(finishId);
+  }, [clearAllTimers]);
 
   useEffect(() => {
-    if (!isOpen) return;
-
-    // Respect user's reduced-motion preference
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      onComplete();
+    if (!isOpen) {
+      clearAllTimers();
       return;
     }
 
-    setStage('calibrating');
-    setIsDismissing(false);
+    // Respect user's reduced-motion preference immediately
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      onCompleteRef.current();
+      return;
+    }
 
-    // Initial sub-drone chime
-    const soundTimer = setTimeout(() => {
+    setPhase('reveal');
+    setIsFastSkip(false);
+
+    const tSound = window.setTimeout(() => {
       playIntroApertureSound();
-    }, 120);
+    }, 100);
 
-    // Stage 2: Optical alignment
-    const alignTimer = setTimeout(() => {
-      setStage('aligning');
-    }, 750);
-
-    // Stage 3: Aperture 100% Unlocked + Mechanical latch sound
-    const unlockTimer = setTimeout(() => {
-      setStage('unlocked');
+    const tCrest = window.setTimeout(() => {
+      setPhase('crest');
       playApertureShutterReleaseSound();
-    }, 1550);
+    }, 1050);
 
-    // Stage 4: Shutter Curtain Separation
-    const openTimer = setTimeout(() => {
-      setStage('opening');
-    }, 1850);
+    const tPart = window.setTimeout(() => {
+      setPhase('parting');
+    }, 1450);
 
-    // Stage 5: Smooth exit fade
-    const fadeTimer = setTimeout(() => {
-      setIsDismissing(true);
-    }, 2650);
+    const tDone = window.setTimeout(() => {
+      onCompleteRef.current();
+    }, 2350);
 
-    // Final completion trigger
-    const completeTimer = setTimeout(() => {
-      setStage('complete');
-      onComplete();
-    }, 2950);
+    timersRef.current = [tSound, tCrest, tPart, tDone];
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' || e.key === ' ') {
-        handleSkip();
+      if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        triggerSkip();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      clearTimeout(soundTimer);
-      clearTimeout(alignTimer);
-      clearTimeout(unlockTimer);
-      clearTimeout(openTimer);
-      clearTimeout(fadeTimer);
-      clearTimeout(completeTimer);
+      clearAllTimers();
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onComplete]);
+  }, [isOpen, clearAllTimers, triggerSkip]);
 
-  const handleSkip = () => {
-    if (isDismissing) return;
-    playApertureShutterReleaseSound();
-    setStage('opening');
-    setIsDismissing(true);
-    setTimeout(() => {
-      onComplete();
-    }, 380);
-  };
-
-  if (!isOpen && stage === 'complete') return null;
-
-  const isSeparating = stage === 'opening' || stage === 'complete' || isDismissing;
+  const isParting = phase === 'parting';
+  const curtainDuration = isFastSkip ? 0.48 : 0.86;
+  const curtainEase: [number, number, number, number] = [0.76, 0, 0.24, 1];
 
   return (
     <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 1 }}
-        animate={{ opacity: isDismissing ? 0 : 1 }}
-        transition={{ duration: 0.35, ease: 'easeOut' }}
-        className="fixed inset-0 z-50 overflow-hidden pointer-events-auto select-none font-mono"
-        onClick={handleSkip}
-        role="dialog"
-        aria-label="Atelier opening sequence"
-      >
-        {/* Top Shutter Curtain */}
+      {isOpen && (
         <motion.div
-          initial={{ y: '0%' }}
-          animate={isSeparating ? { y: '-102%' } : { y: '0%' }}
-          transition={{ duration: 0.88, ease: [0.16, 1, 0.3, 1] }}
-          className="absolute inset-x-0 top-0 h-1/2 bg-[#040505] border-b border-[#222222] z-30 flex flex-col justify-between items-center pb-8 pt-6 px-6 sm:px-10 will-change-transform"
+          key="kalma-atelier-intro"
+          initial={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.2 } }}
+          className={`fixed inset-0 z-50 overflow-hidden select-none font-mono ${
+            isParting ? 'pointer-events-none' : 'pointer-events-auto cursor-pointer'
+          }`}
+          onClick={triggerSkip}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Kalma collection opening curtain"
         >
-          {/* Subtle architectural textile grid */}
-          <div className="absolute inset-0 kalma-kinetic-grid opacity-35 pointer-events-none" />
-
-          {/* Top Telemetry Header Bar */}
-          <div className="relative z-10 w-full flex items-center justify-between text-[11px] text-[#6b7c74] tracking-widest uppercase">
-            <div className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/80 animate-pulse" />
-              <span>KALMA · APERTURE 04</span>
-            </div>
-            <span className="hidden sm:inline font-mono tracking-[0.25em] text-[#55635c]">
-              LAT 35.6762° N · LON 139.6503° E
-            </span>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                handleSkip();
-              }}
-              className="text-[#999999] hover:text-white transition-colors cursor-pointer border border-[#2b2b2b] px-2 py-0.5 rounded-sm text-[10px] bg-black/60"
-            >
-              [ SKIP / ESC ]
-            </button>
-          </div>
-
-          {/* Top Division Label */}
-          <div className="text-center relative z-10 mb-2">
-            <span className="text-[10px] sm:text-xs tracking-[0.32em] uppercase text-[#7ea88f] font-medium">
-              ARCHITECTURAL DIVISION · TOKYO ATELIER
-            </span>
-          </div>
-        </motion.div>
-
-        {/* Central Luminous Shutter Seam Beam */}
-        <div className="absolute top-1/2 inset-x-0 -translate-y-1/2 z-40 pointer-events-none flex items-center justify-center">
+          {/* Top Obsidian Shutter Panel */}
           <motion.div
-            initial={{ scaleX: 0, opacity: 0 }}
-            animate={
-              isSeparating
-                ? { scaleX: 1.2, opacity: 0, scaleY: 2 }
-                : stage === 'unlocked'
-                ? { scaleX: 1, opacity: 1, filter: 'drop-shadow(0 0 16px #ffffff)' }
-                : { scaleX: 0.85, opacity: 0.6 }
-            }
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full h-[1px] bg-gradient-to-r from-transparent via-white to-transparent"
-          />
-          {/* Center Seam Diamond */}
-          <motion.div
-            animate={
-              isSeparating
-                ? { scale: 2.5, opacity: 0 }
-                : stage === 'unlocked'
-                ? { scale: 1.4, opacity: 1 }
-                : { scale: 1, opacity: 0.7 }
-            }
-            className="absolute w-2 h-2 bg-white rotate-45 shadow-[0_0_12px_#fff]"
-          />
-        </div>
-
-        {/* Center Focal Stage: The Brand Reveal & Optical Crosshair */}
-        <div className="absolute inset-0 z-40 flex flex-col items-center justify-center pointer-events-none">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={
-              isSeparating
-                ? { opacity: 0, scale: 1.18, filter: 'blur(10px)' }
-                : { opacity: 1, scale: 1, filter: 'blur(0px)' }
-            }
-            transition={{
-              duration: isSeparating ? 0.45 : 0.75,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            className="flex flex-col items-center text-center px-4 max-w-lg"
+            initial={{ y: '0%' }}
+            animate={isParting ? { y: '-100%' } : { y: '0%' }}
+            transition={{ duration: curtainDuration, ease: curtainEase }}
+            className="absolute inset-x-0 top-0 h-1/2 bg-[#040505] border-b border-white/15 z-30 flex flex-col justify-between px-5 sm:px-10 pt-6 pb-8 will-change-transform shadow-[0_24px_60px_rgba(0,0,0,0.95)]"
           >
-            {/* Precision Optical Reticle with 4 Corner Framing Brackets */}
-            <div className="relative mb-5 p-4">
-              {/* Corner Framing Brackets */}
-              <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-emerald-400/60" />
-              <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-emerald-400/60" />
-              <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-emerald-400/60" />
-              <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-emerald-400/60" />
+            {/* Architectural micro-grid backdrop */}
+            <div className="absolute inset-0 kalma-kinetic-grid opacity-30 pointer-events-none" />
 
-              <div className="w-14 h-14 border border-white/20 rounded-full flex items-center justify-center relative">
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
-                  className="absolute inset-0 rounded-full border-t border-emerald-400/60 border-dashed"
-                />
-                <div className="w-2.5 h-2.5 bg-[#74c69d] rotate-45 shadow-[0_0_14px_#74c69d]" />
-              </div>
-            </div>
-
-            {/* Expanding Brand Monolith Title */}
-            <motion.h1
-              initial={{ letterSpacing: '0.14em', opacity: 0.4 }}
-              animate={{ letterSpacing: '0.36em', opacity: 1 }}
-              transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-              className="font-display font-bold text-5xl sm:text-7xl lg:text-8xl text-white tracking-[0.36em] leading-none mb-3 pl-3 select-none"
+            {/* Top Editorial Metadata Row */}
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={isParting ? { opacity: 0 } : { opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 w-full max-w-[1200px] mx-auto flex items-center justify-between text-[11px] text-[#73847b] tracking-[0.2em]"
             >
-              KALMA
-            </motion.h1>
+              <span>Collection 04</span>
+              <span className="hidden sm:inline text-[#56645d]">Tokyo Atelier · Obsidian Division</span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  triggerSkip();
+                }}
+                className="text-[#a0b0a8] hover:text-white transition-colors cursor-pointer py-1 px-2 -mr-2"
+              >
+                Skip · Esc
+              </button>
+            </motion.div>
 
-            {/* Numeric Telemetry Progress & Scan Bar */}
-            <div className="w-64 sm:w-80 flex flex-col items-center gap-2 my-2">
-              <div className="w-full flex items-center justify-between text-[10px] text-[#86968f] tracking-widest">
-                <span>TEXTILE GEOMETRY</span>
-                <span className="font-bold text-white tabular-nums">
-                  {progress < 10 ? `00${progress}` : progress < 100 ? `0${progress}` : '100'}%
-                </span>
-              </div>
-              <div className="relative w-full h-1 bg-[#1a221f] rounded-full overflow-hidden border border-white/10">
-                <motion.div
-                  className="h-full bg-gradient-to-r from-emerald-500 via-white to-emerald-300 shadow-[0_0_10px_#fff]"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-            </div>
-
-            {/* Dynamic Status Readout */}
-            <div className="text-[11px] sm:text-xs text-[#a9b8b2] tracking-widest uppercase mt-2 h-5 flex items-center justify-center">
-              {stage === 'calibrating' && '[ INITIALIZING ATELIER OPTICS ]'}
-              {stage === 'aligning' && '[ CONVERGING 500 GSM FIBER MESH ]'}
-              {stage === 'unlocked' && (
-                <span className="text-white font-semibold text-emerald-300">
-                  [ APERTURE UNLOCKED · ALLOTMENT CONFIRMED ]
-                </span>
-              )}
-              {isSeparating && '[ ENTERING SHOWROOM ]'}
-            </div>
+            {/* Bottom Seam Spec */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={isParting ? { opacity: 0 } : { opacity: 0.65 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="relative z-10 text-center text-[10px] tracking-[0.28em] uppercase text-[#7ea88f]"
+            >
+              Archival Outerwear
+            </motion.div>
           </motion.div>
-        </div>
 
-        {/* Bottom Shutter Curtain */}
-        <motion.div
-          initial={{ y: '0%' }}
-          animate={isSeparating ? { y: '102%' } : { y: '0%' }}
-          transition={{ duration: 0.88, ease: [0.16, 1, 0.3, 1] }}
-          className="absolute inset-x-0 bottom-0 h-1/2 bg-[#040505] border-t border-[#222222] z-30 flex flex-col justify-between items-center pt-8 pb-6 px-6 sm:px-10 will-change-transform"
-        >
-          {/* Subtle architectural textile grid */}
-          <div className="absolute inset-0 kalma-kinetic-grid opacity-35 pointer-events-none" />
+          {/* Bottom Obsidian Shutter Panel */}
+          <motion.div
+            initial={{ y: '0%' }}
+            animate={isParting ? { y: '100%' } : { y: '0%' }}
+            transition={{ duration: curtainDuration, ease: curtainEase }}
+            className="absolute inset-x-0 bottom-0 h-1/2 bg-[#040505] border-t border-white/15 z-30 flex flex-col justify-between px-5 sm:px-10 pt-8 pb-6 will-change-transform shadow-[0_-24px_60px_rgba(0,0,0,0.95)]"
+          >
+            {/* Architectural micro-grid backdrop */}
+            <div className="absolute inset-0 kalma-kinetic-grid opacity-30 pointer-events-none" />
 
-          {/* Bottom Fabric Specifications */}
-          <div className="text-center relative z-10 mt-2">
-            <span className="text-[10px] sm:text-xs tracking-[0.26em] uppercase text-[#6f7e76]">
-              500 GSM WAKAYAMA LOOPWHEEL · 3-LAYER SCHOELLER RIPSTOP
-            </span>
-          </div>
+            {/* Top Seam Spec */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={isParting ? { opacity: 0 } : { opacity: 0.65 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="relative z-10 text-center text-[10px] tracking-[0.24em] uppercase text-[#6f7e76]"
+            >
+              500 GSM Wakayama Fleece · 3-Layer Schoeller
+            </motion.div>
 
-          {/* Bottom Telemetry Footer Bar */}
-          <div className="relative z-10 w-full flex items-center justify-between text-[11px] text-[#55635c] tracking-widest uppercase">
-            <span>DROP 04 · STRICT 300 UNIT RUN</span>
-            <span className="hidden sm:inline">OSAKA // TOKYO // ZÜRICH</span>
-            <span>STATUS: {stage === 'unlocked' || isSeparating ? 'CLEARED' : 'LOCKED'}</span>
+            {/* Bottom Coordinates Row */}
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={isParting ? { opacity: 0 } : { opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 w-full max-w-[1200px] mx-auto flex items-center justify-between text-[11px] text-[#55635c] tracking-[0.18em]"
+            >
+              <span>35.6762° N · 139.6503° E</span>
+              <span className="hidden sm:inline">Osaka · Tokyo · Zürich</span>
+              <span>Drop 04</span>
+            </motion.div>
+          </motion.div>
+
+          {/* Center Horizon Seam Glow & Monolith Logotype */}
+          <div className="absolute inset-0 z-40 flex items-center justify-center pointer-events-none px-4">
+            {/* Soft Ambient Obsidian/Jade Radial Aura */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.7 }}
+              animate={
+                isParting
+                  ? { opacity: 0, scale: 1.25 }
+                  : phase === 'crest'
+                  ? { opacity: 0.42, scale: 1.08 }
+                  : { opacity: 0.28, scale: 1 }
+              }
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute w-[340px] sm:w-[540px] h-[200px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(116,198,157,0.22)_0%,rgba(16,42,31,0.08)_45%,transparent_75%)] will-change-transform"
+            />
+
+            {/* Symmetric Luminous Horizon Seam Line */}
+            <motion.div
+              initial={{ scaleX: 0, opacity: 0 }}
+              animate={
+                isParting
+                  ? { scaleX: 1.15, opacity: 0 }
+                  : phase === 'crest'
+                  ? { scaleX: 1, opacity: 1 }
+                  : { scaleX: 0.85, opacity: 0.5 }
+              }
+              transition={{
+                duration: isParting ? 0.32 : 0.75,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-gradient-to-r from-transparent via-emerald-300/80 to-transparent shadow-[0_0_18px_rgba(255,255,255,0.6)] will-change-transform"
+            />
+
+            {/* Framed Logotype Stage */}
+            <motion.div
+              initial={{ opacity: 1 }}
+              animate={
+                isParting
+                  ? { opacity: 0, scale: 1.05, y: -10 }
+                  : { opacity: 1, scale: 1, y: 0 }
+              }
+              transition={{ duration: isFastSkip ? 0.2 : 0.42, ease: [0.16, 1, 0.3, 1] }}
+              className="relative px-8 sm:px-14 py-8 sm:py-10 flex flex-col items-center text-center bg-[#040505]/95 will-change-transform"
+            >
+              {/* Architectural Corner Registration Marks */}
+              <motion.span
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute top-0 left-0 w-3.5 h-3.5 border-t border-l border-white/40"
+              />
+              <motion.span
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute top-0 right-0 w-3.5 h-3.5 border-t border-r border-white/40"
+              />
+              <motion.span
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute bottom-0 left-0 w-3.5 h-3.5 border-b border-l border-white/40"
+              />
+              <motion.span
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute bottom-0 right-0 w-3.5 h-3.5 border-b border-r border-white/40"
+              />
+
+              {/* Masked Monolith Title Rise */}
+              <div className="overflow-hidden py-1">
+                <motion.h1
+                  initial={{ y: '105%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  transition={{ duration: 0.78, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+                  className="font-display font-semibold text-4xl sm:text-6xl lg:text-7xl text-white tracking-[0.38em] pl-[0.38em] leading-none will-change-transform"
+                >
+                  KALMA
+                </motion.h1>
+              </div>
+
+              {/* Hairline Divider & Serif Editorial Subtitle */}
+              <motion.div
+                initial={{ opacity: 0, scaleX: 0 }}
+                animate={{ opacity: 1, scaleX: 1 }}
+                transition={{ duration: 0.6, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                className="w-16 h-[1px] bg-emerald-400/50 my-4"
+              />
+
+              <div className="overflow-hidden">
+                <motion.p
+                  initial={{ y: '100%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  transition={{ duration: 0.65, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
+                  className="font-serif italic text-base sm:text-lg text-[#cfd8d3] tracking-wide"
+                >
+                  Form Born in Shadow · Forged in Matter
+                </motion.p>
+              </div>
+            </motion.div>
           </div>
         </motion.div>
-      </motion.div>
+      )}
     </AnimatePresence>
   );
 };

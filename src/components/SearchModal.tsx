@@ -28,8 +28,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const suggestedQueries = ['Heavyweight', 'Parka', 'Cargo', 'Ventile', 'Wakayama', 'Modular'];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-16 bg-black/85 backdrop-blur-md font-mono">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-16 bg-black/62 backdrop-blur-xl overscroll-contain font-mono"
+      onClick={onClose}
+    >
       <div 
+        onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-2xl frosted-emerald-dock p-6 overflow-hidden text-[#f2f2f2] animate-fade-in"
         role="dialog"
         aria-modal="true"

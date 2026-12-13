@@ -127,9 +127,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/90 backdrop-blur-sm overflow-y-auto w-full max-w-full">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xl overflow-y-auto overscroll-contain w-full max-w-full">
       <div 
-        className="relative w-full max-w-2xl bg-[#080808] border border-[#262626] shadow-2xl p-4 sm:p-8 overflow-hidden text-[#f2f2f2] my-auto max-h-[90vh] overflow-y-auto"
+        className="relative w-full max-w-2xl bg-[#080808] border border-[#262626] shadow-2xl p-4 sm:p-8 overflow-hidden text-[#f2f2f2] my-auto max-h-[90vh] overflow-y-auto overscroll-contain"
         role="dialog"
         aria-modal="true"
         aria-labelledby="checkout-title"

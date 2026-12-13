@@ -45,6 +45,17 @@ export const ProductModal: React.FC<ProductModalProps> = ({
     }
   }, [product, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   const handleAdd = () => {
     if (!product) return;
     playAddedToCartTone();
@@ -61,7 +72,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/88 backdrop-blur-md overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/58 backdrop-blur-xl overflow-hidden touch-none overscroll-none"
           onClick={onClose}
         >
           <motion.div
@@ -70,7 +81,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             exit={{ opacity: 0, scale: 0.95, y: 12 }}
             transition={{ type: 'spring', stiffness: 290, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl frosted-emerald-dock rounded-xl shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col"
+            className="relative w-full max-w-4xl frosted-emerald-dock rounded-xl shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col overscroll-contain touch-pan-y"
             role="dialog"
             aria-modal="true"
             aria-labelledby="product-title"
@@ -96,7 +107,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             </div>
 
             {/* Modal Body */}
-            <div className="p-4 sm:p-7 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-8 items-start">
+            <div className="p-4 sm:p-7 overflow-y-auto overscroll-contain touch-pan-y grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-8 items-start">
               {/* Gallery Left with Single White Optical Calibration Beam */}
               <div className="md:col-span-6 space-y-3.5">
                 <div

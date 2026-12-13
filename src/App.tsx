@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Navbar } from './components/Navbar';
 import { AnnouncementBanner } from './components/AnnouncementBanner';
 import { HeroSection } from './components/HeroSection';
@@ -249,16 +249,53 @@ export default function App() {
     }
   });
 
-  const handleCompleteIntro = () => {
+  const handleCompleteIntro = useCallback(() => {
     setIsIntroActive(false);
     try {
       sessionStorage.setItem('kalma_intro_completed', 'true');
     } catch {}
-  };
+  }, []);
 
-  const handleReplayIntro = () => {
+  const handleReplayIntro = useCallback(() => {
     setIsIntroActive(true);
-  };
+  }, []);
+
+  // Lock background page scrolling whenever any overlay, modal, drawer, or intro is open
+  const isAnyOverlayOpen =
+    isIntroActive ||
+    isProductModalOpen ||
+    isSizeGuideOpen ||
+    isCartOpen ||
+    isWishlistOpen ||
+    isSearchOpen ||
+    isCheckoutOpen ||
+    isPasscodeOpen ||
+    isOperatorDashboardOpen ||
+    isOrderTrackerOpen;
+
+  useEffect(() => {
+    if (!isAnyOverlayOpen) return;
+
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevHtmlOverscroll = document.documentElement.style.overscrollBehavior;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyPaddingRight = document.body.style.paddingRight;
+
+    document.documentElement.style.overflow = 'hidden';
+    document.documentElement.style.overscrollBehavior = 'none';
+    document.body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.documentElement.style.overscrollBehavior = prevHtmlOverscroll;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.paddingRight = prevBodyPaddingRight;
+    };
+  }, [isAnyOverlayOpen]);
 
   // Toast feedback
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -514,10 +551,17 @@ export default function App() {
       {/* Live Animated Architectural Grid & Loom Canvas */}
       <KineticBackground />
 
-      {/* Top Banner */}
-      <div className="relative z-10">
-        <AnnouncementBanner />
-      </div>
+      {/* Storefront Shell (locked & non-interactive while overlay/modal is open) */}
+      <div
+        aria-hidden={isAnyOverlayOpen}
+        className={`relative z-10 flex flex-col flex-1 transition-opacity duration-300 ${
+          isAnyOverlayOpen ? 'pointer-events-none select-none' : ''
+        }`}
+      >
+        {/* Top Banner */}
+        <div className="relative z-10">
+          <AnnouncementBanner />
+        </div>
 
       {/* Top Navigation */}
       <Navbar
@@ -624,6 +668,7 @@ export default function App() {
         onOpenPasscode={() => setIsPasscodeOpen(true)}
         onOpenTracker={() => handleOpenTracker()}
       />
+      </div>
 
       {/* Product Detail Modal */}
       <ProductModal

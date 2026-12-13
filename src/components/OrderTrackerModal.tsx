@@ -132,7 +132,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/85 backdrop-blur-sm overflow-y-auto w-full max-w-full"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/62 backdrop-blur-xl overflow-y-auto overscroll-contain w-full max-w-full"
           onClick={onClose}
         >
           <motion.div
@@ -141,7 +141,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto overflow-x-hidden frosted-emerald-dock rounded-xl shadow-2xl p-4 sm:p-7 text-[#ededed] my-auto"
+            className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto overflow-x-hidden overscroll-contain frosted-emerald-dock rounded-xl shadow-2xl p-4 sm:p-7 text-[#ededed] my-auto"
             role="dialog"
             aria-modal="true"
             aria-labelledby="tracker-title"

@@ -57,10 +57,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           style={{ y: fly1Y, x: fly1X, opacity: fly1Opacity, rotate: fly1Rotate }}
           className="hidden sm:inline-flex items-center gap-2 py-1 px-3 rounded-sm border border-[#23332a] bg-[#060a08]/90 backdrop-blur-md text-[10px] font-mono text-[#7ea88f] shadow-[0_4px_24px_rgba(0,0,0,0.6)] absolute top-4 left-6"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           <span>35.6762° N · 139.6503° E</span>
-          <span className="text-[#3b4b42]">|</span>
-          <span className="text-white font-medium">TOKYO ATELIER</span>
+          <span className="text-[#3b4b42]">·</span>
+          <span className="text-white font-medium">Tokyo Atelier</span>
         </motion.div>
 
         {/* Floating Element 2: Pattern Spec Token (Flies Top-Right) */}
@@ -68,20 +67,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           style={{ y: fly2Y, x: fly2X, opacity: fly2Opacity, rotate: fly2Rotate }}
           className="hidden lg:inline-flex items-center gap-2 py-1.5 px-3.5 border border-white/20 bg-black/90 backdrop-blur-md text-[10px] font-mono text-[#d6dfda] shadow-[0_8px_32px_rgba(0,0,0,0.7)] absolute top-6 right-1/3"
         >
-          <span className="text-emerald-400 font-bold">◇</span>
-          <span>PATTERN // 04</span>
+          <span>Pattern 04</span>
           <span className="text-white/30">·</span>
-          <span className="text-white font-semibold">500 GSM WAKAYAMA</span>
+          <span className="text-white font-semibold">500 GSM Wakayama</span>
         </motion.div>
 
         {/* Floating Element 3: Seam Caliper Spec (Flies Down-Left) */}
         <motion.div
           style={{ y: fly3Y, x: fly3X, opacity: fly3Opacity, scale: fly3Scale }}
-          className="hidden md:inline-flex items-center gap-2 text-[10px] font-mono text-[#74877e] border-l-2 border-emerald-500/60 pl-3 py-1 absolute bottom-6 left-8"
+          className="hidden md:inline-flex items-center gap-2 text-[10px] font-mono text-[#74877e] pl-3 py-1 absolute bottom-6 left-8"
         >
-          <span>∠ 45° ARTICULATED SLEEVE SEAM</span>
-          <span className="text-[#36423c]">//</span>
-          <span className="text-[#c1ccc6]">SCHOELLER 3-LAYER</span>
+          <span>45° Articulated Sleeve Seam</span>
+          <span className="text-[#36423c]">·</span>
+          <span className="text-[#c1ccc6]">Schoeller 3-Layer</span>
         </motion.div>
 
         {/* Floating Element 4: DWR Level Reticle (Flies Up-Right) */}
@@ -89,8 +87,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           style={{ y: fly4Y, x: fly4X, opacity: fly4Opacity, rotate: fly4Rotate }}
           className="hidden lg:inline-flex items-center gap-2 py-1 px-3 bg-[#070b09]/95 border border-emerald-500/40 text-[10px] font-mono text-emerald-300 shadow-[0_6px_28px_rgba(116,198,157,0.15)] absolute top-2 right-12"
         >
-          <span className="w-1.5 h-1.5 bg-emerald-400 rotate-45" />
-          <span>OPTICAL SPECIMEN: DWR LEVEL 5</span>
+          <span>DWR Storm Shell · Level 5</span>
         </motion.div>
       </div>
 

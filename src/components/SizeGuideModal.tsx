@@ -27,8 +27,12 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm animate-fade-in">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/62 backdrop-blur-xl overscroll-contain animate-fade-in"
+      onClick={onClose}
+    >
       <div 
+        onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-2xl bg-[#080808] border border-[#262626] shadow-2xl p-6 sm:p-8 overflow-hidden text-[#f2f2f2]"
         role="dialog"
         aria-modal="true"
