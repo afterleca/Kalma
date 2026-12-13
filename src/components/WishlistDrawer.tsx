@@ -30,19 +30,19 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-hidden bg-black/62 backdrop-blur-xl overscroll-contain animate-fade-in font-mono"
+      className="fixed inset-0 z-50 h-dvh max-h-dvh overflow-hidden bg-black/62 backdrop-blur-xl overscroll-none touch-none animate-fade-in font-mono"
       onClick={onClose}
     >
-      <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
+      <div className="absolute inset-y-0 right-0 h-full max-w-full flex pl-6 sm:pl-10">
         <div 
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-md frosted-emerald-dock border-l border-emerald-400/20 shadow-2xl flex flex-col justify-between overscroll-contain"
+          className="w-full max-w-md h-full max-h-dvh frosted-emerald-dock border-l border-emerald-400/20 shadow-2xl flex flex-col overflow-hidden"
           role="dialog"
           aria-modal="true"
           aria-labelledby="wishlist-title"
         >
           {/* Header */}
-          <div className="p-6 border-b border-white/10 flex items-center justify-between">
+          <div className="p-5 sm:p-6 border-b border-white/10 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
               <Heart className="w-4 h-4 text-emerald-300 fill-current" />
               <h2 id="wishlist-title" className="font-display font-medium text-lg text-white uppercase tracking-wider">
@@ -62,7 +62,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
           </div>
 
           {/* List */}
-          <div className="p-6 overflow-y-auto flex-1 divide-y divide-white/10 space-y-4">
+          <div className="p-5 sm:p-6 overflow-y-auto overscroll-contain touch-pan-y flex-1 min-h-0 divide-y divide-white/10 space-y-4">
             {wishlist.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-16">
                 <div className="w-14 h-14 frosted-emerald-dock flex items-center justify-center text-emerald-300/70">

@@ -71,29 +71,29 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
-          className="fixed inset-0 z-50 overflow-hidden bg-black/62 backdrop-blur-xl overscroll-contain"
+          className="fixed inset-0 z-50 h-dvh max-h-dvh overflow-hidden bg-black/62 backdrop-blur-xl overscroll-none touch-none"
           onClick={onClose}
         >
-          <div className="absolute inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
+          <div className="absolute inset-y-0 right-0 h-full max-w-full flex pl-4 sm:pl-10">
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg frosted-emerald-dock border-l border-emerald-400/20 shadow-2xl flex flex-col justify-between"
+              className="w-full max-w-lg h-full max-h-dvh frosted-emerald-dock border-l border-emerald-400/20 shadow-2xl flex flex-col overflow-hidden"
               role="dialog"
               aria-modal="true"
               aria-labelledby="cart-drawer-title"
             >
               {/* Header */}
-              <div className="p-5 sm:p-6 border-b border-white/10 flex items-center justify-between">
+              <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-white/10 flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 flex items-center justify-center bg-emerald-950/60 border border-emerald-400/30 text-emerald-300">
                     <ShoppingCart className="w-4 h-4" />
                   </div>
                   <div>
-                    <h2 id="cart-drawer-title" className="font-display font-medium text-lg text-white uppercase tracking-wider">
+                    <h2 id="cart-drawer-title" className="font-display font-medium text-base sm:text-lg text-white uppercase tracking-wider">
                       Archive Cart
                     </h2>
                     <p className="font-mono text-[10px] text-[#8da397] uppercase tracking-widest">
@@ -114,7 +114,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
 
               {/* Stepped Technical Shipping Progress Bar */}
-              <div className="px-6 py-3 bg-black/50 border-b border-white/10 text-xs font-mono">
+              <div className="px-5 sm:px-6 py-2.5 bg-black/50 border-b border-white/10 text-xs font-mono shrink-0">
                 <div className="flex justify-between mb-1.5 uppercase">
                   <span className="text-[#9bb0a5]">
                     {totals.subtotalUSD >= FREE_SHIPPING_THRESHOLD_USD ? (
@@ -137,8 +137,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
               </div>
 
-              {/* Interactive Wardrobe Rail & Item List */}
-              <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-5">
+              {/* Interactive Wardrobe Rail, Item List & Promo Code (Scrollable) */}
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-5 sm:px-6 py-4 space-y-4">
                 {items.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-16">
                     <div className="w-16 h-16 frosted-emerald-dock flex items-center justify-center text-emerald-300/70">
@@ -184,7 +184,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                         {/* Interactive Sliding Garment Hangers */}
                         <div
-                          className="relative h-48 flex items-center justify-center"
+                          className="relative h-40 sm:h-44 flex items-center justify-center"
                           style={{ perspective: '1000px' }}
                         >
                           {items.map((item, idx) => {
@@ -351,59 +351,58 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         </div>
                       ))}
                     </div>
+                    {/* Promo Code Form (inside scrollable body so checkout CTA never overflows viewport) */}
+                    <form onSubmit={handleApplyPromo} className="pt-2 border-t border-white/10 space-y-1.5">
+                      <div className="flex gap-2">
+                        <div className="relative flex-1">
+                          <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#7d9187]" />
+                          <input
+                            type="text"
+                            value={promoInput}
+                            onChange={(e) => setPromoInput(e.target.value)}
+                            placeholder="Promo code (e.g. KALMA10)"
+                            className="w-full bg-black/60 border border-white/15 pl-8 pr-3 py-2 text-xs font-mono text-white placeholder:text-white/30 focus:outline-none focus:border-emerald-400"
+                          />
+                        </div>
+                        <button
+                          type="submit"
+                          className="btn-frosted !px-4 !py-2 text-xs font-mono uppercase cursor-pointer"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                      {promoMessage && (
+                        <p className={`text-[10px] font-mono uppercase ${promoMessage.isError ? 'text-red-400' : 'text-emerald-300'}`}>
+                          {promoMessage.text}
+                        </p>
+                      )}
+                    </form>
                   </>
                 )}
               </div>
 
-              {/* Footer & Checkout Breakdown */}
+              {/* Compact Pinned Footer & Checkout Action */}
               {items.length > 0 && (
-                <div className="p-5 sm:p-6 bg-black/70 border-t border-white/10 space-y-4">
-                  {/* Promo Code Form */}
-                  <form onSubmit={handleApplyPromo} className="space-y-1.5">
-                    <div className="flex gap-2">
-                      <div className="relative flex-1">
-                        <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#7d9187]" />
-                        <input
-                          type="text"
-                          value={promoInput}
-                          onChange={(e) => setPromoInput(e.target.value)}
-                          placeholder="PROMO (KALMA10)"
-                          className="w-full bg-black/70 border border-white/15 pl-8 pr-3 py-2 text-xs font-mono text-white placeholder-[#5f7268] focus:outline-none focus:border-emerald-400 uppercase"
-                        />
-                      </div>
-                      <button
-                        type="submit"
-                        className="btn-frosted !px-4 !py-2 text-xs font-mono uppercase cursor-pointer"
-                      >
-                        APPLY
-                      </button>
-                    </div>
-                    {promoMessage && (
-                      <p className={`text-[10px] font-mono uppercase ${promoMessage.isError ? 'text-red-400' : 'text-emerald-300'}`}>
-                        {promoMessage.text}
-                      </p>
-                    )}
-                  </form>
-
+                <div className="px-5 py-4 sm:px-6 bg-black/80 border-t border-white/10 space-y-3 shrink-0">
                   {/* Pricing Summary */}
-                  <div className="space-y-2 text-xs font-mono border-t border-white/10 pt-3">
-                    <div className="flex justify-between text-[#8da397] uppercase">
+                  <div className="space-y-1.5 text-xs font-mono">
+                    <div className="flex justify-between text-[#8da397]">
                       <span>Subtotal</span>
                       <span className="text-white tabular-nums">{formatCurrency(totals.subtotalUSD, currency)}</span>
                     </div>
                     {totals.discountUSD > 0 && (
-                      <div className="flex justify-between text-emerald-300 uppercase">
+                      <div className="flex justify-between text-emerald-300">
                         <span>Discount ({discountPercent}%)</span>
                         <span className="tabular-nums">-{formatCurrency(totals.discountUSD, currency)}</span>
                       </div>
                     )}
-                    <div className="flex justify-between text-[#8da397] uppercase">
+                    <div className="flex justify-between text-[#8da397]">
                       <span>DHL Global Freight</span>
                       <span className="text-white tabular-nums">
-                        {totals.shippingUSD === 0 ? 'COMPLIMENTARY' : formatCurrency(totals.shippingUSD, currency)}
+                        {totals.shippingUSD === 0 ? 'Complimentary' : formatCurrency(totals.shippingUSD, currency)}
                       </span>
                     </div>
-                    <div className="flex justify-between text-base font-bold text-white border-t border-white/10 pt-2 uppercase">
+                    <div className="flex justify-between text-sm sm:text-base font-bold text-white border-t border-white/10 pt-2">
                       <span>Total</span>
                       <span className="tabular-nums">{formatCurrency(totals.totalUSD, currency)}</span>
                     </div>
@@ -415,16 +414,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       playTactileClick();
                       onProceedCheckout();
                     }}
-                    className="btn-frosted-light w-full py-3.5 px-6 font-mono text-xs uppercase tracking-[0.2em] font-bold flex items-center justify-center gap-2 cursor-pointer group"
+                    className="btn-frosted-light w-full py-3 px-5 font-mono text-xs uppercase tracking-[0.18em] font-bold flex items-center justify-center gap-2 cursor-pointer group"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
                     <span>PROCEED TO CHECKOUT</span>
                     <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                   </button>
 
-                  <div className="flex items-center justify-center gap-2 text-[10px] font-mono text-[#7d9187] uppercase">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>256-Bit Encrypted · Worldwide Express Dispatch</span>
+                  <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono text-[#7d9187]">
+                    <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                    <span>256-Bit Encrypted · Express Dispatch</span>
                   </div>
                 </div>
               )}

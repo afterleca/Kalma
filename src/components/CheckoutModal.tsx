@@ -14,6 +14,21 @@ interface CheckoutModalProps {
   onTrackOrder?: (orderId: string) => void;
 }
 
+const EMPTY_FORM = {
+  fullName: '',
+  email: '',
+  address: '',
+  city: '',
+  postalCode: '',
+  country: '',
+  shippingMethod: 'dhl-express',
+  cardNumber: '',
+  cardExpiry: '',
+  cardCvc: '',
+};
+
+const ORDER_COOLDOWN_MS = 30_000;
+
 export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   isOpen,
   onClose,
@@ -27,20 +42,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-
-  const [formData, setFormData] = useState({
-    fullName: 'Alexander Vance',
-    email: 'vance@archive.design',
-    address: '448 Minimalist Boulevard, Suite 12',
-    city: 'Seattle',
-    postalCode: '98101',
-    country: 'United States',
-    shippingMethod: 'dhl-express',
-    cardNumber: '4242 •••• •••• 9102',
-    cardExpiry: '12/28',
-    cardCvc: '842',
-  });
-
+  const [formData, setFormData] = useState(EMPTY_FORM);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const wasOpenRef = React.useRef(false);
 
@@ -69,15 +71,64 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const shippingSurcharge = formData.shippingMethod === 'priority-courier' ? 15 : 0;
   const finalTotalUSD = totals.totalUSD + shippingSurcharge;
 
+  const updateField = (field: keyof typeof EMPTY_FORM, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (formErrors[field]) {
+      setFormErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+  };
+
   const validateStep1 = () => {
     const errors: Record<string, string> = {};
-    if (!formData.fullName.trim()) errors.fullName = 'Full name is required';
-    if (!formData.email.trim() || !formData.email.includes('@') || formData.email.trim().length < 3) {
-      errors.email = 'Valid email address is required';
+    const name = formData.fullName.trim();
+    const email = formData.email.trim();
+    const address = formData.address.trim();
+    const city = formData.city.trim();
+    const postal = formData.postalCode.trim();
+
+    if (name.length < 2 || !/[a-zA-Z\u00C0-\u024F]/.test(name)) {
+      errors.fullName = 'Please enter a valid full name';
     }
-    if (!formData.address.trim()) errors.address = 'Street address is required';
-    if (!formData.city.trim()) errors.city = 'City is required';
-    if (!formData.postalCode.trim()) errors.postalCode = 'Postal code is required';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      errors.email = 'Please enter a valid email address';
+    }
+    if (address.length < 5) {
+      errors.address = 'Please enter a complete street address';
+    }
+    if (city.length < 2) {
+      errors.city = 'Please enter your city';
+    }
+    if (postal.length < 3) {
+      errors.postalCode = 'Please enter a valid postal code';
+    }
+    if (!formData.country) {
+      errors.country = 'Please select a country';
+    }
+
+    setFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const validateStep3 = () => {
+    const errors: Record<string, string> = {};
+    const digitsOnly = formData.cardNumber.replace(/\D/g, '');
+    const expiry = formData.cardExpiry.trim();
+    const cvc = formData.cardCvc.trim();
+
+    if (digitsOnly.length < 13 || digitsOnly.length > 19) {
+      errors.cardNumber = 'Enter a valid 13–19 digit card number';
+    }
+    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) {
+      errors.cardExpiry = 'Use MM/YY format';
+    }
+    if (!/^\d{3,4}$/.test(cvc)) {
+      errors.cardCvc = 'Enter 3 or 4 digits';
+    }
+
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -92,6 +143,21 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     } else if (step === 2) {
       setStep(3);
     } else if (step === 3) {
+      if (!validateStep3()) return;
+
+      // Anti-spam cooldown check
+      try {
+        const lastOrderRaw = localStorage.getItem('kalma_last_order_ts');
+        if (lastOrderRaw) {
+          const elapsed = Date.now() - Number(lastOrderRaw);
+          if (!Number.isNaN(elapsed) && elapsed < ORDER_COOLDOWN_MS) {
+            const waitSec = Math.ceil((ORDER_COOLDOWN_MS - elapsed) / 1000);
+            setSubmitError(`Order rate limit active. Please wait ${waitSec}s before placing another order.`);
+            return;
+          }
+        }
+      } catch {}
+
       const newOrder: Order = {
         orderId: `KLM-${Math.floor(100000 + Math.random() * 900000)}`,
         customer: {
@@ -100,7 +166,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           address: formData.address.trim(),
           city: formData.city.trim(),
           postalCode: formData.postalCode.trim(),
-          country: formData.country.trim() || 'United States',
+          country: formData.country.trim(),
         },
         items: [...items],
         subtotalUSD: totals.subtotalUSD,
@@ -117,8 +183,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       setIsSubmitting(true);
       try {
         await onOrderSuccess(newOrder);
+        try {
+          localStorage.setItem('kalma_last_order_ts', String(Date.now()));
+        } catch {}
         playAddedToCartTone();
         setConfirmedOrder(newOrder);
+        setFormData(EMPTY_FORM);
         setStep(4);
       } catch (err) {
         setSubmitError(
@@ -145,6 +215,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     { num: 3, title: 'Payment' },
   ];
 
+  const inputClass =
+    'w-full rounded-lg bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-emerald-400/70 transition-colors';
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -153,7 +226,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/62 backdrop-blur-xl overflow-hidden touch-none overscroll-none w-full max-w-full"
+          className="fixed inset-0 z-50 h-dvh flex items-center justify-center p-3 sm:p-5 bg-black/62 backdrop-blur-xl overflow-hidden touch-none overscroll-none w-full max-w-full"
           onClick={() => {
             if (!isSubmitting) onClose();
           }}
@@ -164,19 +237,19 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             exit={{ opacity: 0, scale: 0.97, y: 10 }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl frosted-emerald-dock rounded-xl shadow-2xl text-[#f2f2f2] my-auto max-h-[90vh] flex flex-col overflow-hidden overscroll-contain touch-pan-y"
+            className="relative w-full max-w-xl frosted-emerald-dock rounded-xl shadow-2xl text-[#f2f2f2] my-auto max-h-[92dvh] flex flex-col overflow-hidden overscroll-contain touch-pan-y"
             role="dialog"
             aria-modal="true"
             aria-labelledby="checkout-title"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 sm:px-8 py-5 border-b border-white/10 shrink-0">
+            <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-white/10 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-[#9bb0a5]">
                   {step === 4 ? <Package className="w-4 h-4 text-emerald-300" /> : <Lock className="w-4 h-4" />}
                 </div>
                 <div>
-                  <h2 id="checkout-title" className="font-display text-lg sm:text-xl font-semibold text-white tracking-tight">
+                  <h2 id="checkout-title" className="font-display text-lg font-semibold text-white tracking-tight">
                     {step === 4 ? 'Order Confirmed' : 'Checkout'}
                   </h2>
                   <p className="text-xs font-sans text-[#8d9c94]">
@@ -198,16 +271,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </button>
             </div>
 
-            {/* Scrollable Body */}
-            <div className="p-6 sm:p-8 overflow-y-auto overscroll-contain touch-pan-y flex-1">
+            {/* Scrollable Body (min-h-0 ensures scrolling engages reliably in Chrome) */}
+            <div className="p-5 sm:p-7 flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y">
               {/* Calm Step Progress Header */}
               {step < 4 && (
-                <div className="grid grid-cols-3 gap-3 mb-7">
+                <div className="grid grid-cols-3 gap-3 mb-6">
                   {stepLabels.map((item) => {
                     const isActive = step === item.num;
                     const isCompleted = step > item.num;
                     return (
-                      <div key={item.num} className="space-y-2">
+                      <div key={item.num} className="space-y-1.5">
                         <div
                           className={`h-1 rounded-full transition-colors duration-300 ${
                             isCompleted
@@ -249,23 +322,23 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
               {/* STEP 1: Shipping Address */}
               {step === 1 && (
-                <div className="space-y-5">
-                  <div className="space-y-1">
+                <div className="space-y-4">
+                  <div className="space-y-0.5">
                     <h3 className="font-display text-base font-semibold text-white">Shipping Information</h3>
-                    <p className="text-xs text-[#8d9c94]">Enter the recipient and delivery address for your order.</p>
+                    <p className="text-xs text-[#8d9c94]">Enter your delivery details to schedule dispatch.</p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                       <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">Full Name</label>
                       <input
                         type="text"
                         value={formData.fullName}
-                        onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                        placeholder="Alexander Vance"
-                        className="w-full rounded-lg bg-black/55 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-[#55635c] focus:outline-none focus:border-emerald-400/70 transition-colors"
+                        onChange={(e) => updateField('fullName', e.target.value)}
+                        placeholder="e.g. Alexander Vance"
+                        className={inputClass}
                       />
-                      {formErrors.fullName && <p className="text-xs text-red-400 mt-1.5">{formErrors.fullName}</p>}
+                      {formErrors.fullName && <p className="text-xs text-red-400 mt-1">{formErrors.fullName}</p>}
                     </div>
 
                     <div>
@@ -273,11 +346,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       <input
                         type="email"
                         value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        placeholder="you@domain.com"
-                        className="w-full rounded-lg bg-black/55 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-[#55635c] focus:outline-none focus:border-emerald-400/70 transition-colors"
+                        onChange={(e) => updateField('email', e.target.value)}
+                        placeholder="e.g. name@domain.com"
+                        className={inputClass}
                       />
-                      {formErrors.email && <p className="text-xs text-red-400 mt-1.5">{formErrors.email}</p>}
+                      {formErrors.email && <p className="text-xs text-red-400 mt-1">{formErrors.email}</p>}
                     </div>
                   </div>
 
@@ -286,23 +359,24 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     <input
                       type="text"
                       value={formData.address}
-                      onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                      placeholder="Street, apartment, or suite"
-                      className="w-full rounded-lg bg-black/55 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-[#55635c] focus:outline-none focus:border-emerald-400/70 transition-colors"
+                      onChange={(e) => updateField('address', e.target.value)}
+                      placeholder="e.g. 448 Minimalist Blvd, Apt 4B"
+                      className={inputClass}
                     />
-                    {formErrors.address && <p className="text-xs text-red-400 mt-1.5">{formErrors.address}</p>}
+                    {formErrors.address && <p className="text-xs text-red-400 mt-1">{formErrors.address}</p>}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
                       <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">City</label>
                       <input
                         type="text"
                         value={formData.city}
-                        onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                        className="w-full rounded-lg bg-black/55 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400/70 transition-colors"
+                        onChange={(e) => updateField('city', e.target.value)}
+                        placeholder="e.g. Seattle"
+                        className={inputClass}
                       />
-                      {formErrors.city && <p className="text-xs text-red-400 mt-1.5">{formErrors.city}</p>}
+                      {formErrors.city && <p className="text-xs text-red-400 mt-1">{formErrors.city}</p>}
                     </div>
 
                     <div>
@@ -310,26 +384,33 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       <input
                         type="text"
                         value={formData.postalCode}
-                        onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
-                        className="w-full rounded-lg bg-black/55 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400/70 transition-colors font-mono tabular-nums"
+                        onChange={(e) => updateField('postalCode', e.target.value)}
+                        placeholder="e.g. 98101"
+                        className={`${inputClass} font-mono tabular-nums`}
                       />
-                      {formErrors.postalCode && <p className="text-xs text-red-400 mt-1.5">{formErrors.postalCode}</p>}
+                      {formErrors.postalCode && <p className="text-xs text-red-400 mt-1">{formErrors.postalCode}</p>}
                     </div>
 
                     <div>
                       <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">Country</label>
                       <select
                         value={formData.country}
-                        onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                        className="w-full rounded-lg bg-black/55 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400/70 transition-colors cursor-pointer"
+                        onChange={(e) => updateField('country', e.target.value)}
+                        className={`w-full rounded-lg bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400/70 transition-colors cursor-pointer ${
+                          formData.country ? 'text-white' : 'text-white/35'
+                        }`}
                       >
-                        <option>United States</option>
-                        <option>United Kingdom</option>
-                        <option>Japan</option>
-                        <option>Germany</option>
-                        <option>France</option>
-                        <option>Canada</option>
+                        <option value="" disabled className="bg-[#0a0f0d] text-white/50">
+                          Select country
+                        </option>
+                        <option value="United States" className="bg-[#0a0f0d] text-white">United States</option>
+                        <option value="United Kingdom" className="bg-[#0a0f0d] text-white">United Kingdom</option>
+                        <option value="Japan" className="bg-[#0a0f0d] text-white">Japan</option>
+                        <option value="Germany" className="bg-[#0a0f0d] text-white">Germany</option>
+                        <option value="France" className="bg-[#0a0f0d] text-white">France</option>
+                        <option value="Canada" className="bg-[#0a0f0d] text-white">Canada</option>
                       </select>
+                      {formErrors.country && <p className="text-xs text-red-400 mt-1">{formErrors.country}</p>}
                     </div>
                   </div>
                 </div>
@@ -337,15 +418,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
               {/* STEP 2: Delivery Method */}
               {step === 2 && (
-                <div className="space-y-5">
-                  <div className="space-y-1">
+                <div className="space-y-4">
+                  <div className="space-y-0.5">
                     <h3 className="font-display text-base font-semibold text-white">Delivery Method</h3>
                     <p className="text-xs text-[#8d9c94]">Select your preferred courier speed.</p>
                   </div>
 
-                  <div className="space-y-3.5">
+                  <div className="space-y-3">
                     <label
-                      className={`flex items-center justify-between gap-4 p-4 sm:p-5 rounded-xl border cursor-pointer transition-all ${
+                      className={`flex items-center justify-between gap-4 p-4 rounded-xl border cursor-pointer transition-all ${
                         formData.shippingMethod === 'dhl-express'
                           ? 'border-emerald-400/70 bg-white/[0.06]'
                           : 'border-white/12 bg-black/40 hover:border-white/25'
@@ -356,7 +437,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           type="radio"
                           name="shipping"
                           checked={formData.shippingMethod === 'dhl-express'}
-                          onChange={() => setFormData({ ...formData, shippingMethod: 'dhl-express' })}
+                          onChange={() => updateField('shippingMethod', 'dhl-express')}
                           className="accent-emerald-400 mt-1"
                         />
                         <div className="space-y-1">
@@ -370,7 +451,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     </label>
 
                     <label
-                      className={`flex items-center justify-between gap-4 p-4 sm:p-5 rounded-xl border cursor-pointer transition-all ${
+                      className={`flex items-center justify-between gap-4 p-4 rounded-xl border cursor-pointer transition-all ${
                         formData.shippingMethod === 'priority-courier'
                           ? 'border-emerald-400/70 bg-white/[0.06]'
                           : 'border-white/12 bg-black/40 hover:border-white/25'
@@ -381,7 +462,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           type="radio"
                           name="shipping"
                           checked={formData.shippingMethod === 'priority-courier'}
-                          onChange={() => setFormData({ ...formData, shippingMethod: 'priority-courier' })}
+                          onChange={() => updateField('shippingMethod', 'priority-courier')}
                           className="accent-emerald-400 mt-1"
                         />
                         <div className="space-y-1">
@@ -399,13 +480,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
               {/* STEP 3: Payment */}
               {step === 3 && (
-                <div className="space-y-5">
-                  <div className="space-y-1">
+                <div className="space-y-4">
+                  <div className="space-y-0.5">
                     <h3 className="font-display text-base font-semibold text-white">Payment Details</h3>
-                    <p className="text-xs text-[#8d9c94]">Review card details and authorize your order total.</p>
+                    <p className="text-xs text-[#8d9c94]">Enter your card information to complete the order.</p>
                   </div>
 
-                  <div className="p-5 rounded-xl bg-black/45 border border-white/12 space-y-4">
+                  <div className="p-4 sm:p-5 rounded-xl bg-black/45 border border-white/12 space-y-3.5">
                     <div className="flex items-center justify-between text-xs text-[#8d9c94]">
                       <span>Card Information</span>
                       <span className="font-mono text-white/80">Visa · Mastercard</span>
@@ -415,35 +496,45 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">Card Number</label>
                       <input
                         type="text"
+                        inputMode="numeric"
                         value={formData.cardNumber}
-                        onChange={(e) => setFormData({ ...formData, cardNumber: e.target.value })}
-                        className="w-full rounded-lg bg-black/70 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400/70 font-mono tabular-nums transition-colors"
+                        onChange={(e) => updateField('cardNumber', e.target.value)}
+                        placeholder="e.g. 4242 4242 4242 4242"
+                        className={`${inputClass} bg-black/65 font-mono tabular-nums`}
                       />
+                      {formErrors.cardNumber && <p className="text-xs text-red-400 mt-1">{formErrors.cardNumber}</p>}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 gap-3.5">
                       <div>
                         <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">Expiry (MM/YY)</label>
                         <input
                           type="text"
                           value={formData.cardExpiry}
-                          onChange={(e) => setFormData({ ...formData, cardExpiry: e.target.value })}
-                          className="w-full rounded-lg bg-black/70 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400/70 font-mono tabular-nums transition-colors"
+                          onChange={(e) => updateField('cardExpiry', e.target.value)}
+                          placeholder="e.g. 12/28"
+                          maxLength={5}
+                          className={`${inputClass} bg-black/65 font-mono tabular-nums`}
                         />
+                        {formErrors.cardExpiry && <p className="text-xs text-red-400 mt-1">{formErrors.cardExpiry}</p>}
                       </div>
                       <div>
                         <label className="block text-xs font-medium text-[#b2c2b9] mb-1.5">Security Code</label>
                         <input
                           type="password"
+                          inputMode="numeric"
                           value={formData.cardCvc}
-                          onChange={(e) => setFormData({ ...formData, cardCvc: e.target.value })}
-                          className="w-full rounded-lg bg-black/70 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400/70 font-mono tabular-nums transition-colors"
+                          onChange={(e) => updateField('cardCvc', e.target.value)}
+                          placeholder="e.g. 842"
+                          maxLength={4}
+                          className={`${inputClass} bg-black/65 font-mono tabular-nums`}
                         />
+                        {formErrors.cardCvc && <p className="text-xs text-red-400 mt-1">{formErrors.cardCvc}</p>}
                       </div>
                     </div>
                   </div>
 
-                  <div className="p-4 sm:p-5 rounded-xl bg-black/45 border border-white/12 space-y-2.5 text-sm">
+                  <div className="p-4 rounded-xl bg-black/45 border border-white/12 space-y-2 text-sm">
                     <div className="flex items-center justify-between text-[#8d9c94]">
                       <span>Subtotal</span>
                       <span className="font-mono tabular-nums text-white">{formatCurrency(totals.subtotalUSD, currency)}</span>
@@ -462,14 +553,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                           : formatCurrency(totals.shippingUSD + shippingSurcharge, currency)}
                       </span>
                     </div>
-                    <div className="pt-2.5 border-t border-white/10 flex items-center justify-between font-semibold">
+                    <div className="pt-2 border-t border-white/10 flex items-center justify-between font-semibold">
                       <span className="text-white">Total Due</span>
-                      <span className="font-mono text-lg text-white tabular-nums">{formatCurrency(finalTotalUSD, currency)}</span>
+                      <span className="font-mono text-base sm:text-lg text-white tabular-nums">{formatCurrency(finalTotalUSD, currency)}</span>
                     </div>
                   </div>
 
                   {submitError && (
-                    <div className="p-3.5 rounded-lg bg-red-950/50 border border-red-400/40 text-xs text-red-200">
+                    <div className="p-3 rounded-lg bg-red-950/50 border border-red-400/40 text-xs text-red-200">
                       {submitError}
                     </div>
                   )}
@@ -478,13 +569,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
               {/* STEP 4: Spacious, Serene Order Confirmation */}
               {step === 4 && confirmedOrder && (
-                <div className="py-4 sm:py-6 space-y-7 animate-fade-in">
+                <div className="py-2 sm:py-4 space-y-6 animate-fade-in">
                   {/* Top Confirmation Crest */}
-                  <div className="text-center space-y-3">
-                    <div className="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 flex items-center justify-center mx-auto">
-                      <CheckCircle className="w-6 h-6" />
+                  <div className="text-center space-y-2.5">
+                    <div className="w-11 h-11 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 flex items-center justify-center mx-auto">
+                      <CheckCircle className="w-5 h-5" />
                     </div>
-                    <div className="space-y-1.5">
+                    <div className="space-y-1">
                       <span className="text-xs font-mono uppercase tracking-[0.2em] text-emerald-300 block">
                         Confirmed
                       </span>
@@ -499,11 +590,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </div>
 
                   {/* Clean Dispatch & Address Summary Card */}
-                  <div className="p-5 sm:p-6 rounded-xl bg-black/50 border border-white/12 space-y-5">
+                  <div className="p-5 rounded-xl bg-black/50 border border-white/12 space-y-4">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0 space-y-1">
                         <span className="text-xs text-[#8d9c94] block">Tracking Waybill</span>
-                        <span className="font-mono text-base sm:text-lg font-semibold text-white tracking-wide break-all block">
+                        <span className="font-mono text-base font-semibold text-white tracking-wide break-all block">
                           {confirmedOrder.trackingNumber}
                         </span>
                       </div>
@@ -571,7 +662,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
             {/* Footer Navigation (Steps 1–3) */}
             {step < 4 && (
-              <div className="px-6 sm:px-8 py-4 border-t border-white/10 bg-black/45 flex items-center justify-between gap-4 shrink-0">
+              <div className="px-5 sm:px-7 py-4 border-t border-white/10 bg-black/50 flex items-center justify-between gap-4 shrink-0">
                 {step > 1 ? (
                   <button
                     onClick={() => {
