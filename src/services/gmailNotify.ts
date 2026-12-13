@@ -1,6 +1,19 @@
-import { clearGmailAccessToken, getGmailAccessToken } from '../firebase';
+import { auth, clearGmailAccessToken, getGmailAccessToken } from '../firebase';
 import { Order } from '../types';
 import { formatCurrency } from '../utils/shopLogic';
+
+export interface AutoEmailStatus {
+  configured: boolean;
+  senderHint: string | null;
+}
+
+export interface AutoEmailResult {
+  ok: boolean;
+  skipped?: boolean;
+  messageId?: string;
+  to?: string;
+  error?: string;
+}
 
 export interface EmailDraft {
   kind: 'invoice' | 'status';
@@ -779,5 +792,153 @@ export async function sendEmailViaGmail(draft: EmailDraft): Promise<GmailSendRes
       ok: false,
       error: 'Network error while reaching Gmail. Please check your connection and try again.',
     };
+  }
+}
+
+function isJsonRes(res: Response): boolean {
+  return (res.headers.get('content-type') || '').toLowerCase().includes('application/json');
+}
+
+export async function checkAutoEmailStatus(): Promise<AutoEmailStatus> {
+  try {
+    const res = await fetch('/api/email/status', {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok || !isJsonRes(res)) {
+      return { configured: false, senderHint: null };
+    }
+    const data = (await res.json()) as { configured?: boolean; senderHint?: string | null };
+    return {
+      configured: Boolean(data.configured),
+      senderHint: data.senderHint ?? null,
+    };
+  } catch {
+    return { configured: false, senderHint: null };
+  }
+}
+
+export async function triggerAutoInvoiceEmail(order: Order): Promise<AutoEmailResult> {
+  try {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    };
+    const currentUser = auth.currentUser;
+    if (currentUser) {
+      const idToken = await currentUser.getIdToken().catch(() => null);
+      if (idToken) headers.Authorization = `Bearer ${idToken}`;
+    }
+
+    const res = await fetch('/api/email/send-invoice', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        orderId: order.orderId,
+        trackingNumber: order.trackingNumber,
+        status: order.status,
+        currency: order.currency,
+        date: order.date,
+        subtotalUSD: order.subtotalUSD,
+        discountUSD: order.discountUSD,
+        shippingUSD: order.shippingUSD,
+        totalUSD: order.totalUSD,
+        paymentMethod: order.paymentMethod,
+        paymentLabel: order.paymentLabel,
+        paymentStatus: order.paymentStatus,
+        paymentTxId: order.paymentTxId,
+        shippingMethod: order.shippingMethod,
+        customer: order.customer,
+        items: order.items,
+      }),
+    });
+
+    if (!isJsonRes(res)) {
+      return { ok: false, skipped: true };
+    }
+
+    const data = (await res.json().catch(() => ({}))) as AutoEmailResult;
+    return {
+      ok: Boolean(data.ok),
+      skipped: Boolean(data.skipped),
+      messageId: data.messageId,
+      to: data.to,
+      error: data.error,
+    };
+  } catch {
+    return { ok: false, error: 'Network error while attempting automatic invoice email.' };
+  }
+}
+
+export async function triggerAutoStatusEmail(
+  order: Order,
+  nextStatus: Order['status']
+): Promise<AutoEmailResult> {
+  try {
+    const user = auth.currentUser;
+    if (!user) {
+      return { ok: false, skipped: true, error: 'Admin sign-in required for status emails.' };
+    }
+    const idToken = await user.getIdToken();
+    const res = await fetch('/api/email/send-status', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify({
+        orderId: order.orderId,
+        status: nextStatus,
+        orderFallback: order,
+      }),
+    });
+
+    if (!isJsonRes(res)) {
+      return { ok: false, skipped: true };
+    }
+
+    const data = (await res.json().catch(() => ({}))) as AutoEmailResult;
+    return {
+      ok: Boolean(data.ok),
+      skipped: Boolean(data.skipped),
+      messageId: data.messageId,
+      to: data.to,
+      error: data.error,
+    };
+  } catch {
+    return { ok: false, error: 'Network error while sending automatic status update email.' };
+  }
+}
+
+export async function sendAutoEmailTest(): Promise<AutoEmailResult> {
+  try {
+    const user = auth.currentUser;
+    if (!user) {
+      return { ok: false, error: 'Sign in with your verified Google owner account first.' };
+    }
+    const idToken = await user.getIdToken();
+    const res = await fetch('/api/email/test', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: `Bearer ${idToken}`,
+      },
+    });
+
+    if (!isJsonRes(res)) {
+      return { ok: false, error: 'Auto-email endpoint unreachable on this host.' };
+    }
+
+    const data = (await res.json().catch(() => ({}))) as AutoEmailResult;
+    return {
+      ok: Boolean(data.ok),
+      messageId: data.messageId,
+      to: data.to,
+      error: data.error,
+    };
+  } catch {
+    return { ok: false, error: 'Network error while reaching auto-email endpoint.' };
   }
 }

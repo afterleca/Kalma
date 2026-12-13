@@ -49,11 +49,13 @@ import {
 import { notifyDiscordOrder, notifyOrderStatusUpdate } from './services/discordNotify';
 import {
   buildInvoiceEmailDraft,
+  checkAutoEmailStatus,
   EmailDraft,
   getMailedInvoicesMap,
   getMailedStatusesMap,
   markInvoiceMailed,
   markStatusMailed,
+  triggerAutoInvoiceEmail,
 } from './services/gmailNotify';
 
 function normalizeProductImages(p: Product): Product {
@@ -244,6 +246,8 @@ export default function App() {
   const [mailedStatuses, setMailedStatuses] = useState<Record<string, string>>(() =>
     getMailedStatusesMap()
   );
+  const [autoEmailConfigured, setAutoEmailConfigured] = useState<boolean>(false);
+  const [autoEmailSenderHint, setAutoEmailSenderHint] = useState<string | null>(null);
 
   const isVerifiedAdmin = Boolean(
     firebaseUser?.email === OWNER_ADMIN_EMAIL && firebaseUser?.emailVerified
@@ -356,6 +360,19 @@ export default function App() {
       setCloudStockOverrides(stockMap);
     });
     return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    checkAutoEmailStatus().then((status) => {
+      if (active) {
+        setAutoEmailConfigured(status.configured);
+        setAutoEmailSenderHint(status.senderHint);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -540,8 +557,21 @@ export default function App() {
     await createCloudOrder(order, products);
     setCart([]);
     setLocalOrders(prev => [order, ...prev]);
-    const notifyResult = await notifyDiscordOrder(order);
-    if (notifyResult.ok) {
+
+    const [notifyResult, autoMailResult] = await Promise.all([
+      notifyDiscordOrder(order),
+      triggerAutoInvoiceEmail(order),
+    ]);
+
+    if (autoMailResult.ok) {
+      setMailedInvoices(markInvoiceMailed(order.orderId));
+    }
+
+    if (notifyResult.ok && autoMailResult.ok) {
+      showToast('info', 'Order Confirmed & Emailed', `Invoice sent to ${order.customer.email}`);
+    } else if (autoMailResult.ok) {
+      showToast('info', 'Order Confirmed & Emailed', `Invoice sent to ${order.customer.email}`);
+    } else if (notifyResult.ok) {
       showToast('info', 'Order Confirmed', `Order ${order.orderId} synced to archive`);
     } else {
       console.warn('Order saved to Firestore, Discord alert pending:', notifyResult.error);
@@ -833,6 +863,8 @@ export default function App() {
         onOrderSuccess={handleOrderSuccess}
         onTrackOrder={(orderId) => handleOpenTracker(orderId)}
         hasGmailConnected={gmailTokenReady}
+        autoEmailConfigured={autoEmailConfigured}
+        mailedInvoices={mailedInvoices}
         onRequestSendInvoiceEmail={(order) =>
           setPendingGmailDraft(buildInvoiceEmailDraft(order))
         }
@@ -893,8 +925,15 @@ export default function App() {
         cloudOrdersLoading={cloudOrdersLoading}
         gmailTokenReady={gmailTokenReady}
         isGmailSigningIn={isGmailSigningIn}
+        autoEmailConfigured={autoEmailConfigured}
+        autoEmailSenderHint={autoEmailSenderHint}
         mailedInvoices={mailedInvoices}
         mailedStatuses={mailedStatuses}
+        onMarkInvoiceMailed={(orderId) => setMailedInvoices(markInvoiceMailed(orderId))}
+        onMarkStatusMailed={(orderId, status) =>
+          setMailedStatuses(markStatusMailed(orderId, status))
+        }
+        onNotifyToast={(title, subtitle) => showToast('info', title, subtitle)}
         onAdminGoogleSignIn={handleAdminGoogleSignIn}
         onAdminSignOut={handleAdminSignOut}
         onRequestGmailDraft={(draft) => setPendingGmailDraft(draft)}

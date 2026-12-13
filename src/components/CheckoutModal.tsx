@@ -36,6 +36,8 @@ interface CheckoutModalProps {
   onOrderSuccess: (order: Order) => Promise<void> | void;
   onTrackOrder?: (orderId: string) => void;
   hasGmailConnected?: boolean;
+  autoEmailConfigured?: boolean;
+  mailedInvoices?: Record<string, string>;
   onRequestSendInvoiceEmail?: (order: Order) => void;
 }
 
@@ -67,6 +69,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   onOrderSuccess,
   onTrackOrder,
   hasGmailConnected = false,
+  autoEmailConfigured = false,
+  mailedInvoices = {},
   onRequestSendInvoiceEmail,
 }) => {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -1086,8 +1090,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Optional Owner Gmail Invoice Action (requires explicit confirmation modal) */}
-                  {hasGmailConnected && onRequestSendInvoiceEmail && (
+                  {/* Automatic Invoice Confirmation OR Manual Owner Gmail Fallback */}
+                  {mailedInvoices[confirmedOrder.orderId] ? (
+                    <div className="w-full py-2.5 px-4 rounded-xl bg-emerald-950/45 border border-emerald-400/40 text-emerald-200 text-xs font-mono uppercase tracking-wider font-semibold flex items-center justify-center gap-2">
+                      <CheckCircle className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+                      <span>Invoice automatically emailed to {confirmedOrder.customer.email}</span>
+                    </div>
+                  ) : hasGmailConnected && onRequestSendInvoiceEmail ? (
                     <button
                       type="button"
                       onClick={() => {
@@ -1099,7 +1108,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       <Mail className="w-3.5 h-3.5 text-emerald-300" />
                       <span>Preview &amp; Email Invoice to {confirmedOrder.customer.email}</span>
                     </button>
-                  )}
+                  ) : autoEmailConfigured ? (
+                    <div className="w-full py-2 px-4 rounded-xl bg-white/[0.04] border border-white/10 text-[#9bb0a5] text-xs font-mono text-center">
+                      Invoice dispatch queued for {confirmedOrder.customer.email}
+                    </div>
+                  ) : null}
 
                   {/* Clean Action Pair */}
                   <div className="flex flex-col sm:flex-row gap-3 pt-1">

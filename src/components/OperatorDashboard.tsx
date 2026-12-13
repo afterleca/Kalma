@@ -10,6 +10,9 @@ import {
   buildInvoiceEmailDraft,
   buildStatusUpdateEmailDraft,
   EmailDraft,
+  sendAutoEmailTest,
+  triggerAutoInvoiceEmail,
+  triggerAutoStatusEmail,
 } from '../services/gmailNotify';
 import {
   checkDiscordStatus,
@@ -32,8 +35,13 @@ interface OperatorDashboardProps {
   cloudOrdersLoading: boolean;
   gmailTokenReady: boolean;
   isGmailSigningIn: boolean;
+  autoEmailConfigured: boolean;
+  autoEmailSenderHint: string | null;
   mailedInvoices: Record<string, string>;
   mailedStatuses: Record<string, string>;
+  onMarkInvoiceMailed: (orderId: string) => void;
+  onMarkStatusMailed: (orderId: string, status: Order['status']) => void;
+  onNotifyToast: (title: string, subtitle?: string) => void;
   onAdminGoogleSignIn: () => void;
   onAdminSignOut: () => void;
   onRequestGmailDraft: (draft: EmailDraft) => void;
@@ -54,8 +62,13 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
   cloudOrdersLoading,
   gmailTokenReady,
   isGmailSigningIn,
+  autoEmailConfigured,
+  autoEmailSenderHint,
   mailedInvoices,
   mailedStatuses,
+  onMarkInvoiceMailed,
+  onMarkStatusMailed,
+  onNotifyToast,
   onAdminGoogleSignIn,
   onAdminSignOut,
   onRequestGmailDraft,
@@ -73,6 +86,11 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
   const [discordFeedback, setDiscordFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [resendingOrderAlert, setResendingOrderAlert] = useState(false);
   const [orderAlertFeedback, setOrderAlertFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // Automatic Email SMTP Test & Action State
+  const [emailTesting, setEmailTesting] = useState(false);
+  const [emailFeedback, setEmailFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [sendingOrderEmailId, setSendingOrderEmailId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -130,6 +148,66 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
         text: res.error || 'Could not deliver order alert to Discord.',
       });
     }
+  };
+
+  const handleTestAutoEmail = async () => {
+    if (emailTesting) return;
+    playTactileClick();
+    setEmailTesting(true);
+    setEmailFeedback(null);
+    const res = await sendAutoEmailTest();
+    setEmailTesting(false);
+    if (res.ok) {
+      playAddedToCartTone();
+      setEmailFeedback({
+        ok: true,
+        text: `Test Kalma invoice delivered automatically to ${res.to || adminUserEmail}!`,
+      });
+    } else {
+      setEmailFeedback({
+        ok: false,
+        text: res.error || 'Could not send test email.',
+      });
+    }
+  };
+
+  const handleSendInvoice = async (order: Order) => {
+    if (autoEmailConfigured && isVerifiedAdmin) {
+      setSendingOrderEmailId(order.orderId);
+      const res = await triggerAutoInvoiceEmail(order);
+      setSendingOrderEmailId(null);
+      if (res.ok) {
+        playAddedToCartTone();
+        onMarkInvoiceMailed(order.orderId);
+        onNotifyToast('Invoice Sent Automatically', `Mailed to ${res.to || order.customer.email}`);
+        return;
+      }
+      if (!res.skipped && res.error) {
+        onNotifyToast('Auto-Email Failed', res.error);
+      }
+    }
+    onRequestGmailDraft(buildInvoiceEmailDraft(order));
+  };
+
+  const handleStatusChangeAndNotify = async (order: Order, nextStatus: Order['status']) => {
+    onUpdateOrderStatus(order.orderId, nextStatus);
+    if (!promptEmailOnStatusChange || nextStatus === order.status || !order.customer.email) {
+      return;
+    }
+
+    if (autoEmailConfigured && isVerifiedAdmin) {
+      const res = await triggerAutoStatusEmail(order, nextStatus);
+      if (res.ok) {
+        onMarkStatusMailed(order.orderId, nextStatus);
+        onNotifyToast(
+          'Status Auto-Emailed',
+          `${order.orderId} (${nextStatus}) → ${res.to || order.customer.email}`
+        );
+        return;
+      }
+    }
+
+    onRequestGmailDraft(buildStatusUpdateEmailDraft(order, nextStatus));
   };
 
   // Custom Promo Codes state in dashboard
@@ -408,20 +486,27 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
             {/* Gmail Client Invoice & Status Mailer Strip */}
             <div className="p-4 sm:p-5 glossy-obsidian-card rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider flex-wrap">
                   <Mail className="w-4 h-4 text-[#74c69d]" />
-                  <span className={gmailTokenReady ? 'text-[#74c69d]' : 'text-white'}>
-                    {gmailTokenReady && adminUserEmail
-                      ? `GMAIL MAILER CONNECTED · ${adminUserEmail}`
-                      : 'CONNECT GMAIL TO SEND CLIENT INVOICES & STATUS UPDATES'}
+                  <span
+                    className={
+                      autoEmailConfigured || gmailTokenReady ? 'text-[#74c69d]' : 'text-white'
+                    }
+                  >
+                    {autoEmailConfigured
+                      ? `AUTOMATIC GMAIL SMTP ACTIVE · ${autoEmailSenderHint || 'SERVER'}`
+                      : gmailTokenReady && adminUserEmail
+                      ? `MANUAL GMAIL CONNECTED · ${adminUserEmail}`
+                      : 'AUTO GMAIL NOT CONFIGURED · MANUAL MODE'}
                   </span>
                 </div>
                 <p className="text-xs text-[#9aa8a0] font-sans leading-relaxed max-w-2xl">
-                  {gmailTokenReady
-                    ? 'Click "Invoice" on any order or update its status to preview and confirm sending a custom Kalma HTML email directly to the client’s Gmail.'
-                    : 'Sign in with Google to connect your Gmail account so you can email official Kalma invoices and status update alerts straight to clients.'}
+                  {autoEmailConfigured
+                    ? '100% automatic mode is live: invoices send silently when clients order, and status emails send automatically whenever you change an order status.'
+                    : gmailTokenReady
+                    ? 'Add GMAIL_USER and GMAIL_APP_PASSWORD in AI Studio Secrets for 100% zero-popup automatic sending, or use manual confirmation via your connected Google account.'
+                    : 'To make client emails 100% automatic without popups, add GMAIL_USER & GMAIL_APP_PASSWORD in Secrets (see Alerts tab), or Sign in with Google for manual sending.'}
                 </p>
-                {authError && !isVerifiedAdmin && null}
                 {authError && isVerifiedAdmin && (
                   <p className="text-[11px] text-[#ff7777] uppercase">{authError}</p>
                 )}
@@ -435,10 +520,21 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                     onChange={(e) => setPromptEmailOnStatusChange(e.target.checked)}
                     className="accent-emerald-400 cursor-pointer"
                   />
-                  <span>Email client on status change</span>
+                  <span>Auto-email on status change</span>
                 </label>
 
-                {!gmailTokenReady ? (
+                {autoEmailConfigured ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playTactileClick();
+                      setActiveTab('alerts');
+                    }}
+                    className="btn-frosted rounded-xl px-3.5 py-2 text-[11px] uppercase font-bold tracking-wider text-[#74c69d] cursor-pointer"
+                  >
+                    SMTP Settings
+                  </button>
+                ) : !gmailTokenReady ? (
                   <GoogleSignInButton
                     onClick={() => {
                       playTactileClick();
@@ -584,16 +680,7 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                               onChange={(e) => {
                                 const nextStatus = e.target.value as Order['status'];
                                 playTactileClick();
-                                onUpdateOrderStatus(order.orderId, nextStatus);
-                                if (
-                                  promptEmailOnStatusChange &&
-                                  nextStatus !== order.status &&
-                                  order.customer.email
-                                ) {
-                                  onRequestGmailDraft(
-                                    buildStatusUpdateEmailDraft(order, nextStatus)
-                                  );
-                                }
+                                void handleStatusChangeAndNotify(order, nextStatus);
                               }}
                               className="bg-black border border-[#2a2a2a] text-xs text-white p-1 uppercase focus:outline-none focus:border-white cursor-pointer"
                             >
@@ -606,11 +693,12 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
 
                             <button
                               type="button"
+                              disabled={sendingOrderEmailId === order.orderId}
                               onClick={() => {
                                 playTactileClick();
-                                onRequestGmailDraft(buildInvoiceEmailDraft(order));
+                                void handleSendInvoice(order);
                               }}
-                              className={`px-2 py-1 border text-[10px] uppercase font-bold flex items-center gap-1 transition-colors cursor-pointer ${
+                              className={`px-2 py-1 border text-[10px] uppercase font-bold flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50 ${
                                 mailedInvoices[order.orderId]
                                   ? 'border-[#40916c]/70 bg-[#0c1a13] text-[#74c69d] hover:border-[#74c69d]'
                                   : 'border-[#2a2a2a] text-[#d0dbd5] hover:border-white hover:text-white'
@@ -626,7 +714,13 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                               ) : (
                                 <Mail className="w-3 h-3" />
                               )}
-                              <span>{mailedInvoices[order.orderId] ? 'Mailed' : 'Invoice'}</span>
+                              <span>
+                                {sendingOrderEmailId === order.orderId
+                                  ? 'Sending'
+                                  : mailedInvoices[order.orderId]
+                                  ? 'Mailed'
+                                  : 'Invoice'}
+                              </span>
                             </button>
 
                             <button
@@ -937,6 +1031,81 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                 Color-coded embeds automatically highlight Cash on Delivery collection amounts, bKash/Nagad/Rocket/Upay TrxIDs, card authorizations, and the customer&apos;s Bangladesh Zilla.
               </p>
             </div>
+
+            {/* 100% Automatic Gmail SMTP Setup Card */}
+            <div className="lg:col-span-12 p-6 glossy-obsidian-card rounded-2xl space-y-5">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h3 className="font-display text-base font-normal uppercase text-white tracking-wider flex items-center gap-2">
+                    <Mail className="w-4 h-4 text-[#74c69d]" />
+                    <span>100% Automatic Gmail Invoice &amp; Status Mailer</span>
+                  </h3>
+                  <p className="text-xs text-[#888888] font-sans mt-1 leading-relaxed">
+                    Runs directly from the server with zero Google OAuth popups or confirm dialogs. Clients receive their Kalma invoice the instant they check out, plus live updates whenever you change order status.
+                  </p>
+                </div>
+
+                <span
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border shrink-0 ${
+                    autoEmailConfigured
+                      ? 'border-[#40916c] text-[#74c69d] bg-[#0c1a13]/80'
+                      : 'border-[#c9a227]/60 text-[#e0b84c] bg-[#1a1608]/80'
+                  }`}
+                >
+                  {autoEmailConfigured
+                    ? `AUTO SMTP READY (${autoEmailSenderHint || 'ACTIVE'})`
+                    : 'APP PASSWORD NEEDED'}
+                </span>
+              </div>
+
+              <div className="p-4 glossy-obsidian-well rounded-xl space-y-3 text-xs font-sans text-[#b5b5b5]">
+                <div className="font-mono text-[11px] uppercase text-white font-bold">
+                  How to enable 100% automatic Gmail (2 minutes)
+                </div>
+                <ol className="list-decimal list-inside space-y-2 leading-relaxed">
+                  <li>
+                    In your Google Account (<strong className="text-white">{OWNER_ADMIN_EMAIL}</strong>), turn on <strong className="text-white">2-Step Verification</strong>, then search <strong className="text-white">App passwords</strong> in Google Account Security and generate a 16-letter App Password for <code className="font-mono text-white">Kalma Store</code>.
+                  </li>
+                  <li>
+                    Open AI Studio <strong className="text-white">Settings → Secrets</strong> (or hosting environment variables) and add{' '}
+                    <code className="font-mono text-[#74c69d] bg-[#0c1a13] px-1.5 py-0.5 rounded">GMAIL_USER</code> (your Gmail address) and{' '}
+                    <code className="font-mono text-[#74c69d] bg-[#0c1a13] px-1.5 py-0.5 rounded">GMAIL_APP_PASSWORD</code> (the 16-character App Password).
+                  </li>
+                  <li>
+                    Restart or refresh once, then click <strong className="text-white">Send Test Auto-Email</strong> below to verify zero-popup delivery with your Kalma logo invoice.
+                  </li>
+                </ol>
+              </div>
+
+              {emailFeedback && (
+                <div
+                  className={`p-3 rounded-xl border text-xs ${
+                    emailFeedback.ok
+                      ? 'bg-[#0c1a13]/75 border-[#40916c]/60 text-[#74c69d]'
+                      : 'bg-[#1f0a0a]/75 border-[#ff4444]/60 text-[#ff8888]'
+                  }`}
+                >
+                  {emailFeedback.text}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  onClick={handleTestAutoEmail}
+                  disabled={emailTesting || !isVerifiedAdmin}
+                  className="btn-frosted-light rounded-xl px-5 py-3 text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-2"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>{emailTesting ? 'SENDING TEST EMAIL...' : 'Send Test Auto-Email'}</span>
+                </button>
+
+                {!isVerifiedAdmin && (
+                  <span className="text-[11px] text-[#888888]">
+                    Sign in with Google ({OWNER_ADMIN_EMAIL}) above to send a verification test email.
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
         )}
 
@@ -1012,24 +1181,41 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
                   type="button"
+                  disabled={sendingOrderEmailId === selectedOrder.orderId}
                   onClick={() => {
                     playTactileClick();
-                    onRequestGmailDraft(buildInvoiceEmailDraft(selectedOrder));
+                    void handleSendInvoice(selectedOrder);
                   }}
-                  className="py-2.5 px-3 rounded-xl bg-emerald-950/45 border border-emerald-400/45 text-emerald-200 hover:bg-emerald-900/60 font-bold uppercase transition-colors cursor-pointer flex items-center justify-center gap-2"
+                  className="py-2.5 px-3 rounded-xl bg-emerald-950/45 border border-emerald-400/45 text-emerald-200 hover:bg-emerald-900/60 font-bold uppercase transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>
-                    {mailedInvoices[selectedOrder.orderId] ? 'Resend Invoice Gmail' : 'Send Invoice Gmail'}
+                    {sendingOrderEmailId === selectedOrder.orderId
+                      ? 'Sending...'
+                      : mailedInvoices[selectedOrder.orderId]
+                      ? 'Resend Invoice Gmail'
+                      : 'Send Invoice Gmail'}
                   </span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
                     playTactileClick();
                     const latestOrder =
                       orders.find((o) => o.orderId === selectedOrder.orderId) || selectedOrder;
+                    if (autoEmailConfigured && isVerifiedAdmin) {
+                      const res = await triggerAutoStatusEmail(latestOrder, latestOrder.status);
+                      if (res.ok) {
+                        playAddedToCartTone();
+                        onMarkStatusMailed(latestOrder.orderId, latestOrder.status);
+                        onNotifyToast(
+                          'Status Auto-Emailed',
+                          `${latestOrder.orderId} (${latestOrder.status}) → ${res.to || latestOrder.customer.email}`
+                        );
+                        return;
+                      }
+                    }
                     onRequestGmailDraft(
                       buildStatusUpdateEmailDraft(latestOrder, latestOrder.status)
                     );
