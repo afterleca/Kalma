@@ -110,6 +110,10 @@ function readNum(val?: FirestoreFieldValue): number {
   return 0;
 }
 
+async function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export async function fetchVerifiedOrderFromFirestore(
   orderId: string,
   config: FirebaseAppletConfig
@@ -123,18 +127,37 @@ export async function fetchVerifiedOrderFromFirestore(
     config.firestoreDatabaseId
   )}/documents/orderTracking/${encodeURIComponent(cleanOrderId)}`;
 
-  const res = await fetch(url, {
-    method: 'GET',
-    headers: { Accept: 'application/json' },
-  });
+  // Retry brief delays in case Firestore REST read occurs immediately after client batch.commit()
+  const retryDelaysMs = [0, 350, 800, 1500];
+  let docJson: { fields?: Record<string, FirestoreFieldValue> } | null = null;
 
-  if (res.status === 404) return null;
-  if (!res.ok) {
+  for (let attempt = 0; attempt < retryDelaysMs.length; attempt++) {
+    if (retryDelaysMs[attempt] > 0) {
+      await sleep(retryDelaysMs[attempt]);
+    }
+
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+
+    if (res.ok) {
+      docJson = (await res.json()) as { fields?: Record<string, FirestoreFieldValue> };
+      break;
+    }
+
+    if (res.status === 404 || res.status >= 500) {
+      if (attempt === retryDelaysMs.length - 1) {
+        if (res.status === 404) return null;
+        throw new Error(`Firestore lookup failed (${res.status})`);
+      }
+      continue;
+    }
+
     throw new Error(`Firestore lookup failed (${res.status})`);
   }
 
-  const docJson = (await res.json()) as { fields?: Record<string, FirestoreFieldValue> };
-  const f = docJson.fields;
+  const f = docJson?.fields;
   if (!f) return null;
 
   const rawItems = f.items?.arrayValue?.values || [];
@@ -144,7 +167,7 @@ export async function fetchVerifiedOrderFromFirestore(
     const prodFields = itemFields.product?.mapValue?.fields || {};
     const name = (prodFields.name?.stringValue || 'Kalma Piece').slice(0, 80);
     const color = (itemFields.selectedColor?.stringValue || '').slice(0, 40);
-    const size = (itemFields.selectedSize?.stringValue || '').slice(0, 16);
+    const size = (itemFields.selectedSize?.stringValue || '').slice(0, 40);
     const meta = [color, size].filter(Boolean).join(' · ');
     return meta ? `${qty}x ${name} (${meta})` : `${qty}x ${name}`;
   });
@@ -252,17 +275,17 @@ export async function sendOrderAlertToDiscord(
   const fields: Array<{ name: string; value: string; inline: boolean }> = [
     {
       name: amountLabel,
-      value: formattedTotal,
+      value: formattedTotal || '—',
       inline: true,
     },
     {
       name: 'Payment Method',
-      value: `${order.paymentLabel}\n${order.paymentStatus}`,
+      value: `${order.paymentLabel || 'Order'}\n${order.paymentStatus || 'Confirmed'}`,
       inline: true,
     },
     {
       name: 'Location (Zilla)',
-      value: order.destinationZone,
+      value: order.destinationZone || 'Bangladesh',
       inline: true,
     },
   ];
@@ -286,26 +309,26 @@ export async function sendOrderAlertToDiscord(
   fields.push(
     {
       name: 'Courier & Waybill',
-      value: `${order.shippingMethod}\n\`${order.trackingNumber}\``,
+      value: `${order.shippingMethod || 'Bangladesh Courier'}\n\`${order.trackingNumber || 'Pending'}\``,
       inline: true,
     },
     {
       name: 'Items Ordered',
-      value: itemsText.slice(0, 1000),
+      value: itemsText.slice(0, 1000) || '1x Archive Order',
       inline: false,
     }
   );
 
   const methodTag = isCod
     ? 'CASH ON DELIVERY'
-    : order.paymentLabel.toUpperCase();
+    : (order.paymentLabel || 'ORDER').toUpperCase();
 
   const payload = {
     username: 'KALMA · Bangladesh Dispatch',
-    content: `**New Order ${order.orderId}** [${methodTag}] — ${formattedTotal} → ${order.destinationZone}`,
+    content: `**New Order ${order.orderId}** [${methodTag}] — ${formattedTotal} → ${order.destinationZone || 'Bangladesh'}`,
     embeds: [
       {
-        title: `Order ${order.orderId} · ${order.paymentLabel}`,
+        title: `Order ${order.orderId} · ${order.paymentLabel || 'Confirmed'}`,
         color: getPaymentEmbedColor(order.paymentMethod),
         fields,
         footer: {
@@ -323,6 +346,8 @@ export async function sendOrderAlertToDiscord(
   });
 
   if (!discordRes.ok) {
+    const errBody = await discordRes.text().catch(() => '');
+    console.error('Discord webhook error body:', discordRes.status, errBody.slice(0, 300));
     throw new Error(`Discord webhook rejected request (${discordRes.status})`);
   }
 }

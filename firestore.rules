@@ -81,7 +81,7 @@ service cloud.firestore {
         && items[0].product.priceUSD is number && items[0].product.priceUSD >= 0 && items[0].product.priceUSD <= 50000
         && items[0].product.image is string && items[0].product.image.size() <= 300
         && items[0].selectedColor is string && items[0].selectedColor.size() >= 1 && items[0].selectedColor.size() <= 60
-        && items[0].selectedSize is string && items[0].selectedSize.size() >= 1 && items[0].selectedSize.size() <= 20
+        && items[0].selectedSize is string && items[0].selectedSize.size() >= 1 && items[0].selectedSize.size() <= 40
         && items[0].quantity is int && items[0].quantity >= 1 && items[0].quantity <= 99;
     }
 

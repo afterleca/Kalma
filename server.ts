@@ -58,7 +58,22 @@ async function startServer() {
         });
       }
 
-      if (wasOrderRecentlyNotified(orderId)) {
+      let allowDedupeBypass = false;
+      if (req.body?.force === true && req.headers.authorization?.startsWith('Bearer ')) {
+        const authResult = await verifyAdminFirebaseIdToken(
+          req.headers.authorization,
+          firebaseConfig
+        );
+        if (!authResult.authorized) {
+          return res.status(403).json({
+            ok: false,
+            error: authResult.reason || 'Admin authorization required to resend.',
+          });
+        }
+        allowDedupeBypass = true;
+      }
+
+      if (!allowDedupeBypass && wasOrderRecentlyNotified(orderId)) {
         return res.status(200).json({ ok: true, deduplicated: true });
       }
 

@@ -41,3 +41,7 @@ export default async function handler(req: Request): Promise<Response> {
     return Response.json({ ok: false, error: 'Discord rejected the test webhook.' }, { status: 502 });
   }
 }
+
+export const config = {
+  path: '/api/discord/test',
+};

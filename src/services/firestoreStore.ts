@@ -45,7 +45,7 @@ function sanitizeOrderItemsForFirestore(items: CartItem[], fallbackProducts: Pro
     return {
       id: (item.id || `${prod.id}-${idx}`).slice(0, 120),
       selectedColor: (item.selectedColor || 'Standard').slice(0, 60),
-      selectedSize: (item.selectedSize || 'M').slice(0, 20),
+      selectedSize: (item.selectedSize || 'M').slice(0, 40),
       quantity: Math.max(1, Math.min(99, Math.round(item.quantity || 1))),
       product: {
         ...prod,

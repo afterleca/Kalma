@@ -460,10 +460,19 @@ export default function App() {
 
   const handleOrderSuccess = async (order: Order) => {
     await createCloudOrder(order, products);
-    notifyDiscordOrder(order.orderId);
     setCart([]);
     setLocalOrders(prev => [order, ...prev]);
-    showToast('info', 'Order Confirmed', `Order ${order.orderId} synced to archive`);
+    const notifyResult = await notifyDiscordOrder(order.orderId);
+    if (notifyResult.ok) {
+      showToast('info', 'Order Confirmed', `Order ${order.orderId} synced to archive`);
+    } else {
+      console.warn('Order saved to Firestore, Discord alert pending:', notifyResult.error);
+      showToast(
+        'info',
+        'Order Confirmed',
+        `Order ${order.orderId} saved (Discord alert pending server webhook)`
+      );
+    }
   };
 
   const handleUpdateOrderStatus = async (orderId: string, status: Order['status']) => {

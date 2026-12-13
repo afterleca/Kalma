@@ -7,3 +7,7 @@ export default async function handler(req: Request): Promise<Response> {
   const webhookUrl = getValidatedDiscordWebhookUrl();
   return Response.json({ configured: Boolean(webhookUrl) });
 }
+
+export const config = {
+  path: '/api/discord/status',
+};

@@ -9,16 +9,19 @@
   from = "/api/discord/status"
   to = "/.netlify/functions/discord-status"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/api/discord/notify-order"
   to = "/.netlify/functions/discord-notify-order"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/api/discord/test"
   to = "/.netlify/functions/discord-test"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/*"

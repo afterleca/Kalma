@@ -6,6 +6,7 @@ import {
   isValidOrderIdFormat,
   markOrderNotified,
   sendOrderAlertToDiscord,
+  verifyAdminFirebaseIdToken,
   wasOrderRecentlyNotified,
 } from '../../server/discordBridge.ts';
 
@@ -23,7 +24,7 @@ export default async function handler(req: Request): Promise<Response> {
       return Response.json({ ok: false, error: 'Too many notification requests.' }, { status: 429 });
     }
 
-    const body = (await req.json().catch(() => ({}))) as { orderId?: unknown };
+    const body = (await req.json().catch(() => ({}))) as { orderId?: unknown; force?: unknown };
     if (!isValidOrderIdFormat(body.orderId)) {
       return Response.json({ ok: false, error: 'Invalid orderId format.' }, { status: 400 });
     }
@@ -38,7 +39,22 @@ export default async function handler(req: Request): Promise<Response> {
       });
     }
 
-    if (wasOrderRecentlyNotified(orderId)) {
+    let allowDedupeBypass = false;
+    if (body.force === true && req.headers.get('authorization')?.startsWith('Bearer ')) {
+      const authResult = await verifyAdminFirebaseIdToken(
+        req.headers.get('authorization') || undefined,
+        firebaseConfig
+      );
+      if (!authResult.authorized) {
+        return Response.json(
+          { ok: false, error: authResult.reason || 'Admin authorization required to resend.' },
+          { status: 403 }
+        );
+      }
+      allowDedupeBypass = true;
+    }
+
+    if (!allowDedupeBypass && wasOrderRecentlyNotified(orderId)) {
       return Response.json({ ok: true, deduplicated: true });
     }
 
@@ -59,3 +75,7 @@ export default async function handler(req: Request): Promise<Response> {
     );
   }
 }
+
+export const config = {
+  path: '/api/discord/notify-order',
+};

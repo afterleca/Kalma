@@ -5,7 +5,11 @@ import { formatCurrency, calculateDashboardStats } from '../utils/shopLogic';
 import { playTactileClick, playAddedToCartTone } from '../utils/audio';
 import { SafeImage } from './SafeImage';
 import { OWNER_ADMIN_EMAIL } from '../firebase';
-import { checkDiscordStatus, sendDiscordTestAlert } from '../services/discordNotify';
+import {
+  checkDiscordStatus,
+  resendDiscordOrderAlert,
+  sendDiscordTestAlert,
+} from '../services/discordNotify';
 
 interface OperatorDashboardProps {
   isOpen: boolean;
@@ -47,14 +51,20 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
 
   // Discord Webhook Notification Status & Test State
   const [discordConfigured, setDiscordConfigured] = useState<boolean | null>(null);
+  const [discordReachable, setDiscordReachable] = useState<boolean | null>(null);
   const [discordTesting, setDiscordTesting] = useState(false);
   const [discordFeedback, setDiscordFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [resendingOrderAlert, setResendingOrderAlert] = useState(false);
+  const [orderAlertFeedback, setOrderAlertFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     let active = true;
     checkDiscordStatus().then((res) => {
-      if (active) setDiscordConfigured(res.configured);
+      if (active) {
+        setDiscordConfigured(res.configured);
+        setDiscordReachable(res.reachable);
+      }
     });
     return () => {
       active = false;
@@ -71,6 +81,7 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
     if (res.ok) {
       playAddedToCartTone();
       setDiscordConfigured(true);
+      setDiscordReachable(true);
       setDiscordFeedback({
         ok: true,
         text: 'Test message delivered! Check your Discord channel.',
@@ -79,6 +90,27 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
       setDiscordFeedback({
         ok: false,
         text: res.error || 'Failed to deliver test alert.',
+      });
+    }
+  };
+
+  const handleResendOrderDiscord = async (orderId: string) => {
+    if (resendingOrderAlert) return;
+    playTactileClick();
+    setResendingOrderAlert(true);
+    setOrderAlertFeedback(null);
+    const res = await resendDiscordOrderAlert(orderId);
+    setResendingOrderAlert(false);
+    if (res.ok) {
+      playAddedToCartTone();
+      setOrderAlertFeedback({
+        ok: true,
+        text: `Order ${orderId} alert delivered to Discord.`,
+      });
+    } else {
+      setOrderAlertFeedback({
+        ok: false,
+        text: res.error || 'Could not deliver order alert to Discord.',
       });
     }
   };
@@ -335,7 +367,14 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
           >
             <span className="bullet-icon">▪</span>
             <span>
-              DISCORD ALERTS {discordConfigured === true ? '[ ACTIVE ]' : discordConfigured === false ? '[ SETUP ]' : ''}
+              DISCORD ALERTS{' '}
+              {discordReachable === false
+                ? '[ OFFLINE ]'
+                : discordConfigured === true
+                ? '[ ACTIVE ]'
+                : discordConfigured === false
+                ? '[ SETUP ]'
+                : ''}
             </span>
           </button>
         </div>
@@ -399,6 +438,7 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
                           <button
                             onClick={() => {
                               playTactileClick();
+                              setOrderAlertFeedback(null);
                               setSelectedOrder(order);
                             }}
                             className="hover:underline flex items-center gap-1.5 cursor-pointer"
@@ -670,12 +710,16 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
 
                 <span
                   className={`px-2.5 py-1 text-[10px] font-bold uppercase border shrink-0 ${
-                    discordConfigured
+                    discordReachable === false
+                      ? 'border-[#ff4444]/60 text-[#ff8888] bg-[#1f0a0a]'
+                      : discordConfigured
                       ? 'border-[#40916c] text-[#74c69d] bg-[#0c1a13]'
                       : 'border-[#c9a227]/60 text-[#e0b84c] bg-[#1a1608]'
                   }`}
                 >
-                  {discordConfigured === null
+                  {discordReachable === false
+                    ? 'ENDPOINT UNREACHABLE (REDEPLOY REQUIRED)'
+                    : discordConfigured === null
                     ? 'CHECKING...'
                     : discordConfigured
                     ? 'WEBHOOK READY'
@@ -839,8 +883,35 @@ export const OperatorDashboard: React.FC<OperatorDashboardProps> = ({
               <span className="tabular-nums">{formatCurrency(selectedOrder.totalUSD, currency)}</span>
             </div>
 
+            {isVerifiedAdmin && selectedOrder.isCloudOrder && (
+              <div className="space-y-2 border-t border-[#1c1c1c] pt-3">
+                {orderAlertFeedback && (
+                  <div
+                    className={`p-2.5 border text-[11px] ${
+                      orderAlertFeedback.ok
+                        ? 'bg-[#0c1a13] border-[#40916c]/60 text-[#74c69d]'
+                        : 'bg-[#1f0a0a] border-[#ff4444]/60 text-[#ff8888]'
+                    }`}
+                  >
+                    {orderAlertFeedback.text}
+                  </div>
+                )}
+                <button
+                  onClick={() => handleResendOrderDiscord(selectedOrder.orderId)}
+                  disabled={resendingOrderAlert}
+                  className="w-full py-2.5 bg-[#111214] border border-[#5865F2] text-white hover:bg-[#5865F2] font-bold uppercase transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{resendingOrderAlert ? 'SENDING TO DISCORD...' : '[ SEND TO DISCORD ]'}</span>
+                </button>
+              </div>
+            )}
+
             <button
-              onClick={() => setSelectedOrder(null)}
+              onClick={() => {
+                setOrderAlertFeedback(null);
+                setSelectedOrder(null);
+              }}
               className="w-full py-2.5 bg-white text-black font-bold uppercase hover:bg-[#d8d8d8] transition-colors cursor-pointer"
             >
               CLOSE DOSSIER
