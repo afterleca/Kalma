@@ -132,29 +132,37 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/62 backdrop-blur-xl overflow-y-auto overscroll-contain w-full max-w-full"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/48 backdrop-blur-2xl overflow-y-auto overscroll-contain w-full max-w-full"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            initial={{ opacity: 0, scale: 0.96, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto overflow-x-hidden overscroll-contain frosted-emerald-dock rounded-xl shadow-2xl p-4 sm:p-7 text-[#ededed] my-auto"
+            className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto overflow-x-hidden overscroll-contain glossy-obsidian-panel rounded-2xl p-4 sm:p-7 text-[#ededed] my-auto"
             role="dialog"
             aria-modal="true"
             aria-labelledby="tracker-title"
           >
-            {/* Clean Header */}
-            <div className="flex items-start justify-between gap-4 pb-4 sm:pb-5 border-b border-white/10">
-              <div>
-                <h2 id="tracker-title" className="font-display text-lg sm:text-2xl font-semibold text-white tracking-tight">
-                  Order Tracking
-                </h2>
-                <p className="text-xs sm:text-sm text-[#8d9c94] font-sans mt-0.5 sm:mt-1">
-                  Enter an order number or courier waybill to view status.
-                </p>
+            {/* Clean Glossy Glass Header */}
+            <div className="relative z-10 flex items-start justify-between gap-4 pb-4 sm:pb-5 border-b border-white/14">
+              <div className="flex items-center gap-3">
+                <img
+                  src="/assets/aistudio/1797133209992_7581f070.png"
+                  alt="Kalma KA monogram"
+                  referrerPolicy="no-referrer"
+                  className="h-9 w-9 sm:h-10 sm:w-10 object-contain shrink-0 drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]"
+                />
+                <div>
+                  <h2 id="tracker-title" className="font-display text-lg sm:text-2xl font-semibold text-white tracking-tight">
+                    Order Tracking
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#9ca8a1] font-sans mt-0.5">
+                    Enter an order number or courier waybill to view status.
+                  </p>
+                </div>
               </div>
 
               <button
@@ -162,15 +170,15 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                   playTactileClick();
                   onClose();
                 }}
-                className="btn-frosted rounded-lg !p-2 text-[#9bb0a5] hover:text-white cursor-pointer shrink-0"
+                className="btn-frosted rounded-xl !p-2 text-[#b7c4bd] hover:text-white cursor-pointer shrink-0"
                 aria-label="Close tracker"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Search Input & Quiet Quick Links */}
-            <div className="pt-4 sm:pt-5 space-y-3">
+            {/* Search Input & Quick Reference Links */}
+            <div className="relative z-10 pt-4 sm:pt-5 space-y-3">
               <form onSubmit={handleSearch} className="flex gap-2 min-w-0">
                 <div className="relative flex-1 min-w-0">
                   <input
@@ -178,13 +186,13 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Order ID (e.g. KLM-4091)..."
-                    className="w-full h-10 bg-black/60 border border-white/15 rounded-lg px-3 pr-7 text-xs sm:text-sm font-mono text-white placeholder-[#5c6b63] focus:outline-none focus:border-white transition-colors"
+                    className="w-full h-10 glossy-obsidian-input rounded-xl px-3.5 pr-8 text-xs sm:text-sm font-mono text-white placeholder-[#68736d] focus:outline-none transition-all"
                   />
                   {query && (
                     <button
                       type="button"
                       onClick={() => setQuery('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#6f7f77] hover:text-white cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#7d8b83] hover:text-white cursor-pointer"
                       aria-label="Clear search"
                     >
                       ✕
@@ -194,7 +202,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSearchingCloud}
-                  className="btn-frosted-light h-10 px-3.5 sm:px-5 rounded-lg text-xs font-mono uppercase tracking-wider font-bold cursor-pointer disabled:opacity-60 whitespace-nowrap shrink-0"
+                  className="btn-frosted-light h-10 px-4 sm:px-5 rounded-xl text-xs font-mono uppercase tracking-wider font-bold cursor-pointer disabled:opacity-60 whitespace-nowrap shrink-0"
                 >
                   {isSearchingCloud ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -206,7 +214,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
               </form>
 
               {orders.length > 0 && (
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono text-[#76857d]">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono text-[#86948c]">
                   <span>Recent:</span>
                   {orders.slice(0, 3).map((o, idx) => {
                     const isSelected = activeOrder?.orderId === o.orderId;
@@ -229,14 +237,14 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
               )}
             </div>
 
-            {/* Clean Order Summary */}
+            {/* Clean Obsidian Glass Order Summary */}
             {activeOrder && progress ? (
-              <div className="mt-5 sm:mt-6 pt-5 sm:pt-6 border-t border-white/10 space-y-5 sm:space-y-6">
+              <div className="relative z-10 mt-5 sm:mt-6 pt-5 sm:pt-6 border-t border-white/14 space-y-5 sm:space-y-6">
                 {/* Status & Progress */}
                 <div className="space-y-3.5 sm:space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 sm:gap-4">
                     <div>
-                      <span className="text-[11px] font-mono uppercase tracking-wider text-[#7ea88f] block mb-0.5">
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-[#95baa5] block mb-0.5">
                         {activeOrder.orderId} · {activeOrder.date}
                       </span>
                       <h3 className="font-display text-base sm:text-xl font-semibold text-white">
@@ -248,15 +256,15 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                     </span>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-[#9bb0a5] font-sans leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#aebbb4] font-sans leading-relaxed">
                     {progress.detail}
                   </p>
 
                   {!progress.isCancelled && (
                     <div className="pt-2">
-                      <div className="relative h-1 bg-white/10 rounded-full overflow-hidden mb-3 sm:mb-4">
+                      <div className="relative h-1.5 bg-white/10 rounded-full overflow-hidden mb-3 sm:mb-4 border border-white/10">
                         <div
-                          className="absolute inset-y-0 left-0 bg-emerald-400 rounded-full transition-all duration-500 ease-out"
+                          className="absolute inset-y-0 left-0 bg-gradient-to-r from-white via-[#c7eed8] to-emerald-400 rounded-full shadow-[0_0_12px_rgba(255,255,255,0.45)] transition-all duration-500 ease-out"
                           style={{ width: `${progress.percent}%` }}
                         />
                       </div>
@@ -270,19 +278,19 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                           return (
                             <div key={m.title} className="flex flex-col items-center text-center gap-1 min-w-0">
                               <div
-                                className={`w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center border transition-colors ${
+                                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center border transition-all ${
                                   isCurrent
-                                    ? 'bg-white text-black border-white'
+                                    ? 'bg-white text-black border-white shadow-[0_0_18px_rgba(255,255,255,0.35)]'
                                     : isDone
-                                    ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/40'
-                                    : 'bg-black/40 text-[#55615b] border-white/10'
+                                    ? 'bg-black/55 text-[#9ef0c2] border-emerald-400/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
+                                    : 'bg-black/35 text-[#626d67] border-white/10'
                                 }`}
                               >
-                                <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                                <Icon className="w-3.5 h-3.5" />
                               </div>
                               <span
                                 className={`text-[9px] sm:text-[11px] font-mono truncate w-full ${
-                                  isDone ? 'text-white' : 'text-[#637069]'
+                                  isDone ? 'text-white' : 'text-[#6c7872]'
                                 }`}
                               >
                                 {m.title}
@@ -296,14 +304,14 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                 </div>
 
                 {/* Hairline-Separated Shipping & Waybill Details */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 pt-4 sm:pt-5 border-t border-white/10 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 pt-4 sm:pt-5 border-t border-white/14 text-xs">
                   <div className="space-y-1 min-w-0">
-                    <div className="flex items-center justify-between text-[#76857d] font-mono uppercase text-[10px] sm:text-[11px]">
+                    <div className="flex items-center justify-between text-[#86948c] font-mono uppercase text-[10px] sm:text-[11px]">
                       <span>DHL Waybill</span>
                       <button
                         type="button"
                         onClick={() => handleCopyWaybill(activeOrder.trackingNumber)}
-                        className="flex items-center gap-1 text-[#b8ccc2] hover:text-white cursor-pointer"
+                        className="flex items-center gap-1 text-[#c2d4ca] hover:text-white cursor-pointer"
                       >
                         {copiedTracking ? <Check className="w-3 h-3 text-emerald-300" /> : <Copy className="w-3 h-3" />}
                         <span>{copiedTracking ? 'Copied' : 'Copy'}</span>
@@ -315,7 +323,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                   </div>
 
                   <div className="space-y-1 min-w-0">
-                    <div className="text-[#76857d] font-mono uppercase text-[10px] sm:text-[11px]">
+                    <div className="text-[#86948c] font-mono uppercase text-[10px] sm:text-[11px]">
                       Destination &amp; Payment
                     </div>
                     <div className="font-sans text-xs sm:text-sm font-medium text-white truncate">
@@ -331,8 +339,8 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                 </div>
 
                 {/* Clean Items Summary */}
-                <div className="pt-4 sm:pt-5 border-t border-white/10 space-y-2.5 sm:space-y-3">
-                  <div className="text-[10px] sm:text-[11px] font-mono uppercase text-[#76857d]">
+                <div className="pt-4 sm:pt-5 border-t border-white/14 space-y-2.5 sm:space-y-3">
+                  <div className="text-[10px] sm:text-[11px] font-mono uppercase text-[#86948c]">
                     Items ({activeOrder.items.length})
                   </div>
 
@@ -343,7 +351,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                         className="flex items-center justify-between gap-2.5 py-1.5 min-w-0"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-md border border-white/10 shrink-0 overflow-hidden bg-black">
+                          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-white/15 shrink-0 overflow-hidden bg-black/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
                             <SafeImage
                               src={item.product.image}
                               alt={item.product.name}
@@ -354,7 +362,7 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                             <div className="text-xs sm:text-sm font-medium text-white font-sans truncate">
                               {item.product.name}
                             </div>
-                            <div className="text-[10px] sm:text-[11px] text-[#7f8f87] font-mono truncate">
+                            <div className="text-[10px] sm:text-[11px] text-[#8d9c94] font-mono truncate">
                               {item.selectedColor} · {item.selectedSize} · Qty {item.quantity}
                             </div>
                           </div>
@@ -369,12 +377,12 @@ export const OrderTrackerModal: React.FC<OrderTrackerModalProps> = ({
                 </div>
               </div>
             ) : hasSearched ? (
-              <div className="mt-6 py-10 text-center border-t border-white/10 space-y-2">
+              <div className="relative z-10 mt-6 py-10 text-center border-t border-white/14 space-y-2">
                 <AlertTriangle className="w-6 h-6 text-[#7ea88f] mx-auto" />
                 <h4 className="font-display text-base font-semibold text-white">
                   Order Not Found
                 </h4>
-                <p className="text-xs sm:text-sm text-[#8d9c94] max-w-xs mx-auto font-sans">
+                <p className="text-xs sm:text-sm text-[#9ca8a1] max-w-xs mx-auto font-sans">
                   No match for &ldquo;{query}&rdquo;. Double-check your order code or try one of your recent orders above.
                 </p>
               </div>
