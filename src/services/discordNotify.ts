@@ -184,3 +184,72 @@ export async function sendDiscordTestAlert(): Promise<{ ok: boolean; error?: str
     return { ok: false, error: 'Network error while reaching notification endpoint.' };
   }
 }
+
+export async function notifyOrderStatusUpdate(
+  orderId: string,
+  status: string
+): Promise<DiscordNotifyResult> {
+  const retryDelays = [0, 500];
+
+  for (let attempt = 0; attempt < retryDelays.length; attempt++) {
+    if (retryDelays[attempt] > 0) {
+      await sleep(retryDelays[attempt]);
+    }
+
+    try {
+      const res = await fetch('/api/discord/status-update', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ orderId, status }),
+      });
+
+      if (!isJsonResponse(res)) {
+        return {
+          ok: false,
+          endpointMissing: true,
+          error: 'Status update API route is unavailable on this host.',
+        };
+      }
+
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        skipped?: boolean;
+        reason?: string;
+        error?: string;
+      };
+
+      if (res.ok && data.ok) {
+        return { ok: true };
+      }
+
+      if (data.skipped) {
+        return {
+          ok: false,
+          skipped: true,
+          error: data.reason || 'DISCORD_WEBHOOK_URL is not configured on this host.',
+        };
+      }
+
+      const shouldRetry = res.status === 404 || res.status >= 500;
+      if (!shouldRetry || attempt === retryDelays.length - 1) {
+        return {
+          ok: false,
+          error: data.error || `Status update alert failed (HTTP ${res.status}).`,
+        };
+      }
+    } catch {
+      if (attempt === retryDelays.length - 1) {
+        return {
+          ok: false,
+          error: 'Network error while reaching status notification endpoint.',
+        };
+      }
+    }
+  }
+
+  return { ok: false, error: 'Failed to deliver status update alert to Discord.' };
+}
+

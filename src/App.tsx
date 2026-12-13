@@ -40,7 +40,7 @@ import {
   subscribeToProductInventory,
   updateCloudOrderStatus,
 } from './services/firestoreStore';
-import { notifyDiscordOrder } from './services/discordNotify';
+import { notifyDiscordOrder, notifyOrderStatusUpdate } from './services/discordNotify';
 
 function normalizeProductImages(p: Product): Product {
   return {
@@ -479,6 +479,7 @@ export default function App() {
     if (isCloud && isVerifiedAdmin) {
       try {
         await updateCloudOrderStatus(orderId, status);
+        await notifyOrderStatusUpdate(orderId, status).catch(() => {});
         showToast('info', 'Cloud Status Updated', `${orderId} -> ${status}`);
       } catch {
         showToast('info', 'Update Failed', `Verify Google operator session for ${orderId}`);
@@ -487,6 +488,7 @@ export default function App() {
     }
 
     setLocalOrders(prev => updateOrderStatus(prev, orderId, status));
+    await notifyOrderStatusUpdate(orderId, status).catch(() => {});
     showToast('info', 'Status Updated', `${orderId} -> ${status}`);
   };
 

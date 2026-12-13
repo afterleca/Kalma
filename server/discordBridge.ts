@@ -379,3 +379,71 @@ export async function sendTestAlertToDiscord(
     throw new Error(`Discord webhook returned HTTP ${discordRes.status}`);
   }
 }
+
+export async function sendOrderStatusUpdateToDiscord(
+  webhookUrl: string,
+  order: VerifiedOrderSummary,
+  newStatus: string
+): Promise<void> {
+  const formattedTotal = formatTotalDisplay(order.totalUSD, order.currency);
+  const statusEmoji =
+    newStatus === 'In Production' ? '🟡' :
+    newStatus === 'Dispatched' ? '🔵' :
+    newStatus === 'Delivered' ? '🟢' :
+    newStatus === 'Cancelled' ? '🔴' : '⚪';
+
+  const payload = {
+    username: 'KALMA · Dispatch Status',
+    content: `${statusEmoji} **Order ${order.orderId} Status Update** → **${newStatus}** (${formattedTotal})`,
+    embeds: [
+      {
+        title: `Order ${order.orderId} · Status: ${newStatus}`,
+        color: newStatus === 'Delivered' ? 0x40916c : newStatus === 'In Production' ? 0xc9a227 : 0x415a77,
+        fields: [
+          {
+            name: 'Order Reference',
+            value: `\`${order.orderId}\``,
+            inline: true,
+          },
+          {
+            name: 'Updated Status',
+            value: `**${newStatus}**`,
+            inline: true,
+          },
+          {
+            name: 'Destination (Zilla)',
+            value: order.destinationZone || 'Bangladesh',
+            inline: true,
+          },
+          {
+            name: 'Tracking Waybill',
+            value: `\`${order.trackingNumber || 'Pending'}\``,
+            inline: true,
+          },
+          {
+            name: 'Total Amount',
+            value: formattedTotal,
+            inline: true,
+          },
+        ],
+        footer: {
+          text: `KALMA Operations · ${new Date().toLocaleDateString('en-US')}`,
+        },
+        timestamp: new Date().toISOString(),
+      },
+    ],
+  };
+
+  const discordRes = await fetch(webhookUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+
+  if (!discordRes.ok) {
+    const errBody = await discordRes.text().catch(() => '');
+    console.error('Discord status update webhook error:', discordRes.status, errBody);
+    throw new Error(`Discord webhook rejected request (${discordRes.status})`);
+  }
+}
+

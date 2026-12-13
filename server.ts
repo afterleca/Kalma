@@ -10,6 +10,7 @@ import {
   isValidOrderIdFormat,
   markOrderNotified,
   sendOrderAlertToDiscord,
+  sendOrderStatusUpdateToDiscord,
   sendTestAlertToDiscord,
   verifyAdminFirebaseIdToken,
   wasOrderRecentlyNotified,
@@ -119,6 +120,42 @@ async function startServer() {
     } catch (err) {
       console.error('Discord test error:', err);
       return res.status(502).json({ ok: false, error: 'Discord rejected the test webhook.' });
+    }
+  });
+
+  app.post('/api/discord/status-update', async (req, res) => {
+    try {
+      const clientIp = req.ip || 'unknown';
+      if (!checkRateLimit(clientIp, 25, 60_000)) {
+        return res.status(429).json({ ok: false, error: 'Too many notification requests.' });
+      }
+
+      const rawOrderId = req.body?.orderId;
+      const newStatus = req.body?.status;
+      if (!isValidOrderIdFormat(rawOrderId) || !newStatus) {
+        return res.status(400).json({ ok: false, error: 'Invalid orderId or status format.' });
+      }
+      const orderId = rawOrderId.trim().toUpperCase();
+
+      const webhookUrl = getValidatedDiscordWebhookUrl();
+      if (!webhookUrl) {
+        return res.status(200).json({
+          ok: false,
+          skipped: true,
+          reason: 'Discord webhook not configured on server.',
+        });
+      }
+
+      const verifiedOrder = await fetchVerifiedOrderFromFirestore(orderId, firebaseConfig);
+      if (!verifiedOrder) {
+        return res.status(404).json({ ok: false, error: 'Order not found in archive.' });
+      }
+
+      await sendOrderStatusUpdateToDiscord(webhookUrl, verifiedOrder, newStatus);
+      return res.json({ ok: true });
+    } catch (err) {
+      console.error('Discord status-update error:', err);
+      return res.status(502).json({ ok: false, error: 'Failed to deliver status update to Discord.' });
     }
   });
 
