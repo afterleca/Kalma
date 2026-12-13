@@ -124,11 +124,11 @@ export async function fetchVerifiedOrderFromFirestore(
   const cleanOrderId = orderId.trim().toUpperCase();
   if (!ORDER_ID_PATTERN.test(cleanOrderId)) return null;
 
-  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
-    config.projectId
-  )}/databases/${encodeURIComponent(
-    config.firestoreDatabaseId
-  )}/documents/orderTracking/${encodeURIComponent(cleanOrderId)}`;
+  const databaseIds = [
+    '(default)',
+    config.firestoreDatabaseId,
+    'ai-studio-kalmaavantgardea-a2134527-146e-49b0-9f2a-c1213deb4252',
+  ].filter(Boolean);
 
   // Retry brief delays in case Firestore REST read occurs immediately after client batch.commit()
   const retryDelaysMs = [0, 350, 800, 1500];
@@ -139,25 +139,37 @@ export async function fetchVerifiedOrderFromFirestore(
       await sleep(retryDelaysMs[attempt]);
     }
 
-    const res = await fetch(url, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-    });
+    let fetched = false;
+    for (const dbId of Array.from(new Set(databaseIds))) {
+      const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+        config.projectId
+      )}/databases/${encodeURIComponent(
+        dbId
+      )}/documents/orderTracking/${encodeURIComponent(cleanOrderId)}`;
 
-    if (res.ok) {
-      docJson = (await res.json()) as { fields?: Record<string, FirestoreFieldValue> };
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      });
+
+      if (res.ok) {
+        docJson = (await res.json()) as { fields?: Record<string, FirestoreFieldValue> };
+        fetched = true;
+        break;
+      }
+      if (res.status === 404) {
+        // Document not found in this database ID yet, try next or retry
+        continue;
+      }
+    }
+
+    if (fetched && docJson) {
       break;
     }
 
-    if (res.status === 404 || res.status >= 500) {
-      if (attempt === retryDelaysMs.length - 1) {
-        if (res.status === 404) return null;
-        throw new Error(`Firestore lookup failed (${res.status})`);
-      }
-      continue;
+    if (attempt === retryDelaysMs.length - 1) {
+      return null;
     }
-
-    throw new Error(`Firestore lookup failed (${res.status})`);
   }
 
   const f = docJson?.fields;
